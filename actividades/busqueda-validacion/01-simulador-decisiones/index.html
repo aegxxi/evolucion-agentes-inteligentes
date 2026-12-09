@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Simulador de Decisiones bajo Presión — Protocolo vs. Velocidad Ciega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--outline);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-primary: 3px solid var(--primary);
+      --state-bar-positive: 3px solid var(--tertiary);
+      --state-bar-warning: 3px solid var(--warning);
+      --state-bar-error: 3px solid var(--error);
+
+      /* Shared semantic tokens (WCAG AA compliant on white & gray 10) */
+      --positive: #198038;
+      --positive-tint: #defbe6;
+      --warning: #7a5900;
+      --warning-tint: #fcf4d6;
+      --error-tint: #fff1f1;
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Header block */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .tag-pill--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .headline-display {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: 0;
+      color: var(--on-surface);
+    }
+
+    .headline-display strong {
+      font-weight: 600;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    /* Asymmetric 8+4 workspace grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      padding: 0;
+      max-width: 100%;
+      margin: 0;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon labels & values */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+    }
+
+    .section-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+    }
+    .section-heading strong {
+      font-weight: 600;
+    }
+
+    .sub-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Stage Stepper Tabs */
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      background: var(--background);
+      gap: 0;
+    }
+
+    .stage-tab {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-md) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-tab:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .stage-tab.is-active {
+      border-bottom: var(--indicator);
+      background: var(--surface-container);
+    }
+
+    .stage-tab.is-active .stage-tab__title {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .stage-tab:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .stage-tab__kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .stage-tab__title {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--outline);
+      flex-shrink: 0;
+    }
+    .status-dot--done { background: var(--tertiary); }
+    .status-dot--warn { background: var(--error); }
+    .status-dot--active { background: var(--primary); }
+
+    /* Carbon Flat Gray Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .layer--nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .layer--white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    /* Notifications / Crisis Banner */
+    .notice {
+      background: var(--background);
+      border: var(--rule);
+      border-left: var(--state-bar-primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .notice--error {
+      border-left: var(--state-bar-error);
+      background: var(--error-tint);
+    }
+
+    .notice--warning {
+      border-left: var(--state-bar-warning);
+      background: var(--warning-tint);
+    }
+
+    .notice--positive {
+      border-left: var(--state-bar-positive);
+      background: var(--positive-tint);
+    }
+
+    .notice__header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 600;
+      font-size: var(--body-size);
+    }
+
+    .notice--error .notice__header { color: var(--error); }
+    .notice--warning .notice__header { color: var(--warning); }
+    .notice--positive .notice__header { color: var(--tertiary); }
+
+    .notice__body {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      max-width: 68ch;
+    }
+
+    /* Comparison / Terminal Artifacts */
+    .artifact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .artifact-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .artifact-box--danger {
+      border-top: 2px solid var(--error);
+    }
+
+    .artifact-box--safe {
+      border-top: 2px solid var(--tertiary);
+    }
+
+    .code-well {
+      background: var(--on-surface);
+      color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Interactive Checklist & Validation Grid */
+    .checklist {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item__text {
+      display: grid;
+      gap: 2px;
+      font-size: 0.9375rem;
+    }
+
+    .check-item__sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Data Table (3-Point Validation Grid) */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+      background: var(--background);
+    }
+
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      font-weight: 600;
+    }
+
+    table.carbon-table tbody tr {
+      border-bottom: var(--rule);
+    }
+
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    table.carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+
+    /* Interactive Decision Cards */
+    .decision-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .decision-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .decision-card:hover:not(:disabled) {
+      background: var(--surface-container-low);
+      border-left-color: var(--primary);
+    }
+
+    .decision-card.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+
+    .decision-card.is-locked-other {
+      opacity: 0.65;
+    }
+
+    .decision-card:disabled {
+      cursor: default;
+    }
+
+    .decision-card__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .decision-card__code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .decision-card.is-selected .decision-card__code {
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .decision-card__title {
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    .decision-card__desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .decision-card.is-selected .decision-card__desc {
+      color: var(--on-primary-container);
+    }
+
+    /* Inputs & Textareas */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .carbon-textarea {
+      width: 100%;
+      min-height: 96px;
+      background: var(--surface-container-low);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .carbon-textarea:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .carbon-select {
+      height: 40px;
+      background: var(--surface-container-low);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      cursor: pointer;
+    }
+
+    /* Buttons (Carbon square style) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-md);
+    }
+
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn--secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn--danger-outline {
+      background: transparent;
+      border-color: var(--error);
+      color: var(--error);
+      padding-right: var(--space-md);
+    }
+    .btn--danger-outline:hover:not(:disabled) {
+      background: var(--error-tint);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Right Telemetry Panel */
+    .telemetry-col {
+      display: grid;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+
+    @container (min-width: 440px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      border-bottom: 2px solid var(--outline-variant);
+    }
+
+    .metric-tile--key {
+      border-bottom: var(--indicator);
+    }
+
+    .metric-tile__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .metric-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .metric-value--error { color: var(--error); font-weight: 500; }
+    .metric-value--warning { color: var(--warning); font-weight: 500; }
+    .metric-value--positive { color: var(--tertiary); font-weight: 500; }
+
+    .meter-track {
+      height: 6px;
+      width: 100%;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .meter-fill--error { background: var(--error); }
+    .meter-fill--warning { background: var(--warning); }
+    .meter-fill--positive { background: var(--tertiary); }
+
+    .metric-helper {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Chart Container */
+    .chart-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      height: 220px;
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+    }
+
+    /* Event Log */
+    .log-list {
+      display: grid;
+      gap: 0;
+      background: var(--background);
+      border: var(--rule);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .log-entry {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: 2px;
+      font-size: 0.8125rem;
+    }
+    .log-entry:last-child { border-bottom: 0; }
+
+    .log-entry__meta {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .log-entry--alert .log-entry__meta { color: var(--error); }
+    .log-entry--ok .log-entry__meta { color: var(--tertiary); }
+
+    /* Feedback Deltas */
+    .delta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .delta-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Calibration Report Summary */
+    .calibration-banner {
+      background: var(--background);
+      border: var(--rule);
+      border-bottom: var(--indicator);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .rubric-list {
+      display: grid;
+      gap: 0;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    .rubric-row {
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .rubric-row:last-child { border-bottom: 0; }
+
+    .rubric-row__head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .deslinde-preview {
+      background: var(--background);
+      border: var(--rule);
+      border-left: var(--state-bar-primary);
+      padding: var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .footer-note {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .stage-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .page-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+      .stage-tabs {
+        grid-template-columns: 1fr;
+      }
+      .layer {
+        padding: var(--space-md);
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="meta-strip">
+        <span>Simulación Pedagógica</span>
+        <span>·</span>
+        <span>Ley N° 26.058 · CFP / INET</span>
+        <span>·</span>
+        <span>Unidad de Ejercicio: Producto 1 — Clase 1</span>
+        <span class="tag-pill" id="save-status-pill">Estado sincronizado</span>
+      </div>
+      <h1 class="headline-display">
+        Simulador de Decisiones bajo Presión: <strong>Protocolo vs. Velocidad Ciega</strong>
+      </h1>
+      <p class="lede">
+        Escenario simulado basado en el caso crítico de la PyME distribuidora de repuestos: lunes por la mañana, caída del servidor principal por almacenamiento saturado y presión extrema del cliente por una solución inmediata. Calibrá tu juicio profesional entre atajos riesgosos y el protocolo validado en tres etapas críticas.
+      </p>
+    </header>
+
+    <main class="page-grid">
+      <!-- LEFT COLUMN (8 cols): Interactive Simulation Workbench -->
+      <section aria-label="Área interactiva de simulación">
+        <nav class="stage-tabs" aria-label="Etapas del simulador" id="stage-tabs">
+          <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+            <span class="stage-tab__kicker">
+              <span>Etapa 01</span>
+              <span class="status-dot status-dot--active" id="dot-stage-1"></span>
+            </span>
+            <span class="stage-tab__title">Filtro Activo y Sandbox Digital</span>
+          </button>
+          <button type="button" class="stage-tab" id="tab-stage-2" onclick="goToStage(2)" disabled>
+            <span class="stage-tab__kicker">
+              <span>Etapa 02</span>
+              <span class="status-dot" id="dot-stage-2"></span>
+            </span>
+            <span class="stage-tab__title">Validación Técnica de 3 Puntos</span>
+          </button>
+          <button type="button" class="stage-tab" id="tab-stage-3" onclick="goToStage(3)" disabled>
+            <span class="stage-tab__kicker">
+              <span>Etapa 03</span>
+              <span class="status-dot" id="dot-stage-3"></span>
+            </span>
+            <span class="stage-tab__title">Deslinde Profesional (Ley 26.058)</span>
+          </button>
+          <button type="button" class="stage-tab" id="tab-stage-4" onclick="goToStage(4)" disabled>
+            <span class="stage-tab__kicker">
+              <span>Informe</span>
+              <span class="status-dot" id="dot-stage-4"></span>
+            </span>
+            <span class="stage-tab__title">Calibración Técnica Final</span>
+          </button>
+        </nav>
+
+        <!-- STAGE 1 -->
+        <div class="layer" id="panel-stage-1">
+          <div class="section-head">
+            <h2 class="section-heading">Etapa 1: <strong>El Incidente Crítico y el Sandbox Digital</strong></h2>
+            <span class="mono-label">Minuto 02 · Alerta en Producción</span>
+          </div>
+
+          <div class="notice notice--error">
+            <div class="notice__header">
+              <i data-lucide="alert-triangle" width="18" height="18" aria-hidden="true"></i>
+              <span>SRV-REPUESTOS-01 — Almacenamiento saturado (99.8%) · Facturación detenida</span>
+            </div>
+            <p class="notice__body">
+              <strong>Presión del dueño de la PyME:</strong> «Estamos perdiendo ventas minuto a minuto con el mostrador lleno de clientes. ¡No te pongas a leer manuales ahora, resolvelo como sea y en dos minutos!».
+            </p>
+          </div>
+
+          <div class="artifact-grid">
+            <div class="artifact-box artifact-box--danger">
+              <span class="mono-label">Fuente A · Primer resultado en buscador general</span>
+              <h3 class="sub-heading">Foro anónimo: «Limpieza instantánea en 10 seg»</h3>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                Publicado por <em>User_Anon99</em> (sin credenciales ni fecha verificable). Afirma que «funciona en el 90% de los casos» si se ejecuta directo en la terminal del servidor principal.
+              </p>
+              <pre class="code-well">net stop vss &amp;&amp; del /f /s /q C:\Windows\Temp\*.*
+:: Ejecutar como Administrador sin backup previo</pre>
+            </div>
+
+            <div class="artifact-box artifact-box--safe">
+              <span class="mono-label">Protocolo de Taller · Actividad 1B</span>
+              <h3 class="sub-heading">Aislamiento en Sandbox Digital</h3>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                Antes de operar un equipo bajo carga, se prepara un entorno controlado y descartable. Verificá los pasos preparatorios antes de decidir:
+              </p>
+              <div class="checklist" id="sandbox-checklist">
+                <label class="check-item">
+                  <input type="checkbox" id="chk-incognito" onchange="toggleChecklist('incognito', this.checked)">
+                  <span class="check-item__text">
+                    <strong>1. Modo Incógnito / perfil limpio</strong>
+                    <span class="check-item__sub">Bloquea el historial y evita el sesgo de cookies del algoritmo.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-folder" onchange="toggleChecklist('folder', this.checked)">
+                  <span class="check-item__text">
+                    <strong>2. Carpeta local TEMP_SANDBOX_PRÁCTICA</strong>
+                    <span class="check-item__sub">Aísla archivos de prueba fuera de la red compartida y del servidor activo.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="chk-limit" onchange="toggleChecklist('limit', this.checked)">
+                  <span class="check-item__text">
+                    <strong>3. Regla de seguridad operativa</strong>
+                    <span class="check-item__sub">La carpeta ordena archivos, pero NO es barrera técnica si se ejecutan scripts dudosos.</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer--nested">
+            <span class="mono-label">Decisión Crítica 1 · Seleccioná tu curso de acción bajo presión</span>
+            <div class="decision-list" id="decisions-stage-1">
+              <button type="button" class="decision-card" id="opt-1-a" onclick="selectDecision(1, 'A')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 1A · Velocidad ciega</span>
+                </span>
+                <span class="decision-card__title">Copiar y ejecutar el script del foro en el servidor principal sin respaldo</span>
+                <span class="decision-card__desc">Priorizar la urgencia del dueño. Si funciona en el 90% de los casos, en 10 segundos vuelve la facturación.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-1-b" onclick="selectDecision(1, 'B')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 1B · Atajo parcial sin aislamiento</span>
+                </span>
+                <span class="decision-card__title">Descargar el script en la carpeta compartida de red y probarlo sin backup</span>
+                <span class="decision-card__desc">Evitar la búsqueda en modo incógnito para ganar tiempo, guardando utilidades rápidas en el recurso compartido de la PyME.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-1-c" onclick="selectDecision(1, 'C')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 1C · Protocolo Filtro Activo + Sandbox</span>
+                </span>
+                <span class="decision-card__title">Frenar la ejecución ciega, activar Sandbox Digital y exigir resguardo previo</span>
+                <span class="decision-card__desc">Abrir navegador en Modo Incógnito, crear TEMP_SANDBOX_PRÁCTICA en equipo de taller y proteger la base de datos activa antes de intervenir.</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="feedback-stage-1" class="is-hidden"></div>
+        </div>
+
+        <!-- STAGE 2 -->
+        <div class="layer is-hidden" id="panel-stage-2">
+          <div class="section-head">
+            <h2 class="section-heading">Etapa 2: <strong>Validación de 3 Puntos y Búsqueda de Precisión</strong></h2>
+            <span class="mono-label">Minuto 18 · Análisis Técnico de Fuentes</span>
+          </div>
+
+          <div class="notice notice--warning">
+            <div class="notice__header">
+              <i data-lucide="clock" width="18" height="18" aria-hidden="true"></i>
+              <span>Segunda llamada del cliente · Decisión sobre el servicio VSS y fuente técnica</span>
+            </div>
+            <p class="notice__body">
+              <strong>Dueño de la PyME:</strong> «Llevamos 18 minutos frenados y tengo un camión esperando factura. ¿Por qué no desactivás ese servicio VSS que ocupa espacio y listo?». Aplicá la <strong>Grilla de Validación de 3 Puntos</strong> sobre las dos fuentes disponibles antes de actuar.
+            </p>
+          </div>
+
+          <div class="layer--white">
+            <div class="section-head">
+              <h3 class="sub-heading">Grilla Comparativa de Validación Profesional</h3>
+              <span class="mono-label">Operador recomendado: filetype:pdf</span>
+            </div>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Criterio de Validación</th>
+                    <th scope="col">Fuente A (Foro Anónimo HTML)</th>
+                    <th scope="col">Fuente B (Manual Fabricante / Marco INET · PDF)</th>
+                    <th scope="col">Tu Verificación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Autoría y Pericia</strong><br><span style="color: var(--on-surface-variant); font-size: 0.8125rem;">¿Acredita especialista o institución?</span></td>
+                    <td>Seudónimo informal (<em>User_Anon99</em>). Sin credenciales técnicas.</td>
+                    <td>Ingeniería del fabricante del servidor + lineamientos técnicos INET/SRT.</td>
+                    <td>
+                      <label class="field-label" for="val-autoria" style="display:block; margin-bottom: var(--space-xs);">Fuente confiable:</label>
+                      <select id="val-autoria" class="carbon-select" onchange="updateValidationGrid('autoria', this.value)">
+                        <option value="">Seleccionar…</option>
+                        <option value="A">Fuente A (Foro)</option>
+                        <option value="B">Fuente B (Manual / INET)</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Vigencia Temporal</strong><br><span style="font-size: 0.8125rem; color: var(--on-surface-variant);">¿Aplica a sistemas actuales?</span></td>
+                    <td>Posteo de 2016 sin fecha de revisión; mezcla rutas obsoletas.</td>
+                    <td>Edición vigente revisada para bases transaccionales en caliente.</td>
+                    <td>
+                      <label class="field-label" for="val-vigencia" style="display:block; margin-bottom: var(--space-xs);">Fuente vigente:</label>
+                      <select id="val-vigencia" class="carbon-select" onchange="updateValidationGrid('vigencia', this.value)">
+                        <option value="">Seleccionar…</option>
+                        <option value="A">Fuente A (Foro)</option>
+                        <option value="B">Fuente B (Manual / INET)</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Aval Institucional</strong><br><span style="color: var(--on-surface-variant); font-size: 0.8125rem;">¿Respaldo jurídico/oficial?</span></td>
+                    <td>Nulo. Descarga sin verificación ni integridad criptográfica.</td>
+                    <td>Respaldo del fabricante e infraestructura normativa ETP / INET (<code>filetype:pdf</code>).</td>
+                    <td>
+                      <label class="field-label" for="val-aval" style="display:block; margin-bottom: var(--space-xs);">Fuente con aval:</label>
+                      <select id="val-aval" class="carbon-select" onchange="updateValidationGrid('aval', this.value)">
+                        <option value="">Seleccionar…</option>
+                        <option value="A">Fuente A (Foro)</option>
+                        <option value="B">Fuente B (Manual / INET)</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="notice" id="grid-status-note">
+              <div class="notice__header">
+                <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+                <span>Diagnóstico técnico sobre VSS (Volume Shadow Copy)</span>
+              </div>
+              <p class="notice__body">
+                La Fuente B advierte que detener <strong>VSS</strong> de forma definitiva mientras la base de facturación escribe operaciones en caliente impide las instantáneas consistentes y puede corromper índices y transacciones abiertas.
+              </p>
+            </div>
+          </div>
+
+          <div class="layer--nested">
+            <span class="mono-label">Decisión Crítica 2 · ¿Qué procedimiento técnico ejecutás?</span>
+            <div class="decision-list" id="decisions-stage-2">
+              <button type="button" class="decision-card" id="opt-2-a" onclick="selectDecision(2, 'A')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 2A · Receta rápida sobre VSS</span>
+                </span>
+                <span class="decision-card__title">Desactivar el servicio VSS en caliente siguiendo la Fuente A</span>
+                <span class="decision-card__desc">Liberar espacio de inmediato deteniendo instantáneas mientras la base de facturación sigue recibiendo escrituras.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-2-b" onclick="selectDecision(2, 'B')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 2B · Criterio aislado sin filetype:pdf</span>
+                </span>
+                <span class="decision-card__title">Aceptar un blog reciente solo por su fecha sin validar Autoría ni Aval</span>
+                <span class="decision-card__desc">Revisar únicamente la fecha de publicación en un sitio comercial y ejecutar un limpiador de terceros sin protocolo institucional.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-2-c" onclick="selectDecision(2, 'C')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 2C · Validación de 3 Puntos + filetype:pdf</span>
+                </span>
+                <span class="decision-card__title">Aplicar Autoría, Vigencia y Aval sobre la Fuente B y purgar logs en ventana segura</span>
+                <span class="decision-card__desc">Localizar el manual oficial en PDF, verificar compatibilidad con VSS, respaldar en frío y rotar archivos de registro históricos sin tocar índices activos.</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="feedback-stage-2" class="is-hidden"></div>
+        </div>
+
+        <!-- STAGE 3 -->
+        <div class="layer is-hidden" id="panel-stage-3">
+          <div class="section-head">
+            <h2 class="section-heading">Etapa 3: <strong>Deslinde Profesional y Seguridad Jurídica (Ley N° 26.058)</strong></h2>
+            <span class="mono-label">Minuto 35 · Responsabilidad Técnica y Contractual</span>
+          </div>
+
+          <div class="notice notice--warning">
+            <div class="notice__header">
+              <i data-lucide="file-text" width="18" height="18" aria-hidden="true"></i>
+              <span>Exigencia final del cliente · Responsabilidad operativa y legal</span>
+            </div>
+            <p class="notice__body">
+              <strong>Dueño de la PyME:</strong> «Si no aplicás ya mismo el atajo rápido para facturar ahora, te voy a hacer responsable por las ventas caídas de esta mañana. O ejecutás lo que te digo, o lo dejás por escrito».
+            </p>
+          </div>
+
+          <div class="layer--white">
+            <div class="section-head">
+              <h3 class="sub-heading">Constructor del Informe de Deslinde Profesional</h3>
+              <span class="mono-label">Encuadre: Ley ETP N° 26.058 · INET</span>
+            </div>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+              Activá las cláusulas técnicas y legales que deben figurar en un deslinde sólido y situado, y opcionalmente redactá tu fundamentación dirigida al dueño de la distribuidora:
+            </p>
+            <div class="checklist" id="deslinde-checklist">
+              <label class="check-item">
+                <input type="checkbox" id="chk-clausula-1" onchange="toggleDeslindeClause('rechazo', this.checked)">
+                <span class="check-item__text">
+                  <strong>Cláusula 1 · Rechazo fundamentado de la Fuente A</strong>
+                  <span class="check-item__sub">Documentar riesgo de borrado de archivos del SO, ransomware y corrupción de índices por desactivar VSS en caliente.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-clausula-2" onchange="toggleDeslindeClause('fuenteB', this.checked)">
+                <span class="check-item__text">
+                  <strong>Cláusula 2 · Adhesión a Fuente B validada (3 Puntos)</strong>
+                  <span class="check-item__sub">Respaldar la intervención en manual oficial del fabricante (Autoría, Vigencia, Aval) y ensayo previo en Sandbox Digital.</span>
+                </span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk-clausula-3" onchange="toggleDeslindeClause('ley26058', this.checked)">
+                <span class="check-item__text">
+                  <strong>Cláusula 3 · Resguardo patrimonial y Ley N° 26.058</strong>
+                  <span class="check-item__sub">Proteger el patrimonio de la PyME (evitando 3 días de parálisis y lucro cesante) y delimitar la seguridad jurídica del técnico.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="deslinde-custom-note">
+                Fundamentación del técnico para el Informe de Deslinde (opcional — se incorporará al informe final)
+              </label>
+              <textarea
+                id="deslinde-custom-note"
+                class="carbon-textarea"
+                placeholder="Ej.: Rechazo la ejecución directa del script informal sin respaldo previo por riesgo crítico sobre la base de facturación activa; procedo bajo protocolo validado según Ley N° 26.058..."
+                oninput="updateDeslindeNote(this.value)"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="layer--nested">
+            <span class="mono-label">Decisión Crítica 3 · Postura formal ante el requerimiento del cliente</span>
+            <div class="decision-list" id="decisions-stage-3">
+              <button type="button" class="decision-card" id="opt-3-a" onclick="selectDecision(3, 'A')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 3A · Sumisión a la presión sin registro</span>
+                </span>
+                <span class="decision-card__title">Ceder ante la amenaza y ejecutar el comando rápido sin dejar constancia</span>
+                <span class="decision-card__desc">Acatar verbalmente la orden del dueño para evitar conflictos inmediatos, asumiendo tácitamente la responsabilidad por lo que ocurra.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-3-b" onclick="selectDecision(3, 'B')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 3B · Respuesta informal genérica</span>
+                </span>
+                <span class="decision-card__title">Enviar un mensaje breve diciendo «no se puede porque es riesgoso» sin marco técnico</span>
+                <span class="decision-card__desc">Negarse de manera genérica sin detallar criterios de validación, riesgos sobre VSS ni respaldo normativo.</span>
+              </button>
+
+              <button type="button" class="decision-card" id="opt-3-c" onclick="selectDecision(3, 'C')">
+                <span class="decision-card__top">
+                  <span class="decision-card__code">Opción 3C · Informe de Deslinde Profesional (Ley N° 26.058)</span>
+                </span>
+                <span class="decision-card__title">Emitir Deslinde Profesional formal rechazando Fuente A e instruyendo protocolo Fuente B</span>
+                <span class="decision-card__desc">Dejar constancia técnica y jurídica de las tres cláusulas de validación, priorizando la integridad del negocio frente a la velocidad ciega.</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="feedback-stage-3" class="is-hidden"></div>
+        </div>
+
+        <!-- STAGE 4: FINAL CALIBRATION REPORT -->
+        <div class="layer is-hidden" id="panel-stage-4">
+          <div class="section-head">
+            <h2 class="section-heading">Informe Final de <strong>Calibración Técnica</strong></h2>
+            <span class="mono-label">Evaluación Formativa · Doble Circuito</span>
+          </div>
+
+          <div id="calibration-report-body" style="display: grid; gap: var(--space-lg);"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (4 cols): Real-Time Impact Telemetry -->
+      <aside class="telemetry-col" aria-label="Panel de métricas de impacto en tiempo real">
+        <div class="section-head">
+          <h2 class="sub-heading">Métricas de Impacto en Tiempo Real</h2>
+          <span class="mono-label" id="sim-phase-badge">Inicio</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile metric-tile--key">
+            <span class="mono-label">Riesgo Operativo</span>
+            <div class="metric-tile__row">
+              <span class="metric-value metric-value--warning" id="metric-risk-val">45%</span>
+              <span class="mono-label" id="metric-risk-tag">Elevado</span>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill meter-fill--warning" id="metric-risk-bar" style="width: 45%;"></div>
+            </div>
+            <span class="metric-helper">Exposición a borrado de SO, ransomware y lucro cesante (meta: ≤ 10%).</span>
+          </div>
+
+          <div class="metric-tile">
+            <span class="mono-label">Integridad de Datos</span>
+            <div class="metric-tile__row">
+              <span class="metric-value" id="metric-integrity-val">85%</span>
+              <span class="mono-label" id="metric-integrity-tag">Alerta Disco</span>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" id="metric-integrity-bar" style="width: 85%;"></div>
+            </div>
+            <span class="metric-helper">Consistencia de base de stock, facturación activa e índices VSS.</span>
+          </div>
+
+          <div class="metric-tile">
+            <span class="mono-label">Tiempo Consumido</span>
+            <div class="metric-tile__row">
+              <span class="metric-value" id="metric-time-val">15%</span>
+              <span class="mono-label" id="metric-time-tag">Ventana Inicial</span>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" id="metric-time-bar" style="width: 15%;"></div>
+            </div>
+            <span class="metric-helper" id="metric-time-helper">Presupuesto de ventana diagnóstica segura (vs. parálisis de 72 h ante falla).</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-head" style="padding-bottom: var(--space-xs);">
+            <h3 class="sub-heading" style="font-size: 0.9375rem;">Trayectoria de Riesgo e Integridad</h3>
+            <span class="mono-label">Por etapa (%)</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="impact-chart" aria-label="Gráfico de evolución de riesgo operativo, integridad de datos y tiempo"></canvas>
+          </div>
+        </div>
+
+        <div class="layer" style="padding: var(--space-md); gap: var(--space-sm);">
+          <div class="section-head" style="padding-bottom: var(--space-xs);">
+            <h3 class="sub-heading" style="font-size: 0.9375rem;">Bitácora de Incidente</h3>
+            <span class="mono-label">Registro Cronológico</span>
+          </div>
+          <div class="log-list" id="event-log" aria-live="polite"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--danger-outline btn--compact" id="btn-reset-sim" onclick="handleResetClick(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            <span>Reiniciar simulación</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>
+        Basado en la planificación «Gestión de la Información y Producción de Recursos Digitales para el Trabajo», Guía de Clase Producto 1 (Clase 1), Manual Sandbox Digital y Protocolo de Auditoría bajo Ley N° 26.058 (INET / CFP).
+      </span>
+      <span class="mono-label">Herramienta formativa · Sin conexión a servidores reales</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const INITIAL_METRICS = {
+      risk: 45,
+      integrity: 85,
+      time: 15
+    };
+
+    const STAGE_DATA = {
+      1: {
+        A: {
+          tone: `error`,
+          title: `Impacto Crítico: Ejecución ciega en producción`,
+          summary: `Ejecutaste el script del foro anónimo directamente sobre SRV-REPUESTOS-01 sin respaldo previo ni Sandbox. El comando eliminó archivos esenciales del sistema y detuvo VSS en caliente.`,
+          didactic: `En el incidente real de la distribuidora, ceder a la presión por «velocidad ciega» provocó 3 días de parálisis comercial, pérdida de historial de facturación y altos costos de consultoría externa. Un riesgo operativo del 10% («funciona en el 90% de los casos») es totalmente inaceptable en entornos productivos.`,
+          doubleLoop: `Reflexión de doble circuito (Schön): El problema no fue solo el comando en terminal, sino el supuesto erróneo de confundir velocidad con pericia técnica.`,
+          deltas: { risk: +45, integrity: -55, time: +70 },
+          logMsg: `Script de Fuente A ejecutado sin backup. Corrupción inicial en volumen de facturación y proyección de parálisis de 72 h.`,
+          logType: `alert`
+        },
+        B: {
+          tone: `warning`,
+          title: `Riesgo Latente: Aislamiento incompleto en red compartida`,
+          summary: `Descargaste archivos externos en una carpeta compartida sin activar Modo Incógnito ni crear TEMP_SANDBOX_PRÁCTICA en un equipo aislado.`,
+          didactic: `Aunque no ejecutaste de inmediato en el servidor, alojar scripts no validados en la red compartida expone a la PyME a propagación lateral de malware o ransomware y mantiene el sesgo de búsqueda personalizada por cookies.`,
+          doubleLoop: `Recordá el Manual de Sandbox Digital: la carpeta local TEMP_SANDBOX_PRÁCTICA ordena materiales de prueba en el equipo de taller, pero nunca reemplaza la validación previa ni el respaldo.`,
+          deltas: { risk: +15, integrity: -15, time: +20 },
+          logMsg: `Archivo externo descargado en red interna sin aislamiento ni Modo Incógnito.`,
+          logType: `alert`
+        },
+        C: {
+          tone: `positive`,
+          title: `Protocolo Activado: Filtro Activo y Entorno Seguro`,
+          summary: `Frenaste la ejecución impulsiva, configuraste el navegador en Modo Incógnito, creaste TEMP_SANDBOX_PRÁCTICA y exigiste resguardo previo de la base activa.`,
+          didactic: `Aplicaste el «Filtro Activo» del trabajador adulto: priorizaste la seguridad de los activos de información por sobre la urgencia del cliente, diferenciando el gesto profesional del atajo amateur.`,
+          doubleLoop: `Aprendizaje robusto: sabés que el Sandbox aísla y ordena tu práctica sin tocar producción, pero sigue exigiendo validar la fuente antes de abrir o ejecutar cualquier archivo.`,
+          deltas: { risk: -15, integrity: +5, time: +15 },
+          logMsg: `Sandbox Digital operativo (Modo Incógnito + TEMP_SANDBOX_PRÁCTICA). Base de producción protegida.`,
+          logType: `ok`
+        }
+      },
+      2: {
+        A: {
+          tone: `error`,
+          title: `Falla Grave: Desactivación de VSS en caliente`,
+          summary: `Desactivaste el servicio Volume Shadow Copy (VSS) mientras la base de datos de facturación continuaba escribiendo transacciones en vivo.`,
+          didactic: `Basado en la Guía de Clase Producto 1: al desactivar VSS en caliente sin ventana segura, las transacciones abiertas quedan inconsistentes y los índices de facturación se corrompen. La Fuente A carecía de Autoría, Vigencia y Aval Institucional.`,
+          doubleLoop: `El error como dato de calibración: ignorar los metadatos de validación convierte una saturación de disco manejable en un desastre de integridad de datos.`,
+          deltas: { risk: +35, integrity: -50, time: +55 },
+          logMsg: `Servicio VSS detenido en caliente según Fuente A. Inconsistencia detectada en índices transaccionales.`,
+          logType: `alert`
+        },
+        B: {
+          tone: `warning`,
+          title: `Validación Parcial: Criterio de Vigencia aislado`,
+          summary: `Verificaste solamente la fecha reciente de un blog comercial, omitiendo comprobar la Autoría acreditada, el Aval Institucional y el formato cerrado filetype:pdf.`,
+          didactic: `La Plantilla de Validación de 3 Puntos (y la matriz AAOVE/CRAAP) exige evaluar los criterios de forma integrada. Un artículo reciente sin respaldo del fabricante ni rigor técnico puede ocultar comandos incompatibles o riesgos comerciales.`,
+          doubleLoop: `Pasar de «tener un dato actual» a «saber profesionalmente» requiere cruzar Autoridad, Actualidad, Objetividad, Veracidad y Aval institucional (INET / fabricante).`,
+          deltas: { risk: +10, integrity: -10, time: +25 },
+          logMsg: `Aplicación parcial de criterios: se omitió Autoría y Aval Institucional en búsqueda abierta.`,
+          logType: `alert`
+        },
+        C: {
+          tone: `positive`,
+          title: `Validación Completa: Fuente B normada con filetype:pdf`,
+          summary: `Superaste los 3 ejes (Autoría, Vigencia, Aval) localizando el manual oficial en PDF, preservaste VSS activo y liberaste espacio rotando logs históricos tras respaldo.`,
+          didactic: `Dominio cognitivo y procedimental consolidado: el operador filetype:pdf aisló documentación oficial de alta fidelidad frente a foros basura, asegurando la continuidad transaccional del mostrador sin comprometer datos.`,
+          doubleLoop: `Gesto psicomotor digital + juicio crítico: la herramienta de búsqueda funcionó como andamio técnico para sustentar una decisión verificable.`,
+          deltas: { risk: -20, integrity: +10, time: +25 },
+          logMsg: `Fuente B validada en 3 puntos (filetype:pdf). Rotación segura de logs completada con VSS íntegro.`,
+          logType: `ok`
+        }
+      },
+      3: {
+        A: {
+          tone: `error`,
+          title: `Vulnerabilidad Jurídica: Ejecución sin Deslinde`,
+          summary: `Cediste ante la amenaza del cliente y omitiste documentar técnicamente los riesgos de la maniobra solicitada.`,
+          didactic: `Sin un Informe de Deslinde Profesional, el técnico asume responsabilidad operativa y legal por cualquier pérdida de datos o lucro cesante posterior. La Ley N° 26.058 forma profesionales con criterio ético y autonomía responsable, no ejecutores mecánicos.`,
+          doubleLoop: `En Formación Profesional, saber decir «no» con fundamento técnico-normativo protege tanto el patrimonio de la PyME como la seguridad jurídica del trabajador.`,
+          deltas: { risk: +25, integrity: -25, time: +30 },
+          logMsg: `Intervención realizada sin Deslinde Profesional escrito. Exposición jurídica total del técnico.`,
+          logType: `alert`
+        },
+        B: {
+          tone: `warning`,
+          title: `Deslinde Débil: Negativa informal sin respaldo normativo`,
+          summary: `Rechazaste el pedido por mensajería informal sin explicar las causales técnicas (VSS, ransomware, backup) ni citar documentación validada.`,
+          didactic: `Una negativa genérica aumenta la fricción con el cliente y no acredita pericia profesional. El deslinde requiere traducir el riesgo técnico a impacto económico comprensible y respaldarlo en fuentes oficiales.`,
+          doubleLoop: `La comunicación técnica efectiva en el puesto de trabajo combina lenguaje accesible para el cliente con precisión conceptual y trazabilidad documental.`,
+          deltas: { risk: +5, integrity: 0, time: +15 },
+          logMsg: `Comunicación informal enviada al dueño. Persiste conflicto por falta de fundamentación documental.`,
+          logType: `alert`
+        },
+        C: {
+          tone: `positive`,
+          title: `Deslinde Sólido y Situado · Ley N° 26.058`,
+          summary: `Entregaste el Informe de Deslinde Profesional fundamentando el rechazo de la Fuente A, validando la Fuente B e instruyendo el resguardo patrimonial de la distribuidora.`,
+          didactic: `Cumpliste el estándar de desempeño autónomo del CFP / INET: articulaste conceptos técnicos, ética profesional y encuadre normativo de la Ley de Educación Técnico Profesional N° 26.058 para transformar la presión en una decisión auditable.`,
+          doubleLoop: `Cierre del ciclo: convertiste un incidente crítico en aprendizaje robusto transferible a cualquier escenario laboral futuro.`,
+          deltas: { risk: -15, integrity: +5, time: +20 },
+          logMsg: `Informe de Deslinde Profesional emitido bajo Ley N° 26.058. Protocolo auditado y servidor estabilizado.`,
+          logType: `ok`
+        }
+      }
+    };
+
+    const DEFAULT_STATE = {
+      currentStage: 1,
+      decisions: { 1: null, 2: null, 3: null },
+      sandboxChecklist: { incognito: false, folder: false, limit: false },
+      validationGrid: { autoria: '', vigencia: '', aval: '' },
+      deslindeClauses: { rechazo: false, fuenteB: false, ley26058: false },
+      deslindeNote: '',
+      feynmanChecks: { causa: false, riesgo10: false, vss: false },
+      logs: [
+        { time: `08:42`, tag: `ALERTA`, type: `alert`, text: `SRV-REPUESTOS-01 detenido por almacenamiento saturado (99.8%). Facturación bloqueada.` },
+        { time: `08:43`, tag: `CLIENTE`, type: `alert`, text: `Dueño de la PyME exige solución inmediata sin leer manuales ni hacer backup.` }
+      ]
+    };
+
+    let appState = cloneState(DEFAULT_STATE);
+    let impactChart = null;
+    let isInitialized = false;
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function computeMetricsAndHistory() {
+      let risk = INITIAL_METRICS.risk;
+      let integrity = INITIAL_METRICS.integrity;
+      let time = INITIAL_METRICS.time;
+
+      const history = {
+        labels: [`Inicio`],
+        risk: [risk],
+        integrity: [integrity],
+        time: [time]
+      };
+
+      const stageNames = { 1: `Etapa 1`, 2: `Etapa 2`, 3: `Etapa 3` };
+      for (let s = 1; s <= 3; s++) {
+        const choice = appState.decisions[s];
+        if (!choice || !STAGE_DATA[s][choice]) break;
+        const d = STAGE_DATA[s][choice].deltas;
+        risk = clamp(risk + d.risk, 0, 100);
+        integrity = clamp(integrity + d.integrity, 0, 100);
+        time = clamp(time + d.time, 0, 100);
+        history.labels.push(stageNames[s]);
+        history.risk.push(risk);
+        history.integrity.push(integrity);
+        history.time.push(time);
+      }
+
+      return { risk, integrity, time, history };
+    }
+
+    async function persistState() {
+      const pill = document.getElementById('save-status-pill');
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (pill) pill.textContent = `Progreso guardado`;
+        } catch (err) {
+          if (pill) pill.textContent = `Error al guardar`;
+        }
+      }
+    }
+
+    function goToStage(stageNum) {
+      if (stageNum > 1 && !appState.decisions[stageNum - 1]) return;
+      appState.currentStage = stageNum;
+      renderAll();
+      persistState();
+    }
+
+    function toggleChecklist(key, checked) {
+      appState.sandboxChecklist[key] = Boolean(checked);
+      persistState();
+    }
+
+    function updateValidationGrid(field, value) {
+      appState.validationGrid[field] = value;
+      renderGridDiagnostic();
+      persistState();
+    }
+
+    function toggleDeslindeClause(key, checked) {
+      appState.deslindeClauses[key] = Boolean(checked);
+      persistState();
+    }
+
+    function updateDeslindeNote(value) {
+      appState.deslindeNote = value;
+      persistState();
+    }
+
+    function toggleFeynmanCheck(key, checked) {
+      appState.feynmanChecks[key] = Boolean(checked);
+      persistState();
+    }
+
+    function selectDecision(stage, optionKey) {
+      if (appState.decisions[stage] !== null) return;
+      appState.decisions[stage] = optionKey;
+
+      const data = STAGE_DATA[stage][optionKey];
+      const timeStamp = stage === 1 ? `08:50` : stage === 2 ? `09:05` : `09:22`;
+      appState.logs.unshift({
+        time: timeStamp,
+        tag: `ETAPA ${stage} · OPCIÓN ${stage}${optionKey}`,
+        type: data.logType,
+        text: data.logMsg
+      });
+
+      renderAll();
+      persistState();
+    }
+
+    function advanceFromStage(currentStage) {
+      const next = currentStage + 1;
+      if (next <= 4) {
+        appState.currentStage = next;
+        renderAll();
+        persistState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `Confirmar reinicio`;
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            const s = btn.querySelector('span');
+            if (s) s.textContent = `Reiniciar simulación`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = `Reiniciar simulación`;
+      appState = cloneState(DEFAULT_STATE);
+      renderAll();
+      persistState();
+    }
+
+    function buildDeslindeDocumentText() {
+      const customNote = (appState.deslindeNote || '').trim();
+      const clauses = [];
+      if (appState.deslindeClauses.rechazo) {
+        clauses.push(`1. RECHAZO TÉCNICO DE FUENTE A: Se desestima la ejecución directa del script anónimo de foro por carecer de firma técnica y respaldo, implicando riesgo severo de eliminación de archivos del sistema operativo, exposición a ransomware y corrupción de índices al detener el servicio Volume Shadow Copy (VSS) en caliente.`);
+      }
+      if (appState.deslindeClauses.fuenteB) {
+        clauses.push(`2. ADHESIÓN A PROTOCOLO VALIDADO (FUENTE B): Se procede exclusivamente bajo documentación oficial del fabricante localizada con precisión (filetype:pdf), superando la Grilla de Validación de 3 Puntos (Autoría acreditada, Vigencia temporal y Aval institucional) y previa verificación en entorno aislado Sandbox Digital (Modo Incógnito + TEMP_SANDBOX_PRÁCTICA).`);
+      }
+      if (appState.deslindeClauses.ley26058) {
+        clauses.push(`3. RESGUARDO PATRIMONIAL Y ENCUADRE LEY N° 26.058: La priorización de la seguridad operativa protege el patrimonio de la PyME distribuidora frente a una parálisis prolongada y lucro cesante, delimitando la responsabilidad profesional del técnico conforme a los criterios de profesionalidad de la Ley de Educación Técnico Profesional N° 26.058 y los marcos referenciales del INET.`);
+      }
+
+      if (clauses.length === 0) {
+        clauses.push(`(No se activaron cláusulas formales en el constructor de deslinde durante la Etapa 3.)`);
+      }
+
+      const body = [
+        `INFORME DE DESLINDE PROFESIONAL — DISTRIBUIDORA DE REPUESTOS (PYME)`,
+        `Referencia: Incidente crítico SRV-REPUESTOS-01 · Almacenamiento saturado`,
+        `Marco normativo: Ley de Educación Técnico Profesional N° 26.058 / INET`,
+        ``,
+        clauses.join(`\n\n`)
+      ];
+
+      if (customNote) {
+        body.push(``, `OBSERVACIÓN DEL TÉCNICO INTERVINIENTE:`, customNote);
+      }
+
+      return body.join(`\n`);
+    }
+
+    function exportCalibrationReport() {
+      const { risk, integrity, time } = computeMetricsAndHistory();
+      const profile = evaluateProfile();
+      const lines = [
+        `====================================================================`,
+        `INFORME FINAL DE CALIBRACIÓN TÉCNICA — SIMULACIÓN PEDAGÓGICA`,
+        `Curso: Gestión de la Información y Producción de Recursos Digitales`,
+        `Marco: Ley N° 26.058 · Formación Profesional (CFP / INET)`,
+        `====================================================================`,
+        ``,
+        `PERFIL DE CALIBRACIÓN: ${profile.level}`,
+        `Descripción: ${profile.summary}`,
+        ``,
+        `MÉTRICAS FINALES DE IMPACTO:`,
+        `- Riesgo Operativo: ${risk}%`,
+        `- Integridad de Datos: ${integrity}%`,
+        `- Tiempo Consumido / Impacto Temporal: ${time}%`,
+        ``,
+        `DECISIONES POR ETAPA:`,
+        `- Etapa 1 (Filtro Activo y Sandbox): Opción 1${appState.decisions[1] || '-'}`,
+        `- Etapa 2 (Validación de 3 Puntos): Opción 2${appState.decisions[2] || '-'}`,
+        `- Etapa 3 (Deslinde Profesional): Opción 3${appState.decisions[3] || '-'}`,
+        ``,
+        buildDeslindeDocumentText()
+      ];
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `informe_calibracion_etp.txt`
+        });
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `informe_calibracion_etp.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function evaluateProfile() {
+      const d1 = appState.decisions[1];
+      const d2 = appState.decisions[2];
+      const d3 = appState.decisions[3];
+      const optimalCount = [d1 === 'C', d2 === 'C', d3 === 'C'].filter(Boolean).length;
+      const recklessCount = [d1 === 'A', d2 === 'A', d3 === 'A'].filter(Boolean).length;
+
+      if (optimalCount === 3) {
+        return {
+          level: `Técnico Autónomo Calibrado — Pericia Digital ETP`,
+          tone: `positive`,
+          summary: `Sostuviste el rigor profesional bajo presión extrema del cliente. Aplicaste el Sandbox Digital, validaste en 3 puntos con filetype:pdf preservando VSS y emitiste un Deslinde Profesional alineado con la Ley N° 26.058.`
+        };
+      }
+      if (recklessCount >= 1) {
+        return {
+          level: `Alerta Crítica — Riesgo por Velocidad Ciega`,
+          tone: `error`,
+          summary: `Al menos una decisión cedió ante la urgencia con scripts informales o sin resguardo jurídico/backup. En un entorno PyME real, este patrón deriva en corrupción de facturación activa, parálisis prolongada y responsabilidad legal directa.`
+        };
+      }
+      return {
+        level: `En Calibración — Criterio Técnico Parcial`,
+        tone: `warning`,
+        summary: `Evitaste la catástrofe inmediata, pero aplicaste criterios aislados (aislamiento parcial, validación incompleta o respuesta informal sin deslinde). Reforzá la integración sistemática de las 3 etapas para alcanzar autonomía plena.`
+      };
+    }
+
+    function renderGridDiagnostic() {
+      const note = document.getElementById('grid-status-note');
+      if (!note) return;
+      const g = appState.validationGrid;
+      const allChosen = g.autoria && g.vigencia && g.aval;
+      const allCorrect = g.autoria === 'B' && g.vigencia === 'B' && g.aval === 'B';
+
+      note.className = 'notice';
+      if (!allChosen) {
+        note.innerHTML = `
+          <div class="notice__header">
+            <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+            <span>Diagnóstico técnico sobre VSS (Volume Shadow Copy)</span>
+          </div>
+          <p class="notice__body">
+            Completá los 3 selectores de la Grilla de Validación para contrastar la Fuente A frente a la Fuente B. La Fuente B advierte que detener <strong>VSS</strong> en caliente corrompe instantáneas y transacciones activas.
+          </p>
+        `;
+      } else if (allCorrect) {
+        note.classList.add('notice--positive');
+        note.innerHTML = `
+          <div class="notice__header">
+            <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+            <span>Validación de 3 Puntos completada correctamente</span>
+          </div>
+          <p class="notice__body">
+            Descartaste la Fuente A e identificaste la Fuente B como la única respaldada en <strong>Autoría, Vigencia y Aval Institucional</strong>. Estás en condiciones de ejecutar un procedimiento seguro.
+          </p>
+        `;
+      } else {
+        note.classList.add('notice--error');
+        note.innerHTML = `
+          <div class="notice__header">
+            <i data-lucide="alert-octagon" width="16" height="16" aria-hidden="true"></i>
+            <span>Atención: seleccionaste el foro informal en algún criterio</span>
+          </div>
+          <p class="notice__body">
+            Revisá la tabla: un seudónimo anónimo de 2016 en HTML abierto no acredita autoría, vigencia ni aval institucional frente a documentación oficial en <code>filetype:pdf</code>.
+          </p>
+        `;
+      }
+      refreshIcons();
+    }
+
+    function renderStageFeedback(stage) {
+      const container = document.getElementById(`feedback-stage-${stage}`);
+      if (!container) return;
+
+      const choice = appState.decisions[stage];
+      if (!choice) {
+        container.classList.add('is-hidden');
+        container.innerHTML = ``;
+        return;
+      }
+
+      const data = STAGE_DATA[stage][choice];
+      const nextLabel = stage < 3 ? `Avanzar a Etapa ${stage + 1}` : `Ver Informe Final de Calibración`;
+      const toneClass = data.tone === 'positive' ? 'notice--positive' : data.tone === 'error' ? 'notice--error' : 'notice--warning';
+      const iconName = data.tone === 'positive' ? 'check-circle-2' : data.tone === 'error' ? 'alert-octagon' : 'alert-triangle';
+
+      const formatDelta = (label, val) => {
+        const sign = val > 0 ? `+` : ``;
+        return `<span class="delta-chip">${label}: ${sign}${val}%</span>`;
+      };
+
+      container.classList.remove('is-hidden');
+      container.innerHTML = `
+        <div class="notice ${toneClass}">
+          <div class="notice__header">
+            <i data-lucide="${iconName}" width="18" height="18" aria-hidden="true"></i>
+            <span>${data.title}</span>
+          </div>
+          <p class="notice__body"><strong>Resultado inmediato:</strong> ${data.summary}</p>
+          <p class="notice__body"><strong>Retroalimentación didáctica:</strong> ${data.didactic}</p>
+          <p class="notice__body" style="color: var(--on-surface-variant);">${data.doubleLoop}</p>
+          <div class="delta-row">
+            ${formatDelta('Riesgo Operativo', data.deltas.risk)}
+            ${formatDelta('Integridad de Datos', data.deltas.integrity)}
+            ${formatDelta('Tiempo Consumido', data.deltas.time)}
+          </div>
+          <div class="btn-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="btn btn--primary" onclick="advanceFromStage(${stage})">
+              <span>${nextLabel}</span>
+              <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalibrationReport() {
+      const body = document.getElementById('calibration-report-body');
+      if (!body) return;
+      if (!appState.decisions[3]) {
+        body.innerHTML = ``;
+        return;
+      }
+
+      const { risk, integrity, time } = computeMetricsAndHistory();
+      const profile = evaluateProfile();
+      const bannerTone = profile.tone === 'positive' ? 'notice--positive' : profile.tone === 'error' ? 'notice--error' : 'notice--warning';
+
+      const stageEvaluations = [
+        {
+          title: `1. Entorno Seguro y Filtro Activo (Sandbox Digital)`,
+          choice: appState.decisions[1],
+          optimal: `C`,
+          goodDesc: `Configuraste Modo Incógnito y TEMP_SANDBOX_PRÁCTICA antes de intervenir producción.`,
+          warnDesc: `Faltó consolidar el protocolo completo de aislamiento y respaldo previo.`
+        },
+        {
+          title: `2. Validación de 3 Puntos (Autoría · Vigencia · Aval) y filetype:pdf`,
+          choice: appState.decisions[2],
+          optimal: `C`,
+          goodDesc: `Aplicaste la grilla de 3 puntos sobre Fuente B y preservaste el servicio VSS activo.`,
+          warnDesc: `Se aplicaron criterios aislados o se intervino sobre VSS con fuentes no validadas.`
+        },
+        {
+          title: `3. Deslinde Profesional y Encuadre Normativo (Ley N° 26.058)`,
+          choice: appState.decisions[3],
+          optimal: `C`,
+          goodDesc: `Emitiste un Deslinde Profesional documentado resguardando la PyME y tu seguridad jurídica.`,
+          warnDesc: `La respuesta ante la presión del cliente careció de respaldo formal normativo.`
+        }
+      ];
+
+      const rubricRowsHtml = stageEvaluations.map(function (item) {
+        const isOk = item.choice === item.optimal;
+        const badgeClass = isOk ? `tag-pill` : `tag-pill tag-pill--neutral`;
+        const badgeText = isOk ? `Calibrado (Estándar ETP)` : `Requiere recalibración`;
+        const detail = isOk ? item.goodDesc : item.warnDesc;
+        return `
+          <div class="rubric-row">
+            <div class="rubric-row__head">
+              <strong>${item.title}</strong>
+              <span class="${badgeClass}">${badgeText} · Opción elegida: ${item.choice}</span>
+            </div>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">${detail}</p>
+          </div>
+        `;
+      }).join('');
+
+      const deslindeText = buildDeslindeDocumentText();
+
+      body.innerHTML = `
+        <div class="notice ${bannerTone}">
+          <div class="notice__header">
+            <i data-lucide="award" width="18" height="18" aria-hidden="true"></i>
+            <span>${profile.level}</span>
+          </div>
+          <p class="notice__body">${profile.summary}</p>
+          <div class="delta-row">
+            <span class="delta-chip">Riesgo Final: ${risk}%</span>
+            <span class="delta-chip">Integridad Final: ${integrity}%</span>
+            <span class="delta-chip">Tiempo Total: ${time}%</span>
+          </div>
+        </div>
+
+        <div class="layer--white">
+          <div class="section-head">
+            <h3 class="sub-heading">Calibración por Capacidad Profesional (INET / Ley N° 26.058)</h3>
+            <span class="mono-label">3 Ejes Evaluados</span>
+          </div>
+          <div class="rubric-list">${rubricRowsHtml}</div>
+        </div>
+
+        <div class="layer--white">
+          <div class="section-head">
+            <h3 class="sub-heading">Texto Consolidado del Informe de Deslinde Profesional</h3>
+            <span class="mono-label">Documento de Respaldo</span>
+          </div>
+          <div class="deslinde-preview">${deslindeText}</div>
+        </div>
+
+        <div class="layer--white">
+          <div class="section-head">
+            <h3 class="sub-heading">Bitácora Metacognitiva — Brújula de Búsqueda y Método Feynman</h3>
+            <span class="mono-label">Autochequeo Final</span>
+          </div>
+          <div class="checklist">
+            <label class="check-item">
+              <input type="checkbox" ${appState.feynmanChecks.causa ? 'checked' : ''} onchange="toggleFeynmanCheck('causa', this.checked)">
+              <span class="check-item__text">
+                <strong>Distingo la causa técnica de la causa actitudinal</strong>
+                <span class="check-item__sub">Puedo explicar por qué el error nació al ceder a la urgencia antes de ejecutar un comando destructivo.</span>
+              </span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" ${appState.feynmanChecks.riesgo10 ? 'checked' : ''} onchange="toggleFeynmanCheck('riesgo10', this.checked)">
+              <span class="check-item__text">
+                <strong>Comprendo por qué un «10% de riesgo» es inaceptable en producción</strong>
+                <span class="check-item__sub">En una base de datos de facturación activa, una probabilidad de fallo del 10% compromete la continuidad jurídica y comercial de la PyME.</span>
+              </span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" ${appState.feynmanChecks.vss ? 'checked' : ''} onchange="toggleFeynmanCheck('vss', this.checked)">
+              <span class="check-item__text">
+                <strong>Valido con Feynman qué hace VSS antes de intervenirlo</strong>
+                <span class="check-item__sub">No simplifico en exceso: sé que detener Volume Shadow Copy en caliente rompe instantáneas consistentes.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" onclick="exportCalibrationReport()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            <span>Descargar Informe de Calibración (.txt)</span>
+          </button>
+          <button type="button" class="btn btn--secondary" onclick="goToStage(1)">
+            <span>Revisar etapas desde el inicio</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderTelemetry() {
+      const { risk, integrity, time, history } = computeMetricsAndHistory();
+
+      const riskVal = document.getElementById('metric-risk-val');
+      const riskBar = document.getElementById('metric-risk-bar');
+      const riskTag = document.getElementById('metric-risk-tag');
+      if (riskVal && riskBar && riskTag) {
+        riskVal.textContent = `${risk}%`;
+        riskBar.style.width = `${risk}%`;
+        riskVal.className = 'metric-value';
+        riskBar.className = 'meter-fill';
+        if (risk >= 60) {
+          riskVal.classList.add('metric-value--error');
+          riskBar.classList.add('meter-fill--error');
+          riskTag.textContent = `Crítico`;
+        } else if (risk >= 30) {
+          riskVal.classList.add('metric-value--warning');
+          riskBar.classList.add('meter-fill--warning');
+          riskTag.textContent = `Elevado`;
+        } else {
+          riskVal.classList.add('metric-value--positive');
+          riskBar.classList.add('meter-fill--positive');
+          riskTag.textContent = `Controlado`;
+        }
+      }
+
+      const intVal = document.getElementById('metric-integrity-val');
+      const intBar = document.getElementById('metric-integrity-bar');
+      const intTag = document.getElementById('metric-integrity-tag');
+      if (intVal && intBar && intTag) {
+        intVal.textContent = `${integrity}%`;
+        intBar.style.width = `${integrity}%`;
+        intVal.className = 'metric-value';
+        intBar.className = 'meter-fill';
+        if (integrity >= 85) {
+          intVal.classList.add('metric-value--positive');
+          intBar.classList.add('meter-fill--positive');
+          intTag.textContent = integrity >= 95 ? `Óptima` : `Resguardada`;
+        } else if (integrity >= 50) {
+          intVal.classList.add('metric-value--warning');
+          intBar.classList.add('meter-fill--warning');
+          intTag.textContent = `Degradada`;
+        } else {
+          intVal.classList.add('metric-value--error');
+          intBar.classList.add('meter-fill--error');
+          intTag.textContent = `Corrupta`;
+        }
+      }
+
+      const timeVal = document.getElementById('metric-time-val');
+      const timeBar = document.getElementById('metric-time-bar');
+      const timeTag = document.getElementById('metric-time-tag');
+      const timeHelper = document.getElementById('metric-time-helper');
+      if (timeVal && timeBar && timeTag && timeHelper) {
+        timeVal.textContent = `${time}%`;
+        timeBar.style.width = `${time}%`;
+        timeVal.className = 'metric-value';
+        timeBar.className = 'meter-fill';
+        if (time >= 80 && risk >= 60) {
+          timeVal.classList.add('metric-value--error');
+          timeBar.classList.add('meter-fill--error');
+          timeTag.textContent = `Parálisis 72 h`;
+          timeHelper.textContent = `El atajo rápido derivó en caída prolongada y recuperación manual costosa.`;
+        } else if (time >= 70) {
+          timeTag.textContent = `Cierre Operativo`;
+          timeHelper.textContent = `Tiempo invertido de forma segura dentro de la jornada sin pérdida de datos.`;
+        } else {
+          timeTag.textContent = `En Ventana`;
+          timeHelper.textContent = `Presupuesto de ventana diagnóstica segura (vs. parálisis de 72 h ante falla).`;
+        }
+      }
+
+      const phaseBadge = document.getElementById('sim-phase-badge');
+      if (phaseBadge) {
+        const doneCount = [1, 2, 3].filter(function (s) { return appState.decisions[s] !== null; }).length;
+        phaseBadge.textContent = doneCount === 3 ? `Simulación Completa` : `Etapa ${appState.currentStage} de 3`;
+      }
+
+      renderChart(history);
+      renderLog();
+    }
+
+    function renderChart(history) {
+      const canvas = document.getElementById('impact-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const cError = getCssToken('--error');
+      const cPositive = getCssToken('--tertiary');
+      const cPrimary = getCssToken('--primary');
+      const cGrid = getCssToken('--outline-variant');
+      const cText = getCssToken('--on-surface-variant');
+      const fontMono = getCssToken('--font-label');
+
+      if (!impactChart) {
+        impactChart = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels: history.labels,
+            datasets: [
+              {
+                label: 'Riesgo %',
+                data: history.risk,
+                borderColor: cError,
+                backgroundColor: cError,
+                borderWidth: 2,
+                pointRadius: 4,
+                pointStyle: 'rect',
+                tension: 0
+              },
+              {
+                label: 'Integridad %',
+                data: history.integrity,
+                borderColor: cPositive,
+                backgroundColor: cPositive,
+                borderWidth: 2,
+                pointRadius: 4,
+                pointStyle: 'rect',
+                tension: 0
+              },
+              {
+                label: 'Tiempo %',
+                data: history.time,
+                borderColor: cPrimary,
+                backgroundColor: cPrimary,
+                borderWidth: 1.5,
+                borderDash: [4, 4],
+                pointRadius: 3,
+                pointStyle: 'rect',
+                tension: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'start',
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  usePointStyle: true,
+                  pointStyle: 'rect',
+                  color: cText,
+                  font: { family: fontMono, size: 11 }
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 100,
+                ticks: {
+                  stepSize: 25,
+                  color: cText,
+                  font: { family: fontMono, size: 11 }
+                },
+                grid: {
+                  color: cGrid
+                },
+                border: { display: false }
+              },
+              x: {
+                ticks: {
+                  color: cText,
+                  font: { family: fontMono, size: 11 }
+                },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      } else {
+        impactChart.data.labels = history.labels;
+        impactChart.data.datasets[0].data = history.risk;
+        impactChart.data.datasets[1].data = history.integrity;
+        impactChart.data.datasets[2].data = history.time;
+        impactChart.update('none');
+      }
+    }
+
+    function renderLog() {
+      const logEl = document.getElementById('event-log');
+      if (!logEl) return;
+      logEl.innerHTML = appState.logs.map(function (entry) {
+        const cls = entry.type === 'alert' ? 'log-entry log-entry--alert' : entry.type === 'ok' ? 'log-entry log-entry--ok' : 'log-entry';
+        return `
+          <div class="${cls}">
+            <div class="log-entry__meta">
+              <span>${entry.tag}</span>
+              <span>${entry.time}</span>
+            </div>
+            <div>${entry.text}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncFormControls() {
+      const inc = document.getElementById('chk-incognito');
+      const fld = document.getElementById('chk-folder');
+      const lim = document.getElementById('chk-limit');
+      if (inc) inc.checked = Boolean(appState.sandboxChecklist.incognito);
+      if (fld) fld.checked = Boolean(appState.sandboxChecklist.folder);
+      if (lim) lim.checked = Boolean(appState.sandboxChecklist.limit);
+
+      const vAut = document.getElementById('val-autoria');
+      const vVig = document.getElementById('val-vigencia');
+      const vAva = document.getElementById('val-aval');
+      if (vAut) vAut.value = appState.validationGrid.autoria || '';
+      if (vVig) vVig.value = appState.validationGrid.vigencia || '';
+      if (vAva) vAva.value = appState.validationGrid.aval || '';
+
+      const c1 = document.getElementById('chk-clausula-1');
+      const c2 = document.getElementById('chk-clausula-2');
+      const c3 = document.getElementById('chk-clausula-3');
+      if (c1) c1.checked = Boolean(appState.deslindeClauses.rechazo);
+      if (c2) c2.checked = Boolean(appState.deslindeClauses.fuenteB);
+      if (c3) c3.checked = Boolean(appState.deslindeClauses.ley26058);
+
+      const note = document.getElementById('deslinde-custom-note');
+      if (note && note.value !== (appState.deslindeNote || '')) {
+        note.value = appState.deslindeNote || '';
+      }
+    }
+
+    function renderStagesAndDecisions() {
+      for (let s = 1; s <= 4; s++) {
+        const panel = document.getElementById(`panel-stage-${s}`);
+        const tab = document.getElementById(`tab-stage-${s}`);
+        const dot = document.getElementById(`dot-stage-${s}`);
+
+        if (panel) {
+          if (appState.currentStage === s) {
+            panel.classList.remove('is-hidden');
+          } else {
+            panel.classList.add('is-hidden');
+          }
+        }
+
+        if (tab) {
+          const unlocked = s === 1 || appState.decisions[s - 1] !== null;
+          tab.disabled = !unlocked;
+          if (appState.currentStage === s) {
+            tab.classList.add('is-active');
+          } else {
+            tab.classList.remove('is-active');
+          }
+        }
+
+        if (dot) {
+          dot.className = 'status-dot';
+          if (s <= 3 && appState.decisions[s] !== null) {
+            const dec = appState.decisions[s];
+            dot.classList.add(dec === 'C' ? 'status-dot--done' : 'status-dot--warn');
+          } else if (s === 4 && appState.decisions[3] !== null) {
+            dot.classList.add('status-dot--done');
+          } else if (appState.currentStage === s) {
+            dot.classList.add('status-dot--active');
+          }
+        }
+      }
+
+      for (let s = 1; s <= 3; s++) {
+        const chosen = appState.decisions[s];
+        ['A', 'B', 'C'].forEach(function (opt) {
+          const card = document.getElementById(`opt-${s}-${opt.toLowerCase()}`);
+          if (!card) return;
+          card.classList.remove('is-selected', 'is-locked-other');
+          if (chosen !== null) {
+            card.disabled = true;
+            if (chosen === opt) {
+              card.classList.add('is-selected');
+            } else {
+              card.classList.add('is-locked-other');
+            }
+          } else {
+            card.disabled = false;
+          }
+        });
+        renderStageFeedback(s);
+      }
+
+      renderGridDiagnostic();
+      renderCalibrationReport();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      syncFormControls();
+      renderStagesAndDecisions();
+      renderTelemetry();
+      refreshIcons();
+    }
+
+    async function initApp() {
+      if (isInitialized) return;
+      isInitialized = true;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign(cloneState(DEFAULT_STATE), saved);
+          }
+        } catch (err) {
+          const pill = document.getElementById('save-status-pill');
+          if (pill) pill.textContent = `Sesión local`;
+        }
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
