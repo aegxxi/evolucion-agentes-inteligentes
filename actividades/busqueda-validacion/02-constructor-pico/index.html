@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>Constructor PICO — WebinarIA: Búsqueda + Validación</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Semantic UI states */
+      --positive: #0f6b38;
+      --positive-container: #e6f4ec;
+      --on-positive-container: #094524;
+      --warning: #8f4700;
+      --warning-container: #fdf2e6;
+      --on-warning-container: #5c2d00;
+      --error-container: #fdecea;
+      --on-error-container: #8f1d0d;
+
+      /* PICO Semantic Colors: P=Azul, I=Verde, C=Naranja, O=Púrpura */
+      --pico-p: #1a569e;
+      --pico-p-bg: #e8f1fa;
+      --pico-p-ink: #0c2d4a;
+      --pico-i: #146c3a;
+      --pico-i-bg: #e7f4ec;
+      --pico-i-ink: #0a4021;
+      --pico-c: #b85000;
+      --pico-c-bg: #fdf0e6;
+      --pico-c-ink: #6b2d00;
+      --pico-o: #5b33a6;
+      --pico-o-bg: #f1ebfa;
+      --pico-o-ink: #341a66;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-label: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+      --focus: var(--focus-yellow);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top index rule and institutional header */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .logo-wrap {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .logo-frame {
+      width: 72px;
+      height: 72px;
+      border: 2px solid var(--primary);
+      background: var(--surface-container-low);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .logo-caption {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .title-block h1 {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+    }
+    .title-lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    /* Stage Stepper Navigation */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--on-surface);
+      padding: var(--space-md) 0;
+    }
+    .stage-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 4px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-tab:hover {
+      background: var(--surface-container);
+    }
+    .stage-tab[aria-selected="true"] {
+      background: var(--background);
+      border-color: var(--on-surface);
+      border-bottom: 4px solid var(--primary);
+    }
+    .stage-tab-top {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      flex-shrink: 0;
+    }
+    .stage-tab[aria-selected="true"] .step-badge {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .stage-tab.is-done .step-badge {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+    .stage-state {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .stage-tab.is-done .stage-state {
+      color: var(--positive);
+    }
+    .stage-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+    }
+
+    /* Typography & Section Structure */
+    h2 {
+      margin: 0 0 var(--space-sm) 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .section-intro {
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .stage-kicker {
+      display: inline-block;
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Inset callouts */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .inset--warning {
+      border-left-color: var(--warning);
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .inset--positive {
+      border-left-color: var(--positive);
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .inset--error {
+      border-left-color: var(--error);
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Grounded action buttons (Handbook Treatment 3) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font: 600 0.9375rem/1.2 var(--font-label);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .button:hover {
+      background: var(--tertiary);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--danger {
+      background: var(--error);
+      color: var(--on-error);
+      box-shadow: 0 2px 0 var(--on-error-container);
+    }
+    .button--danger:hover {
+      background: var(--on-error-container);
+    }
+    .button--sm {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    /* Yellow Focus (Handbook Treatment 4) */
+    .button:focus-visible,
+    .stage-tab:focus-visible,
+    .pico-choice-btn:focus-visible,
+    .case-pill:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Stage 1: PICO Theory Grid */
+    .pico-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .pico-card {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 6px solid var(--primary);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .pico-card--p { border-left-color: var(--pico-p); }
+    .pico-card--i { border-left-color: var(--pico-i); }
+    .pico-card--c { border-left-color: var(--pico-c); }
+    .pico-card--o { border-left-color: var(--pico-o); }
+
+    .pico-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .pico-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      font-weight: 800;
+      font-size: 1.125rem;
+      color: var(--on-primary);
+      flex-shrink: 0;
+    }
+    .pico-letter--p { background: var(--pico-p); }
+    .pico-letter--i { background: var(--pico-i); }
+    .pico-letter--c { background: var(--pico-c); }
+    .pico-letter--o { background: var(--pico-o); }
+
+    .pico-tag {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pico-tag--p { background: var(--pico-p-bg); color: var(--pico-p-ink); }
+    .pico-tag--i { background: var(--pico-i-bg); color: var(--pico-i-ink); }
+    .pico-tag--c { background: var(--pico-c-bg); color: var(--pico-c-ink); }
+    .pico-tag--o { background: var(--pico-o-bg); color: var(--pico-o-ink); }
+
+    .pico-meta-box {
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Interactive Anatomy Demo in Stage 1 */
+    .anatomy-panel {
+      border: 2px solid var(--on-surface);
+      padding: var(--space-lg);
+      background: var(--background);
+      margin-bottom: var(--space-lg);
+    }
+    .anatomy-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .anatomy-phrase {
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 5px solid var(--primary);
+    }
+    .hl-p, .hl-i, .hl-c, .hl-o {
+      padding: 2px 6px;
+      font-weight: 700;
+      display: inline;
+    }
+    .hl-p { background: var(--pico-p-bg); color: var(--pico-p-ink); border-bottom: 2px solid var(--pico-p); }
+    .hl-i { background: var(--pico-i-bg); color: var(--pico-i-ink); border-bottom: 2px solid var(--pico-i); }
+    .hl-c { background: var(--pico-c-bg); color: var(--pico-c-ink); border-bottom: 2px solid var(--pico-c); }
+    .hl-o { background: var(--pico-o-bg); color: var(--pico-o-ink); border-bottom: 2px solid var(--pico-o); }
+
+    /* Stage 2: Classification Exercises */
+    .case-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .case-pill {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--outline-variant);
+      text-align: left;
+      cursor: pointer;
+    }
+    .case-pill:hover { background: var(--surface-container); }
+    .case-pill[aria-pressed="true"] {
+      background: var(--background);
+      border-color: var(--on-surface);
+      border-left: 4px solid var(--primary);
+    }
+    .case-pill.case-done { border-left-color: var(--positive); }
+    .case-pill-title { font-weight: 700; font-size: 0.9375rem; }
+    .case-pill-meta { font-size: var(--label-size); color: var(--on-surface-variant); font-weight: 600; }
+
+    .scenario-box {
+      background: var(--surface-container-low);
+      border-left: 5px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .scenario-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .fragments-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .fragment-card {
+      border: 1px solid var(--outline-variant);
+      border-left: 5px solid var(--outline-variant);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--background);
+    }
+    .fragment-card.is-correct-p { border-left-color: var(--pico-p); }
+    .fragment-card.is-correct-i { border-left-color: var(--pico-i); }
+    .fragment-card.is-correct-c { border-left-color: var(--pico-c); }
+    .fragment-card.is-correct-o { border-left-color: var(--pico-o); }
+
+    .fragment-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .fragment-num {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .fragment-text {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .pico-choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pico-choice-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .pico-choice-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+    .pico-choice-btn.selected-correct-p { background: var(--pico-p-bg); color: var(--pico-p-ink); border-color: var(--pico-p); opacity: 1; }
+    .pico-choice-btn.selected-correct-i { background: var(--pico-i-bg); color: var(--pico-i-ink); border-color: var(--pico-i); opacity: 1; }
+    .pico-choice-btn.selected-correct-c { background: var(--pico-c-bg); color: var(--pico-c-ink); border-color: var(--pico-c); opacity: 1; }
+    .pico-choice-btn.selected-correct-o { background: var(--pico-o-bg); color: var(--pico-o-ink); border-color: var(--pico-o); opacity: 1; }
+    .pico-choice-btn.selected-wrong {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border-color: var(--error);
+    }
+
+    .feedback-box {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      border-left: 4px solid var(--outline-variant);
+    }
+    .feedback-box--ok {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      border-left-color: var(--positive);
+    }
+    .feedback-box--err {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border-left-color: var(--error);
+    }
+
+    /* Stage 3: Builder + Equation */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .form-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .field-group {
+      border-left: 5px solid var(--outline-variant);
+      padding-left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group--p { border-left-color: var(--pico-p); }
+    .field-group--i { border-left-color: var(--pico-i); }
+    .field-group--c { border-left-color: var(--pico-c); }
+    .field-group--o { border-left-color: var(--pico-o); }
+
+    label.field-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    textarea.pico-input,
+    select.pico-select {
+      width: 100%;
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      line-height: 1.45;
+    }
+    select.pico-select {
+      padding-right: var(--space-xl);
+      min-height: 44px;
+    }
+    textarea.pico-input:disabled {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .output-panel {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .result-block {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-lg);
+      background: var(--background);
+    }
+    .result-block--highlight {
+      border: 2px solid var(--on-surface);
+    }
+    .equation-code {
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      line-height: 1.55;
+      background: var(--surface-container-low);
+      border-left: 5px solid var(--primary);
+      padding: var(--space-md);
+      word-break: break-word;
+      margin: var(--space-sm) 0;
+    }
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .op-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .op-field label {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .criteria-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .criteria-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .criteria-item:last-child { border-bottom: 0; }
+    .criteria-mark {
+      font-weight: 800;
+      min-width: 22px;
+    }
+    .criteria-mark--ok { color: var(--positive); }
+    .criteria-mark--warn { color: var(--warning); }
+
+    .inline-toast {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      font-size: 0.875rem;
+      font-weight: 700;
+      border-left: 4px solid var(--positive);
+    }
+
+    /* Stage 4: Self-Calibration & Final Report */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border-left: 5px solid var(--tertiary);
+      padding: var(--space-md);
+    }
+    .kpi-card--primary { border-left-color: var(--primary); }
+    .kpi-card--ok { border-left-color: var(--positive); }
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .kpi-value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-bottom: var(--space-xs);
+    }
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: var(--space-lg);
+    }
+    .rubric-table th,
+    .rubric-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .rubric-table thead th {
+      border-bottom: 2px solid var(--on-surface);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .rubric-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    .checklist-stack {
+      display: grid;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 4px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .check-card.is-checked {
+      background: var(--positive-container);
+      border-left-color: var(--positive);
+    }
+    .check-card input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Utility */
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .builder-layout { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pico-grid { grid-template-columns: 1fr; }
+      .case-selector { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-md); }
+      .brand-bar { flex-direction: column; gap: var(--space-md); }
+      .stage-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .op-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .stage-footer { flex-direction: column; align-items: stretch; }
+      .stage-footer .button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Institutional Header -->
+    <header>
+      <div class="index-header">
+        <span>WebinarIA · Encuentro Búsqueda + Validación</span>
+        <span class="status-tag">Taller Interactivo · Método PICO</span>
+      </div>
+
+      <div class="brand-bar">
+        <div class="logo-wrap">
+          <div class="logo-frame" role="img" aria-label="Emblema institucional AG WebinarIA">
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="64" height="64" fill="var(--primary)"/>
+              <rect x="4" y="4" width="56" height="56" stroke="var(--on-primary)" stroke-width="2"/>
+              <path d="M14 44L24 18H29L39 44H33.5L31.4 38H21.6L19.5 44H14ZM23 33.5H30L26.5 23.5L23 33.5Z" fill="var(--on-primary)"/>
+              <path d="M40 31C40 23.5 45.2 18 52.5 18C55.4 18 57.6 18.8 59.4 20.1V25.2C57.5 23.6 55.3 22.8 52.8 22.8C48.3 22.8 45.4 26.1 45.4 31C45.4 36.1 48.2 39.2 52.7 39.2C54.3 39.2 55.5 38.9 56.3 38.5V34H51.5V29.5H61V41.5C58.6 43.3 55.7 44.2 52.3 44.2C45.1 44.2 40 38.7 40 31Z" fill="var(--primary-container)"/>
+              <rect x="4" y="54" width="56" height="6" fill="var(--tertiary)"/>
+            </svg>
+          </div>
+          <span class="logo-caption">AG · CFP 29</span>
+        </div>
+
+        <div class="title-block">
+          <h1>Constructor PICO: de una necesidad profesional a una pregunta investigable</h1>
+          <p class="title-lede">
+            Transformá un problema técnico del taller o la oficina en una pregunta estructurada y una ecuación de búsqueda verificable, evitando el «naufragio cognitivo» y las fuentes sin respaldo.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4-Stage Navigation Stepper -->
+    <nav class="stage-nav" aria-label="Etapas del taller PICO" role="tablist">
+      <button type="button" class="stage-tab" id="tab-stage-1" role="tab" aria-selected="true" aria-controls="panel-stage-1" onclick="goToStage(1)">
+        <div class="stage-tab-top">
+          <span class="step-badge" id="badge-stage-1">1</span>
+          <span class="stage-state" id="state-stage-1">En curso</span>
+        </div>
+        <span class="stage-title">Comprensión PICO</span>
+      </button>
+
+      <button type="button" class="stage-tab" id="tab-stage-2" role="tab" aria-selected="false" aria-controls="panel-stage-2" onclick="goToStage(2)">
+        <div class="stage-tab-top">
+          <span class="step-badge" id="badge-stage-2">2</span>
+          <span class="stage-state" id="state-stage-2">Pendiente</span>
+        </div>
+        <span class="stage-title">Clasificar casos</span>
+      </button>
+
+      <button type="button" class="stage-tab" id="tab-stage-3" role="tab" aria-selected="false" aria-controls="panel-stage-3" onclick="goToStage(3)">
+        <div class="stage-tab-top">
+          <span class="step-badge" id="badge-stage-3">3</span>
+          <span class="stage-state" id="state-stage-3">Pendiente</span>
+        </div>
+        <span class="stage-title">Ensamblar y buscar</span>
+      </button>
+
+      <button type="button" class="stage-tab" id="tab-stage-4" role="tab" aria-selected="false" aria-controls="panel-stage-4" onclick="goToStage(4)">
+        <div class="stage-tab-top">
+          <span class="step-badge" id="badge-stage-4">4</span>
+          <span class="stage-state" id="state-stage-4">Pendiente</span>
+        </div>
+        <span class="stage-title">Autocalibración</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ================================================================ -->
+      <!-- ETAPA 1: COMPRENSIÓN TEÓRICA Y CONCEPTUAL                       -->
+      <!-- ================================================================ -->
+      <section id="panel-stage-1" role="tabpanel" aria-labelledby="tab-stage-1">
+        <div class="section-intro">
+          <span class="stage-kicker">Etapa 1 de 4 · Fundamentos metodológicos</span>
+          <h2>¿Por qué descomponer una necesidad antes de buscar?</h2>
+          <p>
+            Cuando escribimos una duda cotidiana directamente en un buscador («¿cómo arreglo mi servidor lento?»), recibimos miles de blogs informales o tutoriales sin sustento. El marco <strong>PICO</strong> ordena el pensamiento profesional en cuatro dimensiones precisas antes de construir la ecuación de búsqueda.
+          </p>
+        </div>
+
+        <div class="inset inset--warning">
+          <h3>Incidente crítico: el costo oculto de un tutorial de 2 minutos</h3>
+          <p>
+            En entornos laborales reales, aplicar un script copiado de un foro anónimo para resolver un fallo «en 10 segundos» introduce riesgos operativos graves. Invertir unos minutos en estructurar la pregunta con PICO te permite consultar manuales oficiales (INET, SRT, organismos técnicos) con respaldo verificable.
+          </p>
+        </div>
+
+        <div class="pico-grid">
+          <!-- P -->
+          <article class="pico-card pico-card--p">
+            <div class="pico-card-head">
+              <span class="pico-letter pico-letter--p" aria-hidden="true">P</span>
+              <div>
+                <h3>Problema, Población o Paciente</h3>
+                <span class="pico-tag pico-tag--p">Azul · ¿A quién o qué afecta?</span>
+              </div>
+            </div>
+            <p>
+              Define con exactitud el sujeto, equipo, grupo de trabajadores o situación técnica problemática que requiere respuesta.
+            </p>
+            <div class="pico-meta-box">
+              <strong>Ejemplo técnico:</strong> Servidores locales de pequeñas y medianas empresas (PyME) con riesgo de pérdida de datos.<br>
+              <strong>Error común:</strong> Escribir solo «computadoras» sin acotar el contexto operativo.
+            </div>
+          </article>
+
+          <!-- I -->
+          <article class="pico-card pico-card--i">
+            <div class="pico-card-head">
+              <span class="pico-letter pico-letter--i" aria-hidden="true">I</span>
+              <div>
+                <h3>Intervención o Factor de Interés</h3>
+                <span class="pico-tag pico-tag--i">Verde · ¿Qué acción o herramienta?</span>
+              </div>
+            </div>
+            <p>
+              Especifica la estrategia, procedimiento normado, herramienta digital o protocolo que querés implementar o evaluar.
+            </p>
+            <div class="pico-meta-box">
+              <strong>Ejemplo técnico:</strong> Implementación de copias de seguridad automatizadas y cifradas bajo regla 3-2-1.<br>
+              <strong>Error común:</strong> Confundir la acción concreta con su beneficio final.
+            </div>
+          </article>
+
+          <!-- C -->
+          <article class="pico-card pico-card--c">
+            <div class="pico-card-head">
+              <span class="pico-letter pico-letter--c" aria-hidden="true">C</span>
+              <div>
+                <h3>Comparación</h3>
+                <span class="pico-tag pico-tag--c">Naranja · ¿Contra qué se contrasta?</span>
+              </div>
+            </div>
+            <p>
+              Identifica la alternativa actual, método tradicional o grupo de control con el que se compara la intervención, <em>cuando corresponda</em>.
+            </p>
+            <div class="pico-meta-box">
+              <strong>Ejemplo técnico:</strong> Copias manuales semanales en discos externos sin cifrado.<br>
+              <strong>Nota metodológica:</strong> Si la pregunta es puramente descriptiva, puede omitirse de forma explícita.
+            </div>
+          </article>
+
+          <!-- O -->
+          <article class="pico-card pico-card--o">
+            <div class="pico-card-head">
+              <span class="pico-letter pico-letter--o" aria-hidden="true">O</span>
+              <div>
+                <h3>Resultado (Outcome)</h3>
+                <span class="pico-tag pico-tag--o">Púrpura · ¿Qué efecto se evalúa?</span>
+              </div>
+            </div>
+            <p>
+              Establece el impacto concreto, indicador de calidad, seguridad o rendimiento que esperás observar tras aplicar la intervención.
+            </p>
+            <div class="pico-meta-box">
+              <strong>Ejemplo técnico:</strong> Reducción del tiempo de recuperación ante incidentes (RTO) y prevención de pérdida de información.<br>
+              <strong>Error común:</strong> Expresar deseos vagos como «que ande mejor» sin indicador observable.
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Anatomy Switcher -->
+        <div class="anatomy-panel">
+          <div class="anatomy-toolbar">
+            <div>
+              <h3>Anatomía de una transformación PICO</h3>
+              <span class="field-hint">Compará una búsqueda impulsiva en lenguaje natural frente a una pregunta investigable estructurada.</span>
+            </div>
+            <div class="action-row">
+              <button type="button" class="button button--secondary button--sm" id="btn-demo-vague" onclick="setAnatomyMode('vague')">Consulta vaga</button>
+              <button type="button" class="button button--secondary button--sm" id="btn-demo-pico" onclick="setAnatomyMode('pico')">Pregunta PICO resaltada</button>
+            </div>
+          </div>
+
+          <div class="anatomy-phrase" id="anatomy-display" aria-live="polite"></div>
+        </div>
+
+        <div class="inset">
+          <strong>Nota de fidelidad terminológica:</strong> En el manual didáctico general (investigación en salud y educación) el componente <strong>P</strong> se denomina <em>Paciente / Población / Problema</em>. En Formación Profesional y entornos laborales lo unificamos operativamente como <strong>Problema o Población</strong> para abarcar tanto personas (aprendices, usuarios) como sistemas técnicos (servidores, procesos).
+        </div>
+
+        <div class="stage-footer">
+          <span class="field-hint">Completaste la lectura conceptual. Pasá a practicar con casos reales.</span>
+          <button type="button" class="button" onclick="completeStage1AndNext()">Ir a Etapa 2: Clasificar casos →</button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- ETAPA 2: IDENTIFICACIÓN Y CLASIFICACIÓN PROGRESIVA               -->
+      <!-- ================================================================ -->
+      <section id="panel-stage-2" role="tabpanel" aria-labelledby="tab-stage-2" hidden>
+        <div class="section-intro">
+          <span class="stage-kicker">Etapa 2 de 4 · Entrenamiento progresivo</span>
+          <h2>Identificá y clasificá cada componente PICO</h2>
+          <p>
+            Leé cada situación profesional y asigná el componente correcto (<strong>P</strong>, <strong>I</strong>, <strong>C</strong> u <strong>O</strong>) a cada fragmento. Los fragmentos están mezclados de forma impredecible: analizá el sentido técnico de cada uno antes de elegir.
+          </p>
+        </div>
+
+        <!-- Case selector -->
+        <div class="case-selector" id="case-selector" role="group" aria-label="Casos prácticos de clasificación"></div>
+
+        <!-- Active scenario -->
+        <div class="scenario-box">
+          <div class="scenario-header">
+            <div>
+              <span class="status-tag" id="active-case-level">Nivel</span>
+              <h3 id="active-case-title" style="margin-top: var(--space-xs);">Título del caso</h3>
+            </div>
+            <button type="button" class="button button--secondary button--sm" onclick="reshuffleActiveCase()">Mezclar fragmentos</button>
+          </div>
+          <p id="active-case-context"></p>
+        </div>
+
+        <!-- Shuffled Fragments -->
+        <div class="fragments-list" id="fragments-container"></div>
+
+        <!-- Case summary & controls -->
+        <div class="inset" id="case-progress-banner" style="margin-top: var(--space-lg);" aria-live="polite">
+          <strong id="case-progress-title">Progreso del caso</strong>
+          <p id="case-progress-text" style="margin-top: var(--space-xs);"></p>
+        </div>
+
+        <div class="stage-footer">
+          <button type="button" class="button button--secondary" onclick="goToStage(1)">← Volver a Etapa 1</button>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" id="btn-next-case" onclick="nextCaseOrStage()">Siguiente caso →</button>
+            <button type="button" class="button" onclick="goToStage(3)">Continuar a Etapa 3: Ensamblar →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- ETAPA 3: ENSAMBLADO PICO + ECUACIÓN DE BÚSQUEDA ACADÉMICA       -->
+      <!-- ================================================================ -->
+      <section id="panel-stage-3" role="tabpanel" aria-labelledby="tab-stage-3" hidden>
+        <div class="section-intro">
+          <span class="stage-kicker">Etapa 3 de 4 · Construcción y búsqueda estructurada</span>
+          <h2>Ensamblá tu pregunta PICO y generá la ecuación académica</h2>
+          <p>
+            Cargá una situación base para practicar o redactá tu propia necesidad del taller o la oficina. El sistema construye la pregunta investigable en vivo, evalúa sus seis criterios de calidad y traduce tus términos a una ecuación con operadores booleanos.
+          </p>
+        </div>
+
+        <!-- Presets bar -->
+        <div class="inset" style="margin-bottom: var(--space-lg);">
+          <div class="action-row" style="justify-content: space-between;">
+            <div>
+              <strong>Plantillas de referencia rápida</strong>
+              <div class="field-hint">Podés cargar un caso tipo y modificarlo, o vaciar los campos para redactar el tuyo.</div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="button button--secondary button--sm" onclick="loadPreset('pyme')">Caso Servidores PyME</button>
+              <button type="button" class="button button--secondary button--sm" onclick="loadPreset('cfp')">Caso Capacitación CFP</button>
+              <button type="button" class="button button--secondary button--sm" onclick="loadPreset('ia')">Caso IA Documental</button>
+              <button type="button" class="button button--secondary button--sm" onclick="clearBuilder()">Caso propio (vaciar)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="builder-layout">
+          <!-- Left: Inputs -->
+          <div class="form-stack">
+            <div class="field-group field-group--p">
+              <label class="field-label" for="input-p">
+                <span class="pico-tag pico-tag--p">P</span>
+                Problema, Población o Sistema afectado
+              </label>
+              <span class="field-hint">¿A quiénes o a qué infraestructura/situación se refiere la necesidad?</span>
+              <textarea id="input-p" class="pico-input" rows="3" oninput="handleBuilderInput()" placeholder="Ej.: Pequeñas y medianas empresas con servidores locales Windows o Linux"></textarea>
+            </div>
+
+            <div class="field-group field-group--i">
+              <label class="field-label" for="input-i">
+                <span class="pico-tag pico-tag--i">I</span>
+                Intervención, Estrategia o Tecnología
+              </label>
+              <span class="field-hint">¿Qué protocolo, herramienta o acción técnica querés investigar o aplicar?</span>
+              <textarea id="input-i" class="pico-input" rows="3" oninput="handleBuilderInput()" placeholder="Ej.: Protocolo de respaldo automatizado cifrado bajo regla 3-2-1"></textarea>
+            </div>
+
+            <div class="field-group field-group--c">
+              <label class="field-label" for="input-c">
+                <span class="pico-tag pico-tag--c">C</span>
+                Comparación (alternativa de contraste)
+              </label>
+              <span class="field-hint">¿Contra qué práctica habitual se compara? (Opcional en preguntas descriptivas).</span>
+              <label class="checkbox-row">
+                <input type="checkbox" id="input-c-na" onchange="handleBuilderInput()">
+                <span>No aplica comparación directa (pregunta descriptiva)</span>
+              </label>
+              <textarea id="input-c" class="pico-input" rows="2" oninput="handleBuilderInput()" placeholder="Ej.: Copias manuales semanales en discos externos sin cifrado"></textarea>
+            </div>
+
+            <div class="field-group field-group--o">
+              <label class="field-label" for="input-o">
+                <span class="pico-tag pico-tag--o">O</span>
+                Resultado esperado (Outcome)
+              </label>
+              <span class="field-hint">¿Qué efecto medible o criterio de éxito querés evaluar?</span>
+              <textarea id="input-o" class="pico-input" rows="3" oninput="handleBuilderInput()" placeholder="Ej.: Reducción del tiempo de recuperación ante fallos y continuidad operativa"></textarea>
+            </div>
+          </div>
+
+          <!-- Right: Live Outputs -->
+          <div class="output-panel">
+            <!-- Assembled Question -->
+            <div class="result-block result-block--highlight">
+              <span class="status-tag">Salida 1 · Pregunta PICO ensamblada</span>
+              <div class="anatomy-phrase" id="builder-question-preview" style="margin-top: var(--space-sm);" aria-live="polite"></div>
+
+              <h3 style="margin-top: var(--space-md);">Control de calidad metodológica (6 criterios)</h3>
+              <ul class="criteria-list" id="builder-criteria-list"></ul>
+            </div>
+
+            <!-- Academic Search Equation -->
+            <div class="result-block">
+              <span class="status-tag">Salida 2 · Ecuación de búsqueda preliminar</span>
+              <div class="op-grid" style="margin-top: var(--space-md);">
+                <div class="op-field">
+                  <label for="op-site">Delimitador institucional (<code>site:</code>)</label>
+                  <select id="op-site" class="pico-select" onchange="handleBuilderInput()">
+                    <option value="site:gov.ar OR site:edu.ar">Fuentes oficiales AR (site:gov.ar OR site:edu.ar)</option>
+                    <option value="site:edu.ar">Universidades AR (site:edu.ar)</option>
+                    <option value="site:gov.ar">Gobierno AR (site:gov.ar)</option>
+                    <option value="site:scielo.org">Repositorio científico (site:scielo.org)</option>
+                    <option value="">Sin restricción de dominio</option>
+                  </select>
+                </div>
+                <div class="op-field">
+                  <label for="op-filetype">Tipo de documento (<code>filetype:</code>)</label>
+                  <select id="op-filetype" class="pico-select" onchange="handleBuilderInput()">
+                    <option value="filetype:pdf">Solo manuales/guías PDF (filetype:pdf)</option>
+                    <option value="">Todos los formatos web</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="op-field" style="margin-bottom: var(--space-sm);">
+                <label for="op-engine">Entorno de ejecución recomendado</label>
+                <select id="op-engine" class="pico-select" onchange="handleBuilderInput()">
+                  <option value="google">Google Web / Google Académico (operadores estrictos)</option>
+                  <option value="perplexity">Perplexity / IA con citas (frase PICO + restricciones)</option>
+                </select>
+              </div>
+
+              <div class="equation-code" id="builder-equation-preview" aria-live="polite"></div>
+              <p class="field-hint" id="builder-equation-note"></p>
+
+              <!-- Export buttons -->
+              <div class="action-row" style="margin-top: var(--space-md);">
+                <button type="button" class="button button--secondary button--sm" onclick="copyFichaToClipboard('stage3-copy-feedback')">Copiar ficha</button>
+                <button type="button" class="button button--secondary button--sm" onclick="exportFichaTxt()">Exportar ficha (.txt)</button>
+                <button type="button" class="button button--secondary button--sm" onclick="exportFichaJson()">Exportar ficha (.json)</button>
+                <span class="inline-toast" id="stage3-copy-feedback" hidden></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button type="button" class="button button--secondary" onclick="goToStage(2)">← Volver a Etapa 2</button>
+          <button type="button" class="button" onclick="goToStage(4)">Ir a Etapa 4: Autocalibración final →</button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- ETAPA 4: REVISIÓN, AUTOCALIBRACIÓN Y DEVOLUCIÓN FORMATIVA        -->
+      <!-- ================================================================ -->
+      <section id="panel-stage-4" role="tabpanel" aria-labelledby="tab-stage-4" hidden>
+        <div class="section-intro">
+          <span class="stage-kicker">Etapa 4 de 4 · Evaluación formativa y doble circuito</span>
+          <h2>Informe de autocalibración y devolución final</h2>
+          <p>
+            Esta instancia no es un examen punitivo, sino una brújula técnica. Revisá tu precisión al clasificar casos, la solidez de tu pregunta construida y completá la lista de cotejo para obtener tu diagnóstico formativo y descargar tu ficha definitiva.
+          </p>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-card--primary">
+            <div class="kpi-label">Puntaje didáctico</div>
+            <div class="kpi-value" id="kpi-total-score">0 / 100</div>
+            <div class="kpi-note" id="kpi-total-label">Calculando…</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Etapa 2 · Clasificación</div>
+            <div class="kpi-value" id="kpi-stage2-acc">0%</div>
+            <div class="kpi-note" id="kpi-stage2-note">0 de 3 casos completados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Etapa 3 · Criterios PICO</div>
+            <div class="kpi-value" id="kpi-stage3-crit">0 / 6</div>
+            <div class="kpi-note" id="kpi-stage3-note">Completitud de la pregunta</div>
+          </div>
+          <div class="kpi-card kpi-card--ok">
+            <div class="kpi-label">Nivel de pericia</div>
+            <div class="kpi-value" id="kpi-level-badge" style="font-size: 1.125rem;">En inicio</div>
+            <div class="kpi-note">Rol de piloto profesional</div>
+          </div>
+        </div>
+
+        <!-- Score breakdown table -->
+        <h3>Desglose del desempeño por etapa</h3>
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th>Dimensión evaluada</th>
+              <th>Criterio pedagógico</th>
+              <th class="num">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="rubric-tbody"></tbody>
+        </table>
+
+        <!-- Self-calibration checklist -->
+        <h3>Lista de cotejo: calibrando la brújula (reflexión de doble circuito)</h3>
+        <p class="field-hint" style="margin-bottom: var(--space-sm);">
+          Marcá únicamente los hábitos que comprobaste haber aplicado durante esta práctica:
+        </p>
+        <div class="checklist-stack" id="calibration-checklist"></div>
+
+        <!-- Dynamic formative feedback -->
+        <div class="inset" id="final-formative-feedback" aria-live="polite">
+          <h3>Devolución formativa</h3>
+          <p id="final-feedback-body"></p>
+        </div>
+
+        <!-- Consolidated summary + export -->
+        <div class="result-block">
+          <span class="status-tag">Resumen exportable de tu ficha</span>
+          <pre class="equation-code" id="final-export-preview" style="white-space: pre-wrap;"></pre>
+          <div class="action-row" style="margin-top: var(--space-md);">
+            <button type="button" class="button" onclick="exportFichaTxt()">Exportar resultado (.txt)</button>
+            <button type="button" class="button button--secondary" onclick="exportFichaJson()">Exportar ficha (.json)</button>
+            <button type="button" class="button button--secondary" onclick="copyFichaToClipboard('stage4-copy-feedback')">Copiar ficha al portapapeles</button>
+            <span class="inline-toast" id="stage4-copy-feedback" hidden></span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <button type="button" class="button button--secondary" onclick="goToStage(3)">← Ajustar ficha en Etapa 3</button>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" id="btn-reset-all" onclick="handleResetWorkshop(this)">Reiniciar práctica completa</button>
+            <span class="field-hint" id="reset-hint-msg"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & PEDAGOGICAL MODELS (Grounded in WebinarIA / CFP 29 sources)
+       ========================================================================= */
+    const PICO_META = {
+      P: { code: `P`, name: `Problema / Población`, colorClass: `p` },
+      I: { code: `I`, name: `Intervención`, colorClass: `i` },
+      C: { code: `C`, name: `Comparación`, colorClass: `c` },
+      O: { code: `O`, name: `Resultado (Outcome)`, colorClass: `o` }
+    };
+
+    const STAGE2_CASES = [
+      {
+        id: `case_pyme`,
+        level: `Caso 1 · Nivel inicial · Infraestructura PyME`,
+        title: `Respaldo de servidores locales ante incidentes`,
+        context: `Un área de soporte técnico debe elegir una estrategia segura de respaldo para servidores de una PyME ante el riesgo de fallos de disco o ransomware, evitando soluciones improvisadas de foros informales.`,
+        fragments: [
+          {
+            id: `pyme_f1`,
+            correct: `C`,
+            text: `Copias manuales semanales en discos externos USB sin cifrado ni verificación`,
+            whyRight: `Correcto: representa la práctica tradicional con la que se contrasta la nueva estrategia de respaldo (Comparación).`,
+            whyWrong: {
+              P: `No es el grupo o equipo afectado: describe una alternativa de respaldo preexistente para contrastar.`,
+              I: `No es la intervención propuesta a evaluar, sino el método habitual de referencia.`,
+              O: `No describe un resultado o métrica medida, sino una práctica operativa alternativa.`
+            }
+          },
+          {
+            id: `pyme_f2`,
+            correct: `P`,
+            text: `Pequeñas y medianas empresas (PyME) que operan servidores locales críticos`,
+            whyRight: `Correcto: identifica con precisión la población y el sistema técnico sujeto de estudio (Problema / Población).`,
+            whyWrong: {
+              I: `No describe una acción o tecnología aplicada, sino quiénes tienen el problema.`,
+              C: `No es un término de contraste; delimita el entorno y la población objetivo.`,
+              O: `No indica un efecto o indicador medido, sino el sujeto/sistema analizado.`
+            }
+          },
+          {
+            id: `pyme_f3`,
+            correct: `O`,
+            text: `Reducción del tiempo de recuperación ante fallos (RTO) y prevención de pérdida de datos`,
+            whyRight: `Correcto: expresa los efectos observables y medibles que se buscan comprobar (Resultado / Outcome).`,
+            whyWrong: {
+              P: `No identifica la población o infraestructura afectada; describe qué se quiere lograr o medir.`,
+              I: `No es el procedimiento ejecutado, sino la consecuencia esperada de aplicarlo.`,
+              C: `No representa una práctica alternativa con la cual comparar.`
+            }
+          },
+          {
+            id: `pyme_f4`,
+            correct: `I`,
+            text: `Implementación de respaldo automatizado diario y cifrado siguiendo la regla 3-2-1`,
+            whyRight: `Correcto: define el protocolo técnico concreto que se desea implementar y evaluar (Intervención).`,
+            whyWrong: {
+              P: `No señala el entorno afectado, sino la acción técnica que se introduce.`,
+              C: `Es la estrategia principal bajo estudio, no el método de control habitual.`,
+              O: `Describe qué acción se realiza, no el indicador de éxito resultante.`
+            }
+          }
+        ]
+      },
+      {
+        id: `case_cfp`,
+        level: `Caso 2 · Nivel intermedio · Formación Profesional`,
+        title: `Capacitación de adultos y uso del «Filtro Activo»`,
+        context: `Un equipo instructor del Centro de Formación Profesional analiza cómo mejorar la autonomía técnica de cursantes adultos para que validen fuentes normativas (INET/SRT) antes de ejecutar procedimientos.`,
+        fragments: [
+          {
+            id: `cfp_f1`,
+            correct: `O`,
+            text: `Disminución de errores operativos por fuentes no validadas y mejora en el juicio técnico`,
+            whyRight: `Correcto: señala el cambio de desempeño verificable tras el proceso formativo (Resultado / Outcome).`,
+            whyWrong: {
+              P: `No describe a los participantes del curso, sino el efecto logrado en su desempeño.`,
+              I: `No es la metodología de enseñanza aplicada, sino su consecuencia evaluable.`,
+              C: `No constituye el método formativo alternativo de comparación.`
+            }
+          },
+          {
+            id: `cfp_f2`,
+            correct: `I`,
+            text: `Taller práctico guiado con Plantilla de Validación de 3 Puntos y entorno descartable`,
+            whyRight: `Correcto: concreta la estrategia didáctica e instrumental puesta en práctica (Intervención).`,
+            whyWrong: {
+              P: `No identifica al grupo de aprendices, sino el dispositivo pedagógico aplicado.`,
+              C: `Es la propuesta didáctica principal, no la práctica tradicional de contraste.`,
+              O: `Describe la acción formativa en sí, no el resultado medido en los alumnos.`
+            }
+          },
+          {
+            id: `cfp_f3`,
+            correct: `P`,
+            text: `Estudiantes adultos de Formación Profesional en cursos de gestión digital`,
+            whyRight: `Correcto: delimita claramente a la población destinataria de la experiencia formativa (Población / Problema).`,
+            whyWrong: {
+              I: `No describe una herramienta o intervención, sino al grupo de personas estudiado.`,
+              C: `No es una estrategia alternativa de comparación.`,
+              O: `No indica un efecto o indicador de aprendizaje.`
+            }
+          },
+          {
+            id: `cfp_f4`,
+            correct: `C`,
+            text: `Búsqueda libre e impulsiva en buscadores generales sin criterios de validación`,
+            whyRight: `Correcto: describe el hábito previo con el que se contrasta la intervención formativa (Comparación).`,
+            whyWrong: {
+              P: `Describe una forma de actuar previa, no quiénes son los estudiantes.`,
+              I: `Representa la práctica tradicional que se busca superar, no la nueva intervención.`,
+              O: `No es el resultado final medido, sino el punto de comparación.`
+            }
+          }
+        ]
+      },
+      {
+        id: `case_ia`,
+        level: `Caso 3 · Nivel avanzado · IA y Gestión Documental`,
+        title: `Asistencia de IA en análisis de fuentes técnicas`,
+        context: `Un equipo técnico administrativo evalúa incorporar herramientas de inteligencia artificial con fuentes centralizadas para evitar el «naufragio cognitivo» al redactar informes normativos.`,
+        fragments: [
+          {
+            id: `ia_f1`,
+            correct: `I`,
+            text: `Flujo de análisis asistido por IA mediante prompts estructurados y citas textuales sobre fuentes cargadas`,
+            whyRight: `Correcto: detalla la herramienta y el procedimiento específico bajo evaluación (Intervención).`,
+            whyWrong: {
+              P: `No define al equipo de trabajo ni su problema base, sino el método tecnológico aplicado.`,
+              C: `Es la tecnología intervenida, no el proceso manual anterior.`,
+              O: `Describe el flujo implementado, no la métrica de calidad resultante.`
+            }
+          },
+          {
+            id: `ia_f2`,
+            correct: `O`,
+            text: `Trazabilidad documental completa y reducción del tiempo de síntesis con cero citas inventadas`,
+            whyRight: `Correcto: precisa los indicadores observables de rigor documental y eficiencia (Resultado / Outcome).`,
+            whyWrong: {
+              P: `No identifica a los trabajadores o el ámbito de trabajo.`,
+              I: `No describe la acción o prompt utilizado, sino el desempeño logrado.`,
+              C: `No es una alternativa de trabajo con la cual comparar.`
+            }
+          },
+          {
+            id: `ia_f3`,
+            correct: `C`,
+            text: `Lectura lineal fragmentada y síntesis manual sin entorno centralizado de fuentes`,
+            whyRight: `Correcto: identifica el procedimiento manual habitual frente al cual se mide el nuevo flujo (Comparación).`,
+            whyWrong: {
+              P: `No señala el sujeto o población que realiza la tarea.`,
+              I: `Es el método de contraste tradicional, no la intervención con IA evaluada.`,
+              O: `Describe el método alternativo, no el resultado medible.`
+            }
+          },
+          {
+            id: `ia_f4`,
+            correct: `P`,
+            text: `Técnicos administrativos que deben elaborar informes con múltiples normativas vigentes`,
+            whyRight: `Correcto: define el perfil profesional y la necesidad informacional concreta (Población / Problema).`,
+            whyWrong: {
+              I: `No expresa ninguna herramienta o técnica aplicada.`,
+              C: `No describe un método de contraste.`,
+              O: `No indica un efecto o métrica de evaluación.`
+            }
+          }
+        ]
+      }
+    ];
+
+    const PRESETS = {
+      pyme: {
+        p: `Pequeñas y medianas empresas (PyME) con servidores locales críticos`,
+        i: `Protocolo de respaldo automatizado y cifrado bajo regla 3-2-1`,
+        c: `Copias manuales semanales en discos externos sin cifrado`,
+        cNa: false,
+        o: `Reducción del tiempo de recuperación ante fallos y prevención de pérdida de datos`,
+        site: `site:gov.ar OR site:edu.ar`,
+        filetype: `filetype:pdf`,
+        engine: `google`
+      },
+      cfp: {
+        p: `Estudiantes adultos de Formación Profesional en talleres digitales`,
+        i: `Enseñanza guiada del Filtro Activo y Plantilla de Validación de 3 Puntos`,
+        c: `Búsqueda libre en motores comerciales sin validación de origen`,
+        cNa: false,
+        o: `Disminución de errores operativos y mayor autonomía técnica`,
+        site: `site:gov.ar OR site:edu.ar`,
+        filetype: `filetype:pdf`,
+        engine: `google`
+      },
+      ia: {
+        p: `Técnicos administrativos que analizan normativas laborales vigentes`,
+        i: `Síntesis asistida por IA con prompts estructurados y citas verificables`,
+        c: `Lectura manual dispersa sin gestor documental`,
+        cNa: false,
+        o: `Aumento de la trazabilidad documental y reducción del naufragio cognitivo`,
+        site: `site:edu.ar`,
+        filetype: `filetype:pdf`,
+        engine: `perplexity`
+      }
+    };
+
+    const CALIBRATION_ITEMS = [
+      {
+        id: `chk_decomp`,
+        title: `Descompuse la necesidad antes de abrir el buscador`,
+        detail: `Evité escribir frases vagas en lenguaje natural y separé explícitamente P, I, C y O.`
+      },
+      {
+        id: `chk_diff`,
+        title: `Diferencié la acción técnica (I) del efecto esperado (O)`,
+        detail: `Comprobé que la intervención describe qué se hace y el resultado indica qué se mide.`
+      },
+      {
+        id: `chk_ops`,
+        title: `Apliqué operadores de precisión (site:, filetype:pdf, AND, comillas)`,
+        detail: `Restringí la búsqueda preliminar hacia fuentes institucionales y documentos cerrados confiables.`
+      },
+      {
+        id: `chk_filtro`,
+        title: `Sostengo el Filtro Activo de 3 Puntos al revisar los resultados`,
+        detail: `Verifico autoría acreditada, fecha de vigencia y respaldo oficial HTTPS antes de adoptar una fuente.`
+      }
+    ];
+
+    const STOPWORDS_ES = new Set([
+      `el`, `la`, `los`, `las`, `un`, `una`, `unos`, `unas`, `de`, `del`, `al`,
+      `a`, `ante`, `bajo`, `con`, `contra`, `desde`, `en`, `entre`, `hacia`,
+      `hasta`, `para`, `por`, `segun`, `según`, `sin`, `sobre`, `tras`, `y`, `e`,
+      `o`, `u`, `ni`, `que`, `quien`, `cual`, `cuyo`, `como`, `cuando`, `donde`,
+      `su`, `sus`, `mi`, `mis`, `tu`, `tus`, `se`, `es`, `son`, `ser`, `estar`,
+      `hay`, `tiene`, `tienen`, `mediante`, `frente`, `bajo`, `mas`, `más`, `menos`,
+      `uso`, `mayor`, `menor`, `baja`, `alta`, `sin`, `no`, `si`, `sí`, `ya`
+    ]);
+
+    /* =========================================================================
+       APPLICATION STATE
+       ========================================================================= */
+    let appState = {
+      currentStage: 1,
+      visitedStages: [1],
+      anatomyMode: `pico`,
+      activeCaseIndex: 0,
+      stage2Orders: {},
+      stage2Progress: {},
+      builder: {
+        p: PRESETS.pyme.p,
+        i: PRESETS.pyme.i,
+        c: PRESETS.pyme.c,
+        cNa: false,
+        o: PRESETS.pyme.o,
+        site: `site:gov.ar OR site:edu.ar`,
+        filetype: `filetype:pdf`,
+        engine: `google`
+      },
+      checklist: {}
+    };
+
+    /* =========================================================================
+       SHUFFLE & ANTI-DIAGONAL GUARD (Etapa 2 Requirement 3)
+       ========================================================================= */
+    function isForbiddenDiagonal(orderIds, caseObj) {
+      const letters = orderIds.map(function (fragId) {
+        const found = caseObj.fragments.find(function (f) { return f.id === fragId; });
+        return found ? found.correct : ``;
+      });
+      const canonical = [`P`, `I`, `C`, `O`];
+      const seq = letters.join(``);
+      // Strictly forbid descending diagonal (P-I-C-O) and reverse diagonal (O-C-I-P)
+      if (seq === `PICO` || seq === `OCIP`) return true;
+      // Enforce zero fixed points (derangement) so no fragment sits on the P-I-C-O diagonal
+      for (let idx = 0; idx < canonical.length; idx++) {
+        if (letters[idx] === canonical[idx]) return true;
+      }
+      return false;
+    }
+
+    function generateNonDiagonalOrder(caseObj, previousOrder) {
+      const baseIds = caseObj.fragments.map(function (f) { return f.id; });
+      let candidate = baseIds.slice();
+      for (let attempt = 0; attempt < 40; attempt++) {
+        for (let i = candidate.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = candidate[i];
+          candidate[i] = candidate[j];
+          candidate[j] = temp;
+        }
+        const sameAsPrev = previousOrder && candidate.join(`,`) === previousOrder.join(`,`);
+        if (!isForbiddenDiagonal(candidate, caseObj) && !sameAsPrev) {
+          return candidate;
+        }
+      }
+      // Deterministic safe fallback (C, P, O, I) guaranteed non-diagonal
+      const byKey = {};
+      caseObj.fragments.forEach(function (f) { byKey[f.correct] = f.id; });
+      return [byKey.C, byKey.P, byKey.O, byKey.I].filter(Boolean);
+    }
+
+    function ensureStage2Initialized() {
+      STAGE2_CASES.forEach(function (c) {
+        const existingOrder = appState.stage2Orders[c.id];
+        if (!Array.isArray(existingOrder) || existingOrder.length !== c.fragments.length || isForbiddenDiagonal(existingOrder, c)) {
+          appState.stage2Orders[c.id] = generateNonDiagonalOrder(c, null);
+        }
+        if (!appState.stage2Progress[c.id]) {
+          appState.stage2Progress[c.id] = {};
+        }
+      });
+    }
+
+    /* =========================================================================
+       PERSISTENCE (Gemini Notebook Shim API + graceful file:// fallback)
+       ========================================================================= */
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore silently in offline/file:// mode
+        }
+      }
+    }
+
+    async function restoreState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!Array.isArray(appState.visitedStages)) appState.visitedStages = [1];
+            if (!appState.builder) appState.builder = Object.assign({}, PRESETS.pyme);
+            if (!appState.checklist) appState.checklist = {};
+          }
+        } catch (err) {
+          // Fallback to defaults
+        }
+      }
+    }
+
+    /* =========================================================================
+       STAGE NAVIGATION
+       ========================================================================= */
+    function goToStage(stageNum) {
+      appState.currentStage = stageNum;
+      if (appState.visitedStages.indexOf(stageNum) === -1) {
+        appState.visitedStages.push(stageNum);
+      }
+
+      for (let s = 1; s <= 4; s++) {
+        const tab = document.getElementById(`tab-stage-${s}`);
+        const panel = document.getElementById(`panel-stage-${s}`);
+        if (tab) {
+          tab.setAttribute(`aria-selected`, s === stageNum ? `true` : `false`);
+        }
+        if (panel) {
+          panel.hidden = (s !== stageNum);
+        }
+      }
+
+      updateStageIndicators();
+      if (stageNum === 2) renderStage2();
+      if (stageNum === 3) renderStage3();
+      if (stageNum === 4) renderStage4();
+
+      persistState();
+      window.scrollTo({ top: 0, behavior: `auto` });
+    }
+
+    function completeStage1AndNext() {
+      goToStage(2);
+    }
+
+    function isCaseCompleted(caseId) {
+      const c = STAGE2_CASES.find(function (item) { return item.id === caseId; });
+      if (!c) return false;
+      const prog = appState.stage2Progress[caseId] || {};
+      return c.fragments.every(function (f) {
+        return prog[f.id] && prog[f.id].solved === true;
+      });
+    }
+
+    function getStageCompletionStatus() {
+      const s1Done = appState.visitedStages.length > 1 || appState.currentStage > 1;
+      const completedCases = STAGE2_CASES.filter(function (c) { return isCaseCompleted(c.id); }).length;
+      const s2Done = completedCases === STAGE2_CASES.length;
+      const eval3 = evaluateBuilderQuality();
+      const s3Done = eval3.passed >= 5;
+      const checkedCount = CALIBRATION_ITEMS.filter(function (it) { return Boolean(appState.checklist[it.id]); }).length;
+      const s4Done = checkedCount === CALIBRATION_ITEMS.length;
+      return { s1Done: s1Done, s2Done: s2Done, s3Done: s3Done, s4Done: s4Done };
+    }
+
+    function updateStageIndicators() {
+      const status = getStageCompletionStatus();
+      const doneFlags = [status.s1Done, status.s2Done, status.s3Done, status.s4Done];
+
+      for (let s = 1; s <= 4; s++) {
+        const tab = document.getElementById(`tab-stage-${s}`);
+        const stateEl = document.getElementById(`state-stage-${s}`);
+        const isDone = doneFlags[s - 1];
+        const isActive = appState.currentStage === s;
+
+        if (tab) {
+          if (isDone) tab.classList.add(`is-done`);
+          else tab.classList.remove(`is-done`);
+        }
+        if (stateEl) {
+          if (isDone) stateEl.textContent = `Completada`;
+          else if (isActive) stateEl.textContent = `En curso`;
+          else if (appState.visitedStages.indexOf(s) !== -1) stateEl.textContent = `Visitada`;
+          else stateEl.textContent = `Pendiente`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       ETAPA 1: ANATOMY DEMO
+       ========================================================================= */
+    function setAnatomyMode(mode) {
+      appState.anatomyMode = mode;
+      renderAnatomyDemo();
+      persistState();
+    }
+
+    function renderAnatomyDemo() {
+      const box = document.getElementById(`anatomy-display`);
+      const btnVague = document.getElementById(`btn-demo-vague`);
+      const btnPico = document.getElementById(`btn-demo-pico`);
+      if (!box) return;
+
+      if (appState.anatomyMode === `vague`) {
+        if (btnVague) btnVague.classList.remove(`button--secondary`);
+        if (btnPico) btnPico.classList.add(`button--secondary`);
+        box.innerHTML = `
+          <div style="margin-bottom: var(--space-xs); font-size: var(--label-size); font-weight: 700; text-transform: uppercase; color: var(--error);">
+            Búsqueda impulsiva sin estructura
+          </div>
+          <p style="margin-bottom: var(--space-sm);">
+            «los adolescentes no duermen bien por culpa del celular qué hago»
+          </p>
+          <p class="field-hint">
+            <strong>Problema:</strong> Mezcla términos coloquiales sin delimitar población, contraste ni variable medible; devuelve opiniones comerciales o foros sin rigor científico.
+          </p>
+        `;
+      } else {
+        if (btnPico) btnPico.classList.remove(`button--secondary`);
+        if (btnVague) btnVague.classList.add(`button--secondary`);
+        box.innerHTML = `
+          <div style="margin-bottom: var(--space-xs); font-size: var(--label-size); font-weight: 700; text-transform: uppercase; color: var(--positive);">
+            Pregunta investigable descompuesta (ejemplo del Manual Didáctico)
+          </div>
+          <p style="margin-bottom: var(--space-sm);">
+            En <span class="hl-p">[P] adolescentes de 12 a 18 años</span>, ¿cómo afecta el <span class="hl-i">[I] uso de teléfonos inteligentes antes de dormir</span> en comparación con <span class="hl-c">[C] la lectura de libros impresos antes de dormir</span> sobre la <span class="hl-o">[O] calidad del sueño y la prevención del insomnio</span>?
+          </p>
+          <p class="field-hint">
+            <strong>Ventaja:</strong> Cada bloque coloreado aporta descriptores exactos para construir una ecuación booleana profesional.
+          </p>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       ETAPA 2: CLASSIFICATION EXERCISES
+       ========================================================================= */
+    function selectCase(idx) {
+      appState.activeCaseIndex = idx;
+      renderStage2();
+      persistState();
+    }
+
+    function reshuffleActiveCase() {
+      const activeCase = STAGE2_CASES[appState.activeCaseIndex];
+      if (!activeCase) return;
+      const prev = appState.stage2Orders[activeCase.id];
+      appState.stage2Orders[activeCase.id] = generateNonDiagonalOrder(activeCase, prev);
+      renderStage2();
+      persistState();
+    }
+
+    function classifyFragment(caseId, fragId, chosenKey) {
+      const caseObj = STAGE2_CASES.find(function (c) { return c.id === caseId; });
+      if (!caseObj) return;
+      const frag = caseObj.fragments.find(function (f) { return f.id === fragId; });
+      if (!frag) return;
+
+      if (!appState.stage2Progress[caseId]) appState.stage2Progress[caseId] = {};
+      const existing = appState.stage2Progress[caseId][fragId] || {
+        attempts: 0,
+        firstTryCorrect: null,
+        solved: false,
+        lastChoice: null,
+        wrongChoices: []
+      };
+
+      if (existing.solved) return;
+
+      existing.attempts += 1;
+      existing.lastChoice = chosenKey;
+
+      if (chosenKey === frag.correct) {
+        if (existing.firstTryCorrect === null) {
+          existing.firstTryCorrect = true;
+        }
+        existing.solved = true;
+      } else {
+        if (existing.firstTryCorrect === null) {
+          existing.firstTryCorrect = false;
+        }
+        if (existing.wrongChoices.indexOf(chosenKey) === -1) {
+          existing.wrongChoices.push(chosenKey);
+        }
+      }
+
+      appState.stage2Progress[caseId][fragId] = existing;
+      renderStage2();
+      updateStageIndicators();
+      persistState();
+    }
+
+    function nextCaseOrStage() {
+      if (appState.activeCaseIndex < STAGE2_CASES.length - 1) {
+        appState.activeCaseIndex += 1;
+        renderStage2();
+        persistState();
+      } else {
+        goToStage(3);
+      }
+    }
+
+    function renderStage2() {
+      ensureStage2Initialized();
+      const selectorEl = document.getElementById(`case-selector`);
+      const levelEl = document.getElementById(`active-case-level`);
+      const titleEl = document.getElementById(`active-case-title`);
+      const contextEl = document.getElementById(`active-case-context`);
+      const listEl = document.getElementById(`fragments-container`);
+      const progBanner = document.getElementById(`case-progress-banner`);
+      const progTitle = document.getElementById(`case-progress-title`);
+      const progText = document.getElementById(`case-progress-text`);
+      const nextCaseBtn = document.getElementById(`btn-next-case`);
+
+      if (!selectorEl || !listEl) return;
+
+      // Render case selector
+      selectorEl.innerHTML = STAGE2_CASES.map(function (c, idx) {
+        const prog = appState.stage2Progress[c.id] || {};
+        const solvedCount = c.fragments.filter(function (f) { return prog[f.id] && prog[f.id].solved; }).length;
+        const done = solvedCount === c.fragments.length;
+        const isCurrent = idx === appState.activeCaseIndex;
+        return `
+          <button type="button" class="case-pill ${done ? `case-done` : ``}" aria-pressed="${isCurrent}" onclick="selectCase(${idx})">
+            <span class="case-pill-title">Caso ${idx + 1}: ${c.title}</span>
+            <span class="case-pill-meta">${done ? `Completado (4/4)` : `${solvedCount}/4 clasificados`}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const activeCase = STAGE2_CASES[appState.activeCaseIndex] || STAGE2_CASES[0];
+      if (levelEl) levelEl.textContent = activeCase.level;
+      if (titleEl) titleEl.textContent = activeCase.title;
+      if (contextEl) contextEl.textContent = activeCase.context;
+
+      const order = appState.stage2Orders[activeCase.id];
+      const prog = appState.stage2Progress[activeCase.id] || {};
+      const keys = [`P`, `I`, `C`, `O`];
+
+      listEl.innerHTML = order.map(function (fragId, rowIdx) {
+        const frag = activeCase.fragments.find(function (f) { return f.id === fragId; });
+        if (!frag) return ``;
+        const state = prog[frag.id] || { solved: false, lastChoice: null, wrongChoices: [] };
+        const solvedClass = state.solved ? `is-correct-${PICO_META[frag.correct].colorClass}` : ``;
+
+        const buttonsHtml = keys.map(function (k) {
+          const meta = PICO_META[k];
+          let btnCls = `pico-choice-btn`;
+          if (state.solved && k === frag.correct) {
+            btnCls += ` selected-correct-${meta.colorClass}`;
+          } else if (state.wrongChoices && state.wrongChoices.indexOf(k) !== -1 && state.lastChoice === k && !state.solved) {
+            btnCls += ` selected-wrong`;
+          }
+          const shortNames = { P: `Problema`, I: `Intervención`, C: `Comparación`, O: `Resultado` };
+          return `
+            <button type="button"
+              class="${btnCls}"
+              ${state.solved ? `disabled` : ``}
+              aria-label="Clasificar fragmento ${rowIdx + 1} como ${k}: ${meta.name}"
+              onclick="classifyFragment('${activeCase.id}', '${frag.id}', '${k}')">
+              <span>${k}</span>
+              <span>· ${shortNames[k]}</span>
+            </button>
+          `;
+        }).join(``);
+
+        let feedbackHtml = ``;
+        if (state.solved) {
+          feedbackHtml = `
+            <div class="feedback-box feedback-box--ok">
+              <strong>${frag.correct} (${PICO_META[frag.correct].name}):</strong> ${frag.whyRight}
+            </div>
+          `;
+        } else if (state.lastChoice && state.lastChoice !== frag.correct) {
+          const hint = frag.whyWrong[state.lastChoice] || `Revisá la función de ese fragmento dentro de la necesidad profesional.`;
+          feedbackHtml = `
+            <div class="feedback-box feedback-box--err">
+              <strong>No corresponde a ${state.lastChoice}:</strong> ${hint} Probá otra categoría.
+            </div>
+          `;
+        }
+
+        return `
+          <div class="fragment-card ${solvedClass}">
+            <div class="fragment-top">
+              <span class="fragment-num">Fragmento ${rowIdx + 1} de 4</span>
+              ${state.solved ? `<span class="pico-tag pico-tag--${PICO_META[frag.correct].colorClass}">${frag.correct} · ${PICO_META[frag.correct].name}</span>` : ``}
+            </div>
+            <div class="fragment-text">«${frag.text}»</div>
+            <div class="choice-grid">${buttonsHtml}</div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join(``);
+
+      // Update case progress banner
+      const solvedCount = activeCase.fragments.filter(function (f) { return prog[f.id] && prog[f.id].solved; }).length;
+      const firstTryCount = activeCase.fragments.filter(function (f) { return prog[f.id] && prog[f.id].firstTryCorrect === true; }).length;
+      if (progBanner && progTitle && progText) {
+        if (solvedCount === 4) {
+          progBanner.className = `inset inset--positive`;
+          progTitle.textContent = `Caso completado (4 de 4 fragmentos clasificados)`;
+          progText.textContent = `Acertaste ${firstTryCount} de 4 en el primer intento. Ya podés pasar al siguiente caso o avanzar al ensamblado.`;
+        } else {
+          progBanner.className = `inset`;
+          progTitle.textContent = `Progreso del caso actual: ${solvedCount} de 4 fragmentos clasificados`;
+          progText.textContent = `Seleccioná P, I, C u O en cada tarjeta para recibir retroalimentación inmediata.`;
+        }
+      }
+
+      if (nextCaseBtn) {
+        if (appState.activeCaseIndex < STAGE2_CASES.length - 1) {
+          nextCaseBtn.textContent = `Ir al Caso ${appState.activeCaseIndex + 2} →`;
+          nextCaseBtn.hidden = false;
+        } else {
+          nextCaseBtn.hidden = true;
+        }
+      }
+    }
+
+    /* =========================================================================
+       ETAPA 3: BUILDER & ACADEMIC SEARCH EQUATION
+       ========================================================================= */
+    function loadPreset(presetKey) {
+      const p = PRESETS[presetKey];
+      if (!p) return;
+      appState.builder = Object.assign({}, p);
+      syncBuilderInputsFromState();
+      renderStage3();
+      updateStageIndicators();
+      persistState();
+    }
+
+    function clearBuilder() {
+      appState.builder = {
+        p: ``,
+        i: ``,
+        c: ``,
+        cNa: false,
+        o: ``,
+        site: `site:gov.ar OR site:edu.ar`,
+        filetype: `filetype:pdf`,
+        engine: `google`
+      };
+      syncBuilderInputsFromState();
+      renderStage3();
+      updateStageIndicators();
+      persistState();
+    }
+
+    function syncBuilderInputsFromState() {
+      const elP = document.getElementById(`input-p`);
+      const elI = document.getElementById(`input-i`);
+      const elC = document.getElementById(`input-c`);
+      const elCNa = document.getElementById(`input-c-na`);
+      const elO = document.getElementById(`input-o`);
+      const elSite = document.getElementById(`op-site`);
+      const elFile = document.getElementById(`op-filetype`);
+      const elEngine = document.getElementById(`op-engine`);
+
+      if (elP) elP.value = appState.builder.p || ``;
+      if (elI) elI.value = appState.builder.i || ``;
+      if (elC) {
+        elC.value = appState.builder.c || ``;
+        elC.disabled = Boolean(appState.builder.cNa);
+      }
+      if (elCNa) elCNa.checked = Boolean(appState.builder.cNa);
+      if (elO) elO.value = appState.builder.o || ``;
+      if (elSite) elSite.value = appState.builder.site !== undefined ? appState.builder.site : `site:gov.ar OR site:edu.ar`;
+      if (elFile) elFile.value = appState.builder.filetype !== undefined ? appState.builder.filetype : `filetype:pdf`;
+      if (elEngine) elEngine.value = appState.builder.engine || `google`;
+    }
+
+    function handleBuilderInput() {
+      const elP = document.getElementById(`input-p`);
+      const elI = document.getElementById(`input-i`);
+      const elC = document.getElementById(`input-c`);
+      const elCNa = document.getElementById(`input-c-na`);
+      const elO = document.getElementById(`input-o`);
+      const elSite = document.getElementById(`op-site`);
+      const elFile = document.getElementById(`op-filetype`);
+      const elEngine = document.getElementById(`op-engine`);
+
+      appState.builder = {
+        p: elP ? elP.value : ``,
+        i: elI ? elI.value : ``,
+        c: elC ? elC.value : ``,
+        cNa: elCNa ? elCNa.checked : false,
+        o: elO ? elO.value : ``,
+        site: elSite ? elSite.value : ``,
+        filetype: elFile ? elFile.value : ``,
+        engine: elEngine ? elEngine.value : `google`
+      };
+      if (elC) elC.disabled = appState.builder.cNa;
+
+      renderStage3();
+      updateStageIndicators();
+      persistState();
+    }
+
+    function extractDescriptors(text, maxTerms) {
+      if (!text || !text.trim()) return [];
+      const cleaned = text
+        .toLowerCase()
+        .replace(/[()"'¿?¡!.,;:]/g, ` `)
+        .split(/\s+/)
+        .filter(function (w) { return w.length >= 3 && !STOPWORDS_ES.has(w); });
+
+      const unique = [];
+      cleaned.forEach(function (w) {
+        if (unique.indexOf(w) === -1) unique.push(w);
+      });
+
+      if (unique.length === 0) return [];
+      // Keep concise two-word phrase if natural, plus high-value single terms
+      if (unique.length >= 2 && maxTerms >= 2) {
+        return [`"${unique[0]} ${unique[1]}"`].concat(unique.slice(2, maxTerms));
+      }
+      return unique.slice(0, maxTerms);
+    }
+
+    function buildPlainPicoQuestion() {
+      const b = appState.builder;
+      const pTxt = (b.p || ``).trim() || `[Completar Problema/Población]`;
+      const iTxt = (b.i || ``).trim() || `[Completar Intervención]`;
+      const cTxt = (b.c || ``).trim() || `[Completar Comparación]`;
+      const oTxt = (b.o || ``).trim() || `[Completar Resultado]`;
+
+      if (b.cNa) {
+        return `En ${pTxt}, ¿qué efecto produce ${iTxt} sobre ${oTxt}?`;
+      }
+      return `En ${pTxt}, ¿cómo influye ${iTxt} en comparación con ${cTxt} respecto de ${oTxt}?`;
+    }
+
+    function buildAcademicEquation() {
+      const b = appState.builder;
+      const pTerms = extractDescriptors(b.p, 2);
+      const iTerms = extractDescriptors(b.i, 2);
+      const cTerms = b.cNa ? [] : extractDescriptors(b.c, 1);
+      const oTerms = extractDescriptors(b.o, 2);
+
+      const blocks = [];
+      if (pTerms.length) blocks.push(pTerms.length > 1 ? `(${pTerms.join(` AND `)})` : pTerms[0]);
+      if (iTerms.length) blocks.push(iTerms.length > 1 ? `(${iTerms.join(` AND `)})` : iTerms[0]);
+      if (cTerms.length) blocks.push(cTerms[0]);
+      if (oTerms.length) blocks.push(oTerms.length > 1 ? `(${oTerms.join(` AND `)})` : oTerms[0]);
+
+      if (blocks.length === 0) {
+        return `Completá al menos Problema (P) e Intervención (I) para generar la ecuación booleana.`;
+      }
+
+      if (b.engine === `perplexity`) {
+        const plainQ = buildPlainPicoQuestion();
+        const extra = [];
+        if (b.site) extra.push(`priorizando ${b.site}`);
+        if (b.filetype) extra.push(`formato PDF oficial`);
+        return `Consulta para IA con citas: "${plainQ}" | Criterios: ${extra.length ? extra.join(`, `) : `fuentes institucionales y académicas verificables`}.`;
+      }
+
+      const prefix = [];
+      if (b.filetype) prefix.push(b.filetype);
+      if (b.site) {
+        prefix.push(b.site.indexOf(` OR `) !== -1 ? `(${b.site})` : b.site);
+      }
+      return prefix.concat([blocks.join(` AND `)]).join(` `);
+    }
+
+    function evaluateBuilderQuality() {
+      const b = appState.builder;
+      const pOk = (b.p || ``).trim().length >= 12;
+      const iOk = (b.i || ``).trim().length >= 10;
+      const cOk = Boolean(b.cNa) || (b.c || ``).trim().length >= 8;
+      const oOk = (b.o || ``).trim().length >= 10;
+      const coherent = pOk && iOk && oOk;
+      const precise = (
+        extractDescriptors(b.p, 3).length >= 1 &&
+        extractDescriptors(b.i, 3).length >= 1 &&
+        extractDescriptors(b.o, 3).length >= 1 &&
+        ((b.p || ``).trim().length + (b.i || ``).trim().length + (b.o || ``).trim().length) >= 45
+      );
+
+      const checks = [
+        { label: `P identifica claramente el problema, población o sistema`, ok: pOk },
+        { label: `I representa una intervención o estrategia concreta`, ok: iOk },
+        { label: b.cNa ? `C omitida justificadamente (pregunta descriptiva)` : `C constituye una comparación pertinente`, ok: cOk },
+        { label: `O define un resultado identificable o medible`, ok: oOk },
+        { label: `Existe coherencia estructural entre los componentes`, ok: coherent },
+        { label: `La formulación es suficientemente precisa para buscar`, ok: precise }
+      ];
+      const passed = checks.filter(function (ch) { return ch.ok; }).length;
+      return { checks: checks, passed: passed };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderStage3() {
+      syncBuilderInputsFromState();
+      const qEl = document.getElementById(`builder-question-preview`);
+      const critEl = document.getElementById(`builder-criteria-list`);
+      const eqEl = document.getElementById(`builder-equation-preview`);
+      const eqNoteEl = document.getElementById(`builder-equation-note`);
+
+      const b = appState.builder;
+      const pSafe = escapeHtml((b.p || ``).trim() || `Completar P`);
+      const iSafe = escapeHtml((b.i || ``).trim() || `Completar I`);
+      const cSafe = escapeHtml((b.c || ``).trim() || `Completar C`);
+      const oSafe = escapeHtml((b.o || ``).trim() || `Completar O`);
+
+      if (qEl) {
+        if (b.cNa) {
+          qEl.innerHTML = `En <span class="hl-p">[P] ${pSafe}</span>, ¿qué efecto produce <span class="hl-i">[I] ${iSafe}</span> sobre <span class="hl-o">[O] ${oSafe}</span>?`;
+        } else {
+          qEl.innerHTML = `En <span class="hl-p">[P] ${pSafe}</span>, ¿cómo influye <span class="hl-i">[I] ${iSafe}</span> en comparación con <span class="hl-c">[C] ${cSafe}</span> respecto de <span class="hl-o">[O] ${oSafe}</span>?`;
+        }
+      }
+
+      const eval3 = evaluateBuilderQuality();
+      if (critEl) {
+        critEl.innerHTML = eval3.checks.map(function (ch) {
+          return `
+            <li class="criteria-item">
+              <span class="criteria-mark ${ch.ok ? `criteria-mark--ok` : `criteria-mark--warn`}" aria-hidden="true">${ch.ok ? `✓` : `!`}</span>
+              <span>${ch.label}</span>
+            </li>
+          `;
+        }).join(``);
+      }
+
+      const eqText = buildAcademicEquation();
+      if (eqEl) eqEl.textContent = eqText;
+      if (eqNoteEl) {
+        eqNoteEl.textContent = b.engine === `perplexity`
+          ? `Modo IA con citas: se recomienda ingresar la pregunta PICO estructurada y verificar manualmente cada URL devuelta con la Plantilla de 3 Puntos (Autoría, Vigencia, Respaldo).`
+          : `Operadores aplicados: comillas (" ") para frases exactas, AND para intersección obligatoria, site: para restringir dominios confiables y filetype:pdf para manuales oficiales.`;
+      }
+    }
+
+    /* =========================================================================
+       ETAPA 4: AUTOCALIBRACIÓN, PUNTAJE Y EXPORTACIÓN
+       ========================================================================= */
+    function computeStage2Metrics() {
+      let totalFrags = 0;
+      let solvedFrags = 0;
+      let firstTryFrags = 0;
+      let completedCases = 0;
+
+      STAGE2_CASES.forEach(function (c) {
+        const prog = appState.stage2Progress[c.id] || {};
+        let caseSolved = 0;
+        c.fragments.forEach(function (f) {
+          totalFrags += 1;
+          const st = prog[f.id];
+          if (st && st.solved) {
+            solvedFrags += 1;
+            caseSolved += 1;
+            if (st.firstTryCorrect) firstTryFrags += 1;
+          }
+        });
+        if (caseSolved === c.fragments.length) completedCases += 1;
+      });
+
+      const accuracyPct = totalFrags > 0 ? Math.round((firstTryFrags / totalFrags) * 100) : 0;
+      return {
+        totalFrags: totalFrags,
+        solvedFrags: solvedFrags,
+        firstTryFrags: firstTryFrags,
+        completedCases: completedCases,
+        accuracyPct: accuracyPct
+      };
+    }
+
+    function computeScoreBreakdown() {
+      const s2 = computeStage2Metrics();
+      const s3 = evaluateBuilderQuality();
+      const checkedCount = CALIBRATION_ITEMS.filter(function (it) { return Boolean(appState.checklist[it.id]); }).length;
+
+      // 15 pts Etapa 1 (exploración conceptual y demo)
+      const pts1 = (appState.visitedStages.indexOf(1) !== -1 ? 10 : 0) + (appState.anatomyMode === `vague` || appState.visitedStages.length > 1 ? 5 : 0);
+      // 35 pts Etapa 2 (20 pts por completar fragmentos + 15 pts por precisión al primer intento)
+      const pts2 = Math.round((s2.solvedFrags / s2.totalFrags) * 20 + (s2.firstTryFrags / s2.totalFrags) * 15);
+      // 35 pts Etapa 3 (criterios PICO cumplidos sobre 6)
+      const pts3 = Math.round((s3.passed / 6) * 35);
+      // 15 pts Etapa 4 (autoevaluación consciente)
+      const pts4 = Math.round((checkedCount / CALIBRATION_ITEMS.length) * 15);
+
+      const total = Math.min(100, pts1 + pts2 + pts3 + pts4);
+      let level = `Piloto en inicio`;
+      if (total >= 85) level = `Piloto de Búsqueda Validada`;
+      else if (total >= 60) level = `Navegante en Calibración`;
+      else if (total >= 35) level = `Aprendiz en Despegue`;
+
+      return {
+        pts1: pts1,
+        pts2: pts2,
+        pts3: pts3,
+        pts4: pts4,
+        total: total,
+        level: level,
+        s2: s2,
+        s3: s3,
+        checkedCount: checkedCount
+      };
+    }
+
+    function toggleCalibrationCheck(itemId) {
+      appState.checklist[itemId] = !appState.checklist[itemId];
+      renderStage4();
+      updateStageIndicators();
+      persistState();
+    }
+
+    function buildFormativeFeedback(scores) {
+      const notes = [];
+      if (scores.s2.solvedFrags < scores.s2.totalFrags) {
+        notes.push(`Todavía te quedan ${scores.s2.totalFrags - scores.s2.solvedFrags} fragmentos sin clasificar en la Etapa 2; completar los 3 casos afianza la distinción entre Intervención (I), Comparación (C) y Resultado (O).`);
+      } else if (scores.s2.accuracyPct >= 80) {
+        notes.push(`Mostraste alta solidez conceptual en la Etapa 2 (${scores.s2.accuracyPct}% de aciertos en el primer intento), diferenciando con criterio la acción técnica del efecto evaluado.`);
+      } else {
+        notes.push(`Completaste todos los casos de la Etapa 2 con ${scores.s2.accuracyPct}% de precisión en el primer intento. Si confundiste algún componente, usá ese error como «dato de calibración» para revisar la diferencia entre intervención (qué hacés) y resultado (qué medís).`);
+      }
+
+      if (scores.s3.passed === 6) {
+        notes.push(`Tu pregunta PICO en la Etapa 3 cumple los 6 criterios de precisión y coherencia, generando una ecuación booleana lista para validar en Google Académico o Perplexity.`);
+      } else {
+        const missing = scores.s3.checks.filter(function (c) { return !c.ok; }).map(function (c) { return c.label; });
+        notes.push(`En la Etapa 3 podés fortalecer tu ficha revisando: ${missing.join(`; `)}.`);
+      }
+
+      if (scores.checkedCount === CALIBRATION_ITEMS.length) {
+        notes.push(`Completaste la reflexión de doble circuito: recordá aplicar siempre el Filtro Activo (Autoría, Vigencia y Respaldo) sobre cada PDF recuperado.`);
+      } else {
+        notes.push(`Marcá los ítems restantes de la lista de cotejo cuando hayas verificado cada hábito en tu práctica.`);
+      }
+
+      return notes.join(` `);
+    }
+
+    function renderStage4() {
+      const scores = computeScoreBreakdown();
+
+      const totalEl = document.getElementById(`kpi-total-score`);
+      const totalLbl = document.getElementById(`kpi-total-label`);
+      const s2AccEl = document.getElementById(`kpi-stage2-acc`);
+      const s2NoteEl = document.getElementById(`kpi-stage2-note`);
+      const s3CritEl = document.getElementById(`kpi-stage3-crit`);
+      const s3NoteEl = document.getElementById(`kpi-stage3-note`);
+      const lvlEl = document.getElementById(`kpi-level-badge`);
+
+      if (totalEl) totalEl.textContent = `${scores.total} / 100`;
+      if (totalLbl) totalLbl.textContent = scores.total >= 80 ? `Desempeño sólido` : `En progreso formativo`;
+      if (s2AccEl) s2AccEl.textContent = `${scores.s2.accuracyPct}%`;
+      if (s2NoteEl) s2NoteEl.textContent = `${scores.s2.completedCases} de ${STAGE2_CASES.length} casos completados`;
+      if (s3CritEl) s3CritEl.textContent = `${scores.s3.passed} / 6`;
+      if (s3NoteEl) s3NoteEl.textContent = scores.s3.passed >= 5 ? `Pregunta lista para buscar` : `Requiere mayor precisión`;
+      if (lvlEl) lvlEl.textContent = scores.level;
+
+      const tbody = document.getElementById(`rubric-tbody`);
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>1. Comprensión conceptual (Etapa 1)</strong></td>
+            <td>Exploración de los componentes P, I, C, O y contraste frente a búsqueda vaga</td>
+            <td class="num">${scores.pts1} / 15</td>
+          </tr>
+          <tr>
+            <td><strong>2. Identificación y clasificación (Etapa 2)</strong></td>
+            <td>${scores.s2.solvedFrags}/${scores.s2.totalFrags} fragmentos resueltos · ${scores.s2.firstTryFrags} en primer intento</td>
+            <td class="num">${scores.pts2} / 35</td>
+          </tr>
+          <tr>
+            <td><strong>3. Construcción PICO y ecuación (Etapa 3)</strong></td>
+            <td>${scores.s3.passed}/6 criterios metodológicos cumplidos en la ficha activa</td>
+            <td class="num">${scores.pts3} / 35</td>
+          </tr>
+          <tr>
+            <td><strong>4. Autocalibración reflexiva (Etapa 4)</strong></td>
+            <td>${scores.checkedCount}/${CALIBRATION_ITEMS.length} hábitos de validación verificados</td>
+            <td class="num">${scores.pts4} / 15</td>
+          </tr>
+        `;
+      }
+
+      const chkContainer = document.getElementById(`calibration-checklist`);
+      if (chkContainer) {
+        chkContainer.innerHTML = CALIBRATION_ITEMS.map(function (item) {
+          const isChecked = Boolean(appState.checklist[item.id]);
+          return `
+            <label class="check-card ${isChecked ? `is-checked` : ``}">
+              <input type="checkbox" ${isChecked ? `checked` : ``} onchange="toggleCalibrationCheck('${item.id}')">
+              <div>
+                <strong>${item.title}</strong>
+                <div class="field-hint" style="margin-top: var(--space-xs);">${item.detail}</div>
+              </div>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      const fbBody = document.getElementById(`final-feedback-body`);
+      const fbBox = document.getElementById(`final-formative-feedback`);
+      if (fbBody) fbBody.textContent = buildFormativeFeedback(scores);
+      if (fbBox) {
+        fbBox.className = scores.total >= 80 ? `inset inset--positive` : `inset`;
+      }
+
+      const previewEl = document.getElementById(`final-export-preview`);
+      if (previewEl) previewEl.textContent = buildExportTxtContent();
+    }
+
+    /* =========================================================================
+       EXPORT & CLIPBOARD FUNCTIONS (Requirement 2: TXT, JSON, Clipboard)
+       ========================================================================= */
+    function buildExportObject() {
+      const scores = computeScoreBreakdown();
+      return {
+        proyecto: `WebinarIA — Encuentro BÚSQUEDA + VALIDACIÓN`,
+        actividad: `CONSTRUCTOR PICO: De una necesidad profesional a una pregunta investigable`,
+        fechaExportacion: new Date().toISOString(),
+        fichaPICO: {
+          P_problema_poblacion: appState.builder.p,
+          I_intervencion: appState.builder.i,
+          C_comparacion: appState.builder.cNa ? `No aplica (pregunta descriptiva)` : appState.builder.c,
+          O_resultado: appState.builder.o,
+          preguntaEnsamblada: buildPlainPicoQuestion(),
+          criteriosCumplidos: `${scores.s3.passed}/6`
+        },
+        busquedaAcademica: {
+          dominio: appState.builder.site || `Sin restricción`,
+          formato: appState.builder.filetype || `Todos los formatos`,
+          entorno: appState.builder.engine,
+          ecuacionGenerada: buildAcademicEquation()
+        },
+        autocalibracion: {
+          puntajeDidactico: `${scores.total}/100`,
+          nivelPericia: scores.level,
+          etapa2PrecisionPrimerIntento: `${scores.s2.accuracyPct}%`,
+          etapa2CasosCompletados: `${scores.s2.completedCases}/${STAGE2_CASES.length}`,
+          listaCotejoMarcada: `${scores.checkedCount}/${CALIBRATION_ITEMS.length}`,
+          devolucionFormativa: buildFormativeFeedback(scores)
+        }
+      };
+    }
+
+    function buildExportTxtContent() {
+      const data = buildExportObject();
+      return [
+        `====================================================================`,
+        `WEBINARIA · ENCUENTRO BÚSQUEDA + VALIDACIÓN`,
+        `FICHA PICO Y ECUACIÓN DE BÚSQUEDA ACADÉMICA`,
+        `====================================================================`,
+        ``,
+        `[1] COMPONENTES PICO`,
+        `• P (Problema / Población): ${data.fichaPICO.P_problema_poblacion || `(Sin completar)`}`,
+        `• I (Intervención):         ${data.fichaPICO.I_intervencion || `(Sin completar)`}`,
+        `• C (Comparación):          ${data.fichaPICO.C_comparacion || `(Sin completar)`}`,
+        `• O (Resultado / Outcome):  ${data.fichaPICO.O_resultado || `(Sin completar)`}`,
+        ``,
+        `[2] PREGUNTA PICO ENSAMBLADA (${data.fichaPICO.criteriosCumplidos} criterios)`,
+        `${data.fichaPICO.preguntaEnsamblada}`,
+        ``,
+        `[3] ECUACIÓN DE BÚSQUEDA PRELIMINAR`,
+        `• Entorno: ${data.busquedaAcademica.entorno}`,
+        `• Ecuación:`,
+        `${data.busquedaAcademica.ecuacionGenerada}`,
+        ``,
+        `[4] INFORME DE AUTOCALIBRACIÓN`,
+        `• Puntaje didáctico: ${data.autocalibracion.puntajeDidactico} (${data.autocalibracion.nivelPericia})`,
+        `• Etapa 2 (Clasificación): ${data.autocalibracion.etapa2CasosCompletados} casos · ${data.autocalibracion.etapa2PrecisionPrimerIntento} precisión 1° intento`,
+        `• Lista de cotejo: ${data.autocalibracion.listaCotejoMarcada} ítems verificados`,
+        `• Devolución formativa:`,
+        `${data.autocalibracion.devolucionFormativa}`,
+        ``,
+        `Recordatorio Filtro Activo (3 Puntos): Verificar Autoría, Vigencia y Respaldo oficial antes de adoptar cualquier fuente.`,
+        `====================================================================`
+      ].join(`\n`);
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      if (
+        window.notebookAppApi &&
+        typeof window.notebookAppApi.triggerFileDownload === `function` &&
+        mimeType === `text/plain`
+      ) {
+        try {
+          window.notebookAppApi.triggerFileDownload({
+            content: content,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+          return;
+        } catch (err) {
+          // Fallback to Blob below
+        }
+      }
+
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function showInlineFeedback(targetId, message) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      el.textContent = message;
+      el.hidden = false;
+      setTimeout(function () {
+        el.hidden = true;
+      }, 3500);
+    }
+
+    function exportFichaTxt() {
+      const content = buildExportTxtContent();
+      triggerDownload(content, `ficha-pico-webinaria.txt`, `text/plain`);
+      const targetId = appState.currentStage === 4 ? `stage4-copy-feedback` : `stage3-copy-feedback`;
+      showInlineFeedback(targetId, `Archivo ficha-pico-webinaria.txt generado.`);
+    }
+
+    function exportFichaJson() {
+      const content = JSON.stringify(buildExportObject(), null, 2);
+      // Note: notebookAppApi.triggerFileDownload allows text/plain, so use text/plain or Blob for .json
+      triggerDownload(content, `ficha-pico-webinaria.json`, `application/json`);
+      const targetId = appState.currentStage === 4 ? `stage4-copy-feedback` : `stage3-copy-feedback`;
+      showInlineFeedback(targetId, `Archivo ficha-pico-webinaria.json generado.`);
+    }
+
+    async function copyFichaToClipboard(feedbackId) {
+      const text = buildExportTxtContent();
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (err) {
+          copied = false;
+        }
+      }
+      if (!copied) {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        ta.setAttribute(`readonly`, ``);
+        ta.style.position = `fixed`;
+        ta.style.opacity = `0`;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand(`copy`);
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(ta);
+      }
+      showInlineFeedback(
+        feedbackId,
+        copied ? `Ficha PICO y ecuación copiadas al portapapeles.` : `No se pudo acceder al portapapeles; usá «Exportar ficha (.txt)».`
+      );
+    }
+
+    /* =========================================================================
+       TWO-STEP INLINE RESET (No confirm() dialog)
+       ========================================================================= */
+    function handleResetWorkshop(btn) {
+      const hint = document.getElementById(`reset-hint-msg`);
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`button--secondary`);
+        btn.classList.add(`button--danger`);
+        btn.textContent = `Confirmar reinicio completo`;
+        if (hint) hint.textContent = `Hacé clic nuevamente para borrar tu progreso actual.`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`button--danger`);
+            btn.classList.add(`button--secondary`);
+            btn.textContent = `Reiniciar práctica completa`;
+            if (hint) hint.textContent = ``;
+          }
+        }, 5000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`button--danger`);
+      btn.classList.add(`button--secondary`);
+      btn.textContent = `Reiniciar práctica completa`;
+      if (hint) hint.textContent = ``;
+
+      appState = {
+        currentStage: 1,
+        visitedStages: [1],
+        anatomyMode: `pico`,
+        activeCaseIndex: 0,
+        stage2Orders: {},
+        stage2Progress: {},
+        builder: Object.assign({}, PRESETS.pyme),
+        checklist: {}
+      };
+      ensureStage2Initialized();
+      renderAnatomyDemo();
+      renderStage2();
+      renderStage3();
+      renderStage4();
+      goToStage(1);
+      persistState();
+    }
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    async function initApp() {
+      await restoreState();
+      ensureStage2Initialized();
+      renderAnatomyDemo();
+      renderStage2();
+      renderStage3();
+      renderStage4();
+      goToStage(appState.currentStage || 1);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
