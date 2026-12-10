@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Evaluación crítica de fuentes: AAOVE / CRAAP — Evaluador interactivo de credibilidad</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-strong: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-soft: #e6f0f3;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+      --error-soft: #fbeae8;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --positive-soft: #e6f3ec;
+      --warning: #9a5b00;
+      --warning-soft: #fdf2dc;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Focus */
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Institutional Header */
+    .inst-header {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .header-identity {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .logo-frame {
+      width: 76px;
+      height: 76px;
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inst-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .inst-logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-align: center;
+    }
+
+    .inst-logo-fallback.is-visible {
+      display: flex;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 68ch;
+    }
+
+    .header-status-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 190px;
+    }
+
+    .header-status-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .header-status-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+    }
+
+    /* Stage Stepper */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stage-tab {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 58px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-tab:hover {
+      background: var(--surface-container);
+    }
+
+    .stage-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: inset 0 -3px 0 var(--primary-container);
+    }
+
+    .stage-tab-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .stage-tab.is-active .stage-tab-index {
+      color: var(--primary-container);
+    }
+
+    .stage-tab-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+    }
+
+    .stage-check {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 1px var(--space-xs);
+      border-radius: var(--badge-radius);
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .stage-tab.is-active .stage-check {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Section Containers & Common Briefing Treatments */
+    .stage-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .stage-panel.is-active {
+      display: flex;
+      animation: fadePanel var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .section-subhead {
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: var(--label-tracking);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    .btn-accent:hover {
+      background: var(--tertiary-soft);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface-container-low);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--error-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Stage 1: Comprender AAOVE */
+    .intro-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .aaove-workspace {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .aaove-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .criterion-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .criterion-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .criterion-btn.is-active {
+      background: var(--secondary-soft);
+      box-shadow: inset 4px 0 0 var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .criterion-letter {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--badge-radius);
+    }
+
+    .criterion-btn.is-active .criterion-letter {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .criterion-btn-name {
+      font-weight: 600;
+    }
+
+    .criterion-btn-sub {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .criterion-detail-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .criterion-signals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .signal-box {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+    }
+
+    .signal-box--good {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+    }
+
+    .signal-box--warn {
+      background: var(--error-soft);
+      border-color: var(--error);
+    }
+
+    .signal-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .signal-box--good .signal-title { color: var(--positive); }
+    .signal-box--warn .signal-title { color: var(--error); }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Stage 2 & 3: Ficha Selector */
+    .ficha-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .ficha-card-btn {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 112px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .ficha-card-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .ficha-card-btn.is-active {
+      background: var(--surface-container-low);
+      border-color: var(--secondary);
+      box-shadow: inset 0 4px 0 var(--secondary), 0 0 0 1px var(--secondary);
+    }
+
+    .ficha-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .tag-chip {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+    }
+
+    .tag-chip--done {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .tag-chip--pending {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .ficha-doc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .doc-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-sm);
+    }
+
+    .doc-meta-table th,
+    .doc-meta-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .doc-meta-table th {
+      width: 34%;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .excerpt-block {
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      margin-top: var(--space-md);
+    }
+
+    .clue-item {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      margin-bottom: var(--space-sm);
+    }
+
+    .clue-toggle-btn {
+      width: 100%;
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-weight: 600;
+    }
+
+    .clue-answer {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px dashed var(--outline-variant);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Stage 3: Evaluation Form */
+    .eval-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .eval-criterion-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+
+    .eval-criterion-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .rating-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-strong);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .rating-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .rating-btn.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: inset 0 -3px 0 var(--primary-container);
+    }
+
+    .evidence-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      margin-bottom: var(--space-sm);
+    }
+
+    .evidence-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .evidence-opt {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .evidence-opt:hover {
+      background: var(--surface-container-high);
+    }
+
+    .evidence-opt.is-selected {
+      background: var(--secondary-soft);
+      border-color: var(--secondary);
+      box-shadow: inset 3px 0 0 var(--secondary);
+      font-weight: 500;
+    }
+
+    .opt-marker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    .text-area-input {
+      width: 100%;
+      min-height: 92px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-strong);
+      border-radius: var(--rounded);
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .feedback-banner {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--outline);
+      background: var(--surface-container);
+    }
+
+    .feedback-banner--ok {
+      background: var(--positive-soft);
+      border-left-color: var(--positive);
+    }
+
+    .feedback-banner--partial {
+      background: var(--warning-soft);
+      border-left-color: var(--warning);
+    }
+
+    .feedback-banner--bad {
+      background: var(--error-soft);
+      border-left-color: var(--error);
+    }
+
+    .inline-alert {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--warning-soft);
+      border-left: 4px solid var(--warning);
+      color: var(--on-surface);
+      font-weight: 500;
+      margin-top: var(--space-sm);
+    }
+
+    /* Stage 4: Dashboard & Interpretation */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 0.8vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .matrix-table-wrap {
+      overflow-x: auto;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    .matrix-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: 1.5px solid var(--outline);
+      color: var(--on-surface);
+    }
+
+    .matrix-table td {
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      font-size: 0.9375rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+
+    .pill-alto { background: var(--positive-soft); color: var(--positive); }
+    .pill-parcial { background: var(--secondary-soft); color: var(--secondary); }
+    .pill-limitado { background: var(--warning-soft); color: var(--warning); }
+    .pill-insuficiente { background: var(--error-soft); color: var(--error); }
+    .pill-neutral { background: var(--surface-container); color: var(--on-surface-variant); }
+
+    .pertinence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .chart-box {
+      min-height: 220px;
+      width: 100%;
+    }
+
+    .site-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 920px) {
+      .header-identity {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      .header-status-box {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .intro-split,
+      .aaove-workspace,
+      .ficha-doc-layout,
+      .eval-layout,
+      .pertinence-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .stage-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ficha-selector-grid {
+        grid-template-columns: 1fr;
+      }
+      .rating-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .criterion-signals-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .inst-header,
+      .figure-card,
+      .eval-criterion-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body { background: var(--surface-container-low); }
+      .stage-nav, .btn-row, .no-print { display: none !important; }
+      .stage-panel { display: flex !important; margin-bottom: var(--space-lg); }
+      .figure-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="inst-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">WebinarIA</span>
+          <span class="dossier-meta">Encuentro: Búsqueda + Validación · Matriz AAOVE / CRAAP</span>
+        </div>
+        <span class="dossier-meta" id="header-progress-meta">Etapa 01 de 04 · 0/3 fichas evaluadas</span>
+      </div>
+
+      <div class="header-identity">
+        <div class="logo-frame" aria-label="Identificador institucional WebinarIA">
+          <img
+            id="inst-logo-img"
+            class="inst-logo"
+            src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='6' fill='%231f4e5f'/%3E%3Crect x='6' y='6' width='84' height='84' rx='4' fill='none' stroke='%23f2b705' stroke-width='2.5'/%3E%3Ctext x='48' y='44' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='28' fill='%23faf9f5'%3EAG%3C/text%3E%3Crect x='20' y='56' width='56' height='3' fill='%23f2b705'/%3E%3Ctext x='48' y='74' text-anchor='middle' font-family='monospace' font-weight='600' font-size='10' fill='%23faf9f5'%3EWEBINAR IA%3C/text%3E%3C/svg%3E"
+            alt="Logo institucional AG — WebinarIA Búsqueda y Validación"
+            onerror="handleLogoFallback(this)"
+          >
+          <div id="inst-logo-fallback" class="inst-logo-fallback" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+              <rect x="4" y="4" width="56" height="56" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+              <text x="32" y="34" text-anchor="middle" font-family="serif" font-weight="700" font-size="20" fill="currentColor">AG</text>
+              <text x="32" y="50" text-anchor="middle" font-family="monospace" font-size="8" fill="currentColor">AAOVE</text>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <h1 class="title">Evaluación crítica de fuentes: AAOVE / CRAAP</h1>
+          <p class="standfirst">Evaluador interactivo de credibilidad, trazabilidad y pertinencia documental para entornos de trabajo y Formación Profesional.</p>
+        </div>
+
+        <div class="header-status-box">
+          <span class="header-status-label">Calibración global</span>
+          <span class="header-status-value" id="header-score-value">0 / 15</span>
+          <span class="dossier-meta" id="header-ficha-label">Sin evaluaciones confirmadas</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN DE 4 ETAPAS -->
+    <nav class="stage-nav" aria-label="Etapas del evaluador AAOVE">
+      <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+        <span class="stage-tab-index">
+          <span>Etapa 01</span>
+          <span class="stage-check" id="badge-stage-1">Activa</span>
+        </span>
+        <span class="stage-tab-title">Comprender criterios</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-2" onclick="goToStage(2)">
+        <span class="stage-tab-index">
+          <span>Etapa 02</span>
+          <span class="stage-check" id="badge-stage-2">3 fichas</span>
+        </span>
+        <span class="stage-tab-title">Examinar ficha</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-3" onclick="goToStage(3)">
+        <span class="stage-tab-index">
+          <span>Etapa 03</span>
+          <span class="stage-check" id="badge-stage-3">0/3</span>
+        </span>
+        <span class="stage-tab-title">Evaluar y justificar</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-4" onclick="goToStage(4)">
+        <span class="stage-tab-index">
+          <span>Etapa 04</span>
+          <span class="stage-check" id="badge-stage-4">Tablero</span>
+        </span>
+        <span class="stage-tab-title">Interpretar y decidir</span>
+      </button>
+    </nav>
+
+    <!-- ETAPA 1: COMPRENDER -->
+    <section id="panel-stage-1" class="stage-panel is-active" aria-labelledby="heading-stage-1">
+      <div class="intro-split">
+        <div class="figure-card">
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="dossier-pill">01 · Fundamento</span>
+              <span class="dossier-meta">Del consumo pasivo al filtro activo</span>
+            </div>
+          </div>
+          <h2 class="section-heading" id="heading-stage-1">¿Por qué no alcanza con encontrar un enlace o consultar una IA?</h2>
+          <p class="prose">
+            Encontrar información es solo la mitad del camino. La otra mitad consiste en comprobar si esa información es verdadera, confiable y actualizada antes de utilizarla en un informe técnico, un taller o una decisión profesional. Aceptar un texto por su diseño atractivo, su posicionamiento en buscadores o la fluidez de una respuesta generada por IA expone al trabajador al <strong>«naufragio cognitivo»</strong> y al uso de datos obsoletos o sesgados.
+          </p>
+        </div>
+
+        <aside class="aside-box">
+          <span class="index-num">PRECAUCIÓN DE USO</span>
+          <h3 class="section-subhead" style="margin-top: var(--space-xs);">Qué examina el modelo AAOVE / CRAAP</h3>
+          <p class="prose">
+            La matriz <strong>AAOVE</strong> del manual de referencia evalúa cinco dimensiones explícitas: <strong>Autoridad</strong>, <strong>Actualidad</strong>, <strong>Objetividad</strong>, <strong>Veracidad / Exactitud</strong> y <strong>Extensión / Cobertura</strong>. Una fuente puede tener buena apariencia o fecha reciente y, aun así, resultar inadecuada según el propósito del trabajo.
+          </p>
+        </aside>
+      </div>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Explorador AAOVE</span>
+            <span class="dossier-meta">Seleccioná cada criterio para ver definición y preguntas guía</span>
+          </div>
+          <span class="dossier-meta" id="s1-explored-counter">1 / 5 revisados</span>
+        </div>
+
+        <div class="aaove-workspace">
+          <div class="aaove-rail" id="aaove-rail" role="tablist" aria-label="Criterios AAOVE">
+            <!-- Populated by JS -->
+          </div>
+          <div class="criterion-detail-card" id="aaove-detail" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: var(--space-lg);">
+          <span class="dossier-meta">Revisá los 5 criterios y pasá a inspeccionar las fichas documentales.</span>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" onclick="goToStage(2)">Continuar a Etapa 02: Examinar fichas →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 2: EXAMINAR FICHA -->
+    <section id="panel-stage-2" class="stage-panel" aria-labelledby="heading-stage-2">
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">02 · Inspección documental</span>
+            <span class="dossier-meta">Tres perfiles contrastantes para auditar</span>
+          </div>
+        </div>
+        <h2 class="section-heading" id="heading-stage-2">Seleccioná una ficha documental y examiná sus evidencias</h2>
+        <p class="section-subhead">Compará autoría, vigencia, propósito editorial, respaldo bibliográfico y cobertura antes de emitir una calificación.</p>
+
+        <div class="ficha-selector-grid" id="s2-ficha-selector">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="ficha-doc-layout">
+        <article class="figure-card" id="s2-ficha-viewer" aria-live="polite">
+          <!-- Populated by JS -->
+        </article>
+
+        <aside class="figure-card">
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="dossier-pill">Guía de lectura</span>
+              <span class="dossier-meta">Pistas por criterio</span>
+            </div>
+          </div>
+          <p class="prose" style="margin-bottom: var(--space-md);">
+            Desplegá cada pregunta orientadora para entrenar el «ojo de auditor» sobre la ficha seleccionada antes de evaluarla.
+          </p>
+          <div id="s2-clues-list">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+      </div>
+
+      <div class="figure-card">
+        <div class="btn-row" style="border-top: 0; padding-top: 0;">
+          <button type="button" class="btn btn-secondary" onclick="goToStage(1)">← Volver a Etapa 01</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" onclick="goToStage(3)">Evaluar esta ficha en Etapa 03 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 3: EVALUAR Y JUSTIFICAR -->
+    <section id="panel-stage-3" class="stage-panel" aria-labelledby="heading-stage-3">
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">03 · Calificación y evidencia</span>
+            <span class="dossier-meta">Opciones de evidencia aleatorizadas por sesión</span>
+          </div>
+          <span class="dossier-meta" id="s3-completion-meta">0 / 5 criterios completados en esta ficha</span>
+        </div>
+        <h2 class="section-heading" id="heading-stage-3">Evaluá cada criterio AAOVE y justificá con evidencia explícita</h2>
+        <p class="section-subhead">Elegí la valoración cualitativa (Alto, Parcial, Limitado o Insuficiente) y seleccioná el dato concreto de la ficha que la respalda.</p>
+
+        <div class="ficha-selector-grid" id="s3-ficha-selector">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="eval-layout">
+        <div>
+          <div id="s3-criteria-forms">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="figure-card">
+            <label for="s3-user-note" class="field-label">Nota de deslinde o síntesis personal (opcional — se incluye en el reporte exportado)</label>
+            <textarea
+              id="s3-user-note"
+              class="text-area-input"
+              placeholder="Escribí brevemente por qué aceptarías, contrastarías o descartarías esta fuente en tu ámbito laboral…"
+              oninput="updateFichaNote(this.value)"
+            ></textarea>
+
+            <div id="s3-validation-msg" class="inline-alert" hidden></div>
+
+            <div class="btn-row" style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-secondary" onclick="goToStage(2)">← Revisar ficha en Etapa 02</button>
+              <div class="btn-group">
+                <button type="button" class="btn btn-accent" id="btn-submit-ficha" onclick="submitCurrentFicha()">Confirmar evaluación de esta ficha</button>
+                <button type="button" class="btn btn-primary" onclick="goToStage(4)">Ir al tablero (Etapa 04) →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="aside-box" id="s3-reference-sidebar">
+          <!-- Populated by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- ETAPA 4: INTERPRETAR Y DECIDIR -->
+    <section id="panel-stage-4" class="stage-panel" aria-labelledby="heading-stage-4">
+      <div class="kpi-grid" id="s4-kpi-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">04 · Tablero comparativo</span>
+            <span class="dossier-meta">Calibración por criterio y perfil de credibilidad</span>
+          </div>
+        </div>
+        <h2 class="section-heading" id="heading-stage-4">Comparativa de resultados y perfil de credibilidad</h2>
+        <p class="section-subhead">Contrastá tus valoraciones con la matriz de referencia para detectar aciertos, criterios sobreestimados o sesgos no advertidos.</p>
+
+        <div id="s4-profile-chart" class="chart-box" aria-label="Gráfico comparativo de credibilidad por ficha">
+          <!-- Populated by SVG JS -->
+        </div>
+
+        <div class="matrix-table-wrap" style="margin-top: var(--space-lg);">
+          <table class="matrix-table" id="s4-matrix-table">
+            <!-- Populated by JS -->
+          </table>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Pertinencia por propósito</span>
+            <span class="dossier-meta">Decisión profesional según contexto de uso</span>
+          </div>
+        </div>
+        <h3 class="section-heading">Dictamen de pertinencia: ¿para qué sirve (y para qué no) cada fuente?</h3>
+        <p class="section-subhead">Una fuente no es «buena» o «mala» en abstracto: su validez depende de si se usa para un informe normado, como insumo para IA o para decidir en el taller.</p>
+
+        <div class="pertinence-grid" id="s4-pertinence-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Reflexión de doble circuito</span>
+            <span class="dossier-meta">Bitácora de aprendizaje autónomo</span>
+          </div>
+        </div>
+        <h3 class="section-heading">Preguntas de reflexión crítica</h3>
+        <p class="section-subhead">Registrá tus conclusiones antes de descargar la ficha de evaluación completa.</p>
+
+        <div class="reflection-grid">
+          <div>
+            <label for="reflect-1" class="field-label">01 · ¿Qué señal superficial suele generar falsa confianza en búsquedas o respuestas de IA?</label>
+            <textarea id="reflect-1" class="text-area-input" oninput="updateReflection(0, this.value)" placeholder="Ej.: Diseño corporativo atractivo, tono seguro de la IA o fecha reciente sin citas…"></textarea>
+          </div>
+          <div>
+            <label for="reflect-2" class="field-label">02 · ¿Qué criterio AAOVE resultó más decisivo para detectar limitaciones en la Ficha B?</label>
+            <textarea id="reflect-2" class="text-area-input" oninput="updateReflection(1, this.value)" placeholder="Explicá cómo se relaciona la objetividad con el respaldo de datos…"></textarea>
+          </div>
+          <div>
+            <label for="reflect-3" class="field-label">03 · ¿Cómo aplicarás la matriz AAOVE en tu próximo informe o carga de fuentes en Notebook?</label>
+            <textarea id="reflect-3" class="text-area-input" oninput="updateReflection(2, this.value)" placeholder="Definí un hábito concreto de verificación previa…"></textarea>
+          </div>
+        </div>
+
+        <div id="export-status-banner" class="inline-alert" hidden></div>
+
+        <div class="btn-row" style="margin-top: var(--space-lg);">
+          <button type="button" class="btn btn-secondary" onclick="goToStage(3)">← Volver a Etapa 03</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-danger-outline" id="btn-reset-app" onclick="resetEvaluation(this)">Reiniciar evaluación</button>
+            <button type="button" class="btn btn-secondary" onclick="printEvaluation()">Imprimir / Guardar PDF</button>
+            <button type="button" class="btn btn-primary" onclick="exportEvaluationReport()">Exportar Ficha de Evaluación (.txt)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>WebinarIA · Encuentro Búsqueda + Validación · Planificación Gestión de la Información y Producción de Recursos Digitales (CFP / INET)</span>
+      <span>Recurso autónomo compatible con uso offline (file://) · Emblema institucional integrado en SVG con respaldo onerror</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const CRITERIA = [
+      {
+        id: `autoridad`,
+        letter: `A`,
+        name: `Autoridad`,
+        shortQuestion: `¿Quién escribe o suscribe la fuente?`,
+        definition: `Evalúa la identidad, formación y respaldo institucional de quien produce o avala el documento. Distingue entre especialistas acreditados u organismos oficiales y autores anónimos o perfiles puramente comerciales.`,
+        guidingQuestions: [
+          `¿Se identifica claramente al autor, equipo investigador o institución responsable?`,
+          `¿Aparecen credenciales técnicas, trayectoria profesional o pertenencia institucional verificable?`,
+          `¿Existe algún organismo reconocido (como INET, SRT o universidad) que avale la publicación?`
+        ],
+        goodSignals: [
+          `Autoría institucional explícita o equipo técnico con especialidad acreditada.`,
+          `Sello editorial, marco normativo o responsable legal identificable.`
+        ],
+        warnSignals: [
+          `Alias anónimos de foros, textos sin firma o equipos genéricos de marketing sin perfiles técnicos.`,
+          `Ausencia total de vías de contacto o responsabilidad editorial.`
+        ]
+      },
+      {
+        id: `actualidad`,
+        letter: `A`,
+        name: `Actualidad`,
+        shortQuestion: `¿Cuándo se creó o actualizó?`,
+        definition: `Comprueba la fecha de publicación o revisión del documento y si sus normas, procedimientos técnicos y enlaces continúan vigentes para el contexto productivo actual.`,
+        guidingQuestions: [
+          `¿En qué fecha exacta se creó, publicó o actualizó la información?`,
+          `¿Los enlaces, normativas y referencias técnicas citadas siguen vigentes hoy?`,
+          `¿El ritmo de cambio del tema (software, IA, normativa laboral) exige fuentes recientes?`
+        ],
+        goodSignals: [
+          `Fecha visible de edición o actualización reciente acorde al sector.`,
+          `Referencias normativas activas y enlaces operativos.`
+        ],
+        warnSignals: [
+          `Sin fecha de publicación o entradas antiguas sin revisión (p. ej., 2017 en herramientas digitales).`,
+          `Enlaces rotos o referencias a versiones y normas derogadas.`
+        ]
+      },
+      {
+        id: `objetividad`,
+        letter: `O`,
+        name: `Objetividad`,
+        shortQuestion: `¿Es neutral o intenta vender algo?`,
+        definition: `Analiza la intención comunicativa del documento: si busca informar o formar con rigor neutral, o si persigue persuadir, vender productos/servicios o imponer opiniones personales sin contraste.`,
+        guidingQuestions: [
+          `¿El texto mantiene un tono técnico neutral o intenta vender un software, curso o servicio?`,
+          `¿Presenta evidencias verificables o se apoya solo en opiniones y anécdotas personales?`,
+          `¿Distingue claramente los hechos comprobados de las valoraciones o recomendaciones comerciales?`
+        ],
+        goodSignals: [
+          `Propósito formativo, científico o normativo libre de pauta publicitaria encubierta.`,
+          `Explicitación de alcances, condiciones de aplicación y límites.`
+        ],
+        warnSignals: [
+          `Llamados a adquirir licencias, pruebas gratuitas o productos propios en medio del análisis.`,
+          `Afirmaciones categóricas basadas únicamente en experiencia personal («a mí me funcionó»).`
+        ]
+      },
+      {
+        id: `veracidad`,
+        letter: `V`,
+        name: `Veracidad / Exactitud`,
+        shortQuestion: `¿Proviene de estudios comprobables?`,
+        definition: `Verifica si las afirmaciones del texto se apoyan en evidencias contrastables, estándares técnicos o estudios comprobables, y si incluye referencias bibliográficas transparentes al final.`,
+        guidingQuestions: [
+          `¿La información proviene de estudios comprobables, leyes o manuales técnicos auditables?`,
+          `¿Incluye referencias bibliográficas, citas textuales o fuentes primarias verificables?`,
+          `¿Los datos numéricos o procedimientos pueden contrastarse de forma independiente?`
+        ],
+        goodSignals: [
+          `Bibliografía documentada, citas normativas concretas y trazabilidad verificable.`,
+          `Coherencia técnica con estándares de seguridad y buenas prácticas del oficio.`
+        ],
+        warnSignals: [
+          `Porcentajes impactantes o promesas técnicas sin cita de origen ni metodología.`,
+          `Recomendaciones riesgosas sin validación ni respaldo documental.`
+        ]
+      },
+      {
+        id: `extension`,
+        letter: `E`,
+        name: `Extensión / Cobertura`,
+        shortQuestion: `¿Profundidad académica/técnica o divulgación básica?`,
+        definition: `Valora si el documento trata el tema con el nivel de detalle, contexto y profundidad operativa que requiere la tarea profesional, o si se limita a un resumen superficial.`,
+        guidingQuestions: [
+          `¿Trata el tema con profundidad técnica/académica o es un resumen básico de divulgación?`,
+          `¿Desarrolla el paso a paso completo, requisitos previos, excepciones y criterios de control?`,
+          `¿Cubre los aspectos necesarios para actuar con seguridad en el trabajo o requiere fuentes complementarias?`
+        ],
+        goodSignals: [
+          `Estructura completa: contexto, procedimiento detallado, criterios de verificación y glosario.`,
+          `Aborda condiciones de borde y advertencias operativas reales.`
+        ],
+        warnSignals: [
+          `Nota breve de divulgación o publicación de pocos párrafos sin desarrollo procedimental.`,
+          `Omite pasos críticos, advertencias de seguridad o definiciones clave.`
+        ]
+      }
+    ];
+
+    const RATINGS = [
+      { id: `alto`, label: `Alto`, score: 3 },
+      { id: `parcial`, label: `Parcial`, score: 2 },
+      { id: `limitado`, label: `Limitado`, score: 1 },
+      { id: `insuficiente`, label: `Insuficiente`, score: 0 }
+    ];
+
+    const FICHAS = [
+      {
+        id: `fichaA`,
+        code: `FICHA A`,
+        shortTitle: `Manual técnico oficial INET`,
+        profileBadge: `Perfil: Alta credibilidad`,
+        title: `Manual de Procedimientos de Búsqueda Normada y Gestión Segura de Documentación Técnica en PyMEs`,
+        sourceType: `Manual técnico institucional (PDF normado)`,
+        author: `Equipo de Especialistas en Gestión Digital — Instituto Nacional de Educación Tecnológica (INET)`,
+        date: `Edición revisada · Marzo 2025 (Vigente)`,
+        purpose: `Formación Profesional y estandarización de criterios de validación documental en talleres y oficinas`,
+        references: `Ley de ETP N° 26.058, resoluciones vigentes de la SRT, guía metodológica PRISMA-S y bibliografía académica de didáctica tecnológica`,
+        extension: `48 páginas: incluye protocolos paso a paso, matriz de 3 puntos, guías de deslinde profesional y glosario técnico`,
+        excerpt: `«Antes de incorporar cualquier normativa o script externo al entorno de producción, el técnico debe verificar la autoría institucional, la fecha de vigencia y el respaldo legal vigente. Todo documento carente de trazabilidad bibliográfica deberá consignarse en el Informe de Deslinde Profesional antes de su descarte.»`,
+        clues: {
+          autoridad: `Suscribe un equipo de especialistas acreditados bajo el sello institucional oficial del INET.`,
+          actualidad: `Publicación revisada en marzo de 2025 con citas a resoluciones activas.`,
+          objetividad: `Redacción técnico-pedagógica neutral orientada a la seguridad operativa, sin pauta comercial.`,
+          veracidad: `Incluye referencias verificables (Ley 26.058, normas SRT, estándar PRISMA-S) al cierre de cada módulo.`,
+          extension: `Extensión de 48 páginas con procedimientos, glosario y protocolos de deslinde.`
+        },
+        expected: {
+          autoridad: `alto`,
+          actualidad: `alto`,
+          objetividad: `alto`,
+          veracidad: `alto`,
+          extension: `alto`
+        },
+        evidenceOptions: {
+          autoridad: [
+            { id: `a_aut_ok`, isCorrect: true, text: `Suscribe el Equipo de Especialistas del INET con respaldo institucional y marco legal verificable.` },
+            { id: `a_aut_d1`, isCorrect: false, text: `Tiene 48 páginas con diseño editorial prolijo y tipografía clara.` },
+            { id: `a_aut_d2`, isCorrect: false, text: `Fue publicado en marzo de 2025, por lo que su autor debe ser confiable.` },
+            { id: `a_aut_d3`, isCorrect: false, text: `El texto aparece en los primeros resultados cuando se consulta a un asistente de IA.` }
+          ],
+          actualidad: [
+            { id: `a_act_ok`, isCorrect: true, text: `Consta edición revisada en marzo de 2025 y cita resoluciones activas de la SRT.` },
+            { id: `a_act_d1`, isCorrect: false, text: `Menciona la palabra «digital» en el título del manual.` },
+            { id: `a_act_d2`, isCorrect: false, text: `Incluye un glosario técnico al final del documento.` },
+            { id: `a_act_d3`, isCorrect: false, text: `Está escrito en formato PDF descargable.` }
+          ],
+          objetividad: [
+            { id: `a_obj_ok`, isCorrect: true, text: `Mantiene un tono técnico-pedagógico neutral orientado a la seguridad y sin fines comerciales.` },
+            { id: `a_obj_d1`, isCorrect: false, text: `Utiliza el término PyMEs en la portada para atraer lectores.` },
+            { id: `a_obj_d2`, isCorrect: false, text: `Contiene 48 páginas, lo cual garantiza automáticamente su neutralidad.` },
+            { id: `a_obj_d3`, isCorrect: false, text: `No incluye opiniones porque está redactado en tercera persona exclusivamente.` }
+          ],
+          veracidad: [
+            { id: `a_ver_ok`, isCorrect: true, text: `Respalda sus procedimientos con la Ley 26.058, normas SRT y trazabilidad PRISMA-S verificable.` },
+            { id: `a_ver_d1`, isCorrect: false, text: `El documento afirma en su introducción que es un manual muy utilizado.` },
+            { id: `a_ver_d2`, isCorrect: false, text: `El título es largo y usa vocabulario técnico complejo.` },
+            { id: `a_ver_d3`, isCorrect: false, text: `Presenta una fecha reciente de publicación en 2025.` }
+          ],
+          extension: [
+            { id: `a_ext_ok`, isCorrect: true, text: `Desarrolla 48 páginas con protocolos paso a paso, matriz de control, deslinde y glosario.` },
+            { id: `a_ext_d1`, isCorrect: false, text: `Incluye una cita introductoria de tres líneas muy bien resumida.` },
+            { id: `a_ext_d2`, isCorrect: false, text: `Está publicado por un organismo nacional reconocido.` },
+            { id: `a_ext_d3`, isCorrect: false, text: `Puede leerse rápidamente como un artículo breve de blog.` }
+          ]
+        },
+        feedbackExplain: {
+          autoridad: `Autoridad Alta: organismo rector de Educación Técnico Profesional (INET) con especialistas identificados.`,
+          actualidad: `Actualidad Alta: revisión 2025 y referencias normativas vigentes.`,
+          objetividad: `Objetividad Alta: finalidad formativa y de control de calidad, sin conflicto de interés comercial.`,
+          veracidad: `Veracidad Alta: cita leyes, organismos de seguridad laboral y estándares metodológicos contrastables.`,
+          extension: `Extensión Alta: cobertura exhaustiva con procedimientos aplicables y criterios de verificación.`
+        },
+        pertinence: {
+          expectedVerdict: `apta_principal`,
+          verdictLabel: `Apta como fuente principal y marco de referencia`,
+          strengths: `Respaldo institucional INET, vigencia 2025, trazabilidad normativa completa y profundidad operativa.`,
+          limitations: `Requiere adaptación contextual al rubro específico de cada taller o PyME al redactar instructivos locales.`,
+          uses: {
+            informes: `Apta directamente como fuente primaria y cita normativa.`,
+            ia: `Excelente insumo base para cargar en NotebookLM o generar prompts auditables.`,
+            decisiones: `Confiable para fundamentar protocolos operativos y deslindes profesionales.`
+          }
+        }
+      },
+      {
+        id: `fichaB`,
+        code: `FICHA B`,
+        shortTitle: `Portal comercial promocional`,
+        profileBadge: `Perfil: Credibilidad parcial con sesgo`,
+        title: `Guía Definitiva de Productividad Digital con IA para Talleres y Oficinas Modernas`,
+        sourceType: `Artículo en blog corporativo (SolucionesCloudPro)`,
+        author: `Equipo de Marketing de Contenidos — SolucionesCloudPro S.A. (sin nombres ni credenciales técnicas)`,
+        date: `Actualizado el 18 de noviembre de 2025 (enlaces activos)`,
+        purpose: `Posicionamiento web y captación de clientes para la suscripción «CloudDocs Enterprise»`,
+        references: `Cita frases generales («estudios internacionales demuestran un 70% más de eficiencia») sin bibliografía ni enlaces a estudios primarios`,
+        extension: `Artículo web de 1.100 palabras con infografía general y pasos resumidos de alto nivel`,
+        excerpt: `«Según tendencias globales, las empresas que automatizan su archivo multiplican por tres su productividad en 30 días. Para evitar errores de búsqueda, la solución más segura del mercado es activar hoy mismo la prueba gratuita de 14 días de CloudDocs Enterprise con asistente IA integrado.»`,
+        clues: {
+          autoridad: `Firmado genéricamente por un «Equipo de Marketing de Contenidos» sin especialistas ni respaldo académico.`,
+          actualidad: `Actualizado en noviembre de 2025 con enlaces web funcionales.`,
+          objetividad: `Fuerte sesgo comercial: promueve de forma directa contratar su propio producto («CloudDocs Enterprise»).`,
+          veracidad: `Menciona cifras llamativas («70% más», «multiplican por tres») pero omite bibliografía y estudios comprobables.`,
+          extension: `Cobertura intermedia de divulgación (1.100 palabras): orienta conceptos generales pero omite protocolos técnicos.`
+        },
+        expected: {
+          autoridad: `limitado`,
+          actualidad: `alto`,
+          objetividad: `insuficiente`,
+          veracidad: `limitado`,
+          extension: `parcial`
+        },
+        evidenceOptions: {
+          autoridad: [
+            { id: `b_aut_ok`, isCorrect: true, text: `Firma genérica «Equipo de Marketing de Contenidos» sin nombres, credenciales ni aval académico.` },
+            { id: `b_aut_d1`, isCorrect: false, text: `Pertenece a una empresa registrada llamada SolucionesCloudPro S.A., lo que garantiza rigor científico.` },
+            { id: `b_aut_d2`, isCorrect: false, text: `Fue actualizado en noviembre de 2025 con diseño profesional.` },
+            { id: `b_aut_d3`, isCorrect: false, text: `Incluye una infografía moderna sobre oficinas digitales.` }
+          ],
+          actualidad: [
+            { id: `b_act_ok`, isCorrect: true, text: `Registra actualización explícita en noviembre de 2025 y sus enlaces se encuentran activos.` },
+            { id: `b_act_d1`, isCorrect: false, text: `Promociona una prueba gratuita de 14 días.` },
+            { id: `b_act_d2`, isCorrect: false, text: `No presenta referencias bibliográficas al final del artículo.` },
+            { id: `b_act_d3`, isCorrect: false, text: `Está firmado por un departamento de marketing corporativo.` }
+          ],
+          objetividad: [
+            { id: `b_obj_ok`, isCorrect: true, text: `Presenta conflicto de interés comercial al recomendar contratar «CloudDocs Enterprise» como «la solución más segura».` },
+            { id: `b_obj_d1`, isCorrect: false, text: `Trata sobre productividad con IA, tema que siempre es neutral.` },
+            { id: `b_obj_d2`, isCorrect: false, text: `Tiene una extensión de 1.100 palabras en formato de guía.` },
+            { id: `b_obj_d3`, isCorrect: false, text: `Menciona la palabra «guía definitiva» en el titular.` }
+          ],
+          veracidad: [
+            { id: `b_ver_ok`, isCorrect: true, text: `Afirma «70% más de eficiencia» y «multiplican por tres» sin citar estudios primarios ni bibliografía.` },
+            { id: `b_ver_d1`, isCorrect: false, text: `El artículo está publicado en noviembre de 2025.` },
+            { id: `b_ver_d2`, isCorrect: false, text: `Contiene cifras porcentuales concretas, lo que prueba automáticamente su exactitud.` },
+            { id: `b_ver_d3`, isCorrect: false, text: `Incluye una infografía visual atractiva.` }
+          ],
+          extension: [
+            { id: `b_ext_ok`, isCorrect: true, text: `Ofrece una síntesis divulgativa de 1.100 palabras sobre tendencias, pero sin protocolos técnicos verificables.` },
+            { id: `b_ext_d1`, isCorrect: false, text: `Tiene diseño web limpio y buena maquetación visual.` },
+            { id: `b_ext_d2`, isCorrect: false, text: `Invita a probar un software de gestión documental.` },
+            { id: `b_ext_d3`, isCorrect: false, text: `Fue actualizado recientemente en el último año.` }
+          ]
+        },
+        feedbackExplain: {
+          autoridad: `Autoridad Limitada: autoría corporativa comercial sin especialistas identificables ni aval técnico.`,
+          actualidad: `Actualidad Alta: el documento es reciente (noviembre de 2025), aunque la fecha reciente no compensa el sesgo.`,
+          objetividad: `Objetividad Insuficiente: el objetivo principal es vender una licencia de software propio.`,
+          veracidad: `Veracidad Limitada: usa cifras de impacto sin fuentes primarias ni referencias bibliográficas comprobables.`,
+          extension: `Extensión Parcial: útil como panorama introductorio superficial, insuficiente para implementar procedimientos.`
+        },
+        pertinence: {
+          expectedVerdict: `secundaria_contraste`,
+          verdictLabel: `Útil solo como referencia contextual si se contrasta con fuentes independientes`,
+          strengths: `Lenguaje claro, actualidad reciente (2025) y panorama general de tendencias de digitalización.`,
+          limitations: `Fuerte sesgo promocional, ausencia de bibliografía comprobable y autoría comercial sin rigor técnico.`,
+          uses: {
+            informes: `No apta como sustento técnico; solo mencionable si se desarticula su sesgo comercial.`,
+            ia: `Riesgosa como fuente única en IA: reproduciría argumentos de marketing como si fueran hechos.`,
+            decisiones: `Insuficiente para decidir compras, normas de seguridad o procedimientos de trabajo.`
+          }
+        }
+      },
+      {
+        id: `fichaC`,
+        code: `FICHA C`,
+        shortTitle: `Foro informal anónimo`,
+        profileBadge: `Perfil: Baja credibilidad`,
+        title: `Hilo: Truco rápido para bajar normas y scripts sin perder tiempo`,
+        sourceType: `Publicación en foro abierto de usuarios sin moderación técnica`,
+        author: `Usuario @taller_rapido99 (perfil anónimo, sin credenciales ni trayectoria verificable)`,
+        date: `Publicado en mayo de 2017 · Dos enlaces externos rotos (error 404)`,
+        purpose: `Intercambio informal de atajos personales basado en experiencia anecdótica`,
+        references: `Ninguna referencia bibliográfica, normativa ni respaldo documental`,
+        extension: `4 párrafos breves (aprox. 240 palabras) con una captura recortada sin fuente`,
+        excerpt: `«No se compliquen leyendo manuales largos del gobierno. Yo bajé un script de un blog cualquiera en 2017 y lo corrí directo en la PC de la oficina; en dos minutos me ordenó todo. Si algún archivo da aviso de seguridad, denle aceptar igual que no pasa nada.»`,
+        clues: {
+          autoridad: `Publicado por un seudónimo anónimo (@taller_rapido99) sin formación acreditada ni revisión editorial.`,
+          actualidad: `Data de mayo de 2017 (obsoleto para ciberseguridad y herramientas actuales) y posee enlaces rotos.`,
+          objetividad: `Opinión personal informal cargada de sesgo de atajo («no se compliquen leyendo manuales»).`,
+          veracidad: `Cero referencias comprobables; además recomienda ignorar alertas de seguridad al ejecutar scripts externos.`,
+          extension: `Extensión mínima de 4 párrafos que omite contexto, riesgos y criterios de verificación.`
+        },
+        expected: {
+          autoridad: `insuficiente`,
+          actualidad: `insuficiente`,
+          objetividad: `limitado`,
+          veracidad: `insuficiente`,
+          extension: `limitado`
+        },
+        evidenceOptions: {
+          autoridad: [
+            { id: `c_aut_ok`, isCorrect: true, text: `Autor anónimo (@taller_rapido99) en un foro abierto sin credenciales ni revisión editorial.` },
+            { id: `c_aut_d1`, isCorrect: false, text: `El usuario dice que trabaja en una oficina, lo que valida su autoridad técnica.` },
+            { id: `c_aut_d2`, isCorrect: false, text: `El hilo tiene varios comentarios de otros usuarios desconocidos.` },
+            { id: `c_aut_d3`, isCorrect: false, text: `El texto es corto y fácil de leer en menos de un minuto.` }
+          ],
+          actualidad: [
+            { id: `c_act_ok`, isCorrect: true, text: `Publicación de mayo de 2017 sin actualizaciones posteriores y con enlaces externos rotos (404).` },
+            { id: `c_act_d1`, isCorrect: false, text: `El consejo promete ahorrar tiempo en dos minutos.` },
+            { id: `c_act_d2`, isCorrect: false, text: `Incluye una captura de pantalla recortada.` },
+            { id: `c_act_d3`, isCorrect: false, text: `Utiliza lenguaje coloquial cercano al lector.` }
+          ],
+          objetividad: [
+            { id: `c_obj_ok`, isCorrect: true, text: `Expresa una opinión personal anecdótica («a mí me ordenó todo») desaconsejando la verificación formal.` },
+            { id: `c_obj_d1`, isCorrect: false, text: `No intenta vender ningún software comercial, por lo tanto es completamente objetivo y confiable.` },
+            { id: `c_obj_d2`, isCorrect: false, text: `Fue escrito en mayo de 2017.` },
+            { id: `c_obj_d3`, isCorrect: false, text: `Tiene solamente cuatro párrafos.` }
+          ],
+          veracidad: [
+            { id: `c_ver_ok`, isCorrect: true, text: `Carece de referencias y aconseja ignorar avisos de seguridad al ejecutar scripts de origen desconocido.` },
+            { id: `c_ver_d1`, isCorrect: false, text: `El autor cuenta su experiencia en primera persona.` },
+            { id: `c_ver_d2`, isCorrect: false, text: `El hilo aparece en un foro muy popular.` },
+            { id: `c_ver_d3`, isCorrect: false, text: `Menciona la palabra «scripts» para sonar técnico.` }
+          ],
+          extension: [
+            { id: `c_ext_ok`, isCorrect: true, text: `Apenas 4 párrafos (240 palabras) con una captura sin contexto, sin pasos seguros ni análisis de riesgos.` },
+            { id: `c_ext_d1`, isCorrect: false, text: `Resume el procedimiento de forma directa, lo que equivale a profundidad técnica.` },
+            { id: `c_ext_d2`, isCorrect: false, text: `Tiene enlaces externos rotos de 2017.` },
+            { id: `c_ext_d3`, isCorrect: false, text: `Está publicado bajo un alias anónimo.` }
+          ]
+        },
+        feedbackExplain: {
+          autoridad: `Autoridad Insuficiente: perfil anónimo sin respaldo técnico ni institucional.`,
+          actualidad: `Actualidad Insuficiente: información de 2017 con enlaces rotos, incompatible con estándares vigentes.`,
+          objetividad: `Objetividad Limitada: aunque no vende un producto, se basa en opiniones informales sin evidencia.`,
+          veracidad: `Veracidad Insuficiente: sin bibliografía y con recomendaciones operativamente peligrosas (desactivar alertas).`,
+          extension: `Extensión Limitada: nota superficial incapaz de sostener un procedimiento seguro.`
+        },
+        pertinence: {
+          expectedVerdict: `descartar`,
+          verdictLabel: `No apta — descartar y registrar en el informe de deslinde`,
+          strengths: `Ninguna apta para uso profesional; sirve únicamente como contraejemplo pedagógico de riesgo informático.`,
+          limitations: `Anonimato total, obsolescencia (2017), enlaces rotos, ausencia de citas y riesgo de malware/falla operativa.`,
+          uses: {
+            informes: `Prohibida como referencia técnica; debe rechazarse con deslinde fundamentado.`,
+            ia: `No cargar en fuentes confiables: contaminaría el análisis con prácticas inseguras.`,
+            decisiones: `Riesgo crítico para la seguridad de sistemas y equipos de trabajo.`
+          }
+        }
+      }
+    ];
+
+    const PERTINENCE_OPTIONS = [
+      { id: `apta_principal`, label: `Apta como fuente principal` },
+      { id: `secundaria_contraste`, label: `Referencia secundaria con contraste` },
+      { id: `descartar`, label: `No apta — descartar con deslinde` }
+    ];
+
+    /* Application State */
+    let appState = createDefaultState();
+
+    function createDefaultState() {
+      const shuffledOrders = {};
+      FICHAS.forEach((ficha) => {
+        shuffledOrders[ficha.id] = {};
+        CRITERIA.forEach((crit) => {
+          const ids = ficha.evidenceOptions[crit.id].map((o) => o.id);
+          shuffledOrders[ficha.id][crit.id] = shuffleArray(ids);
+        });
+      });
+
+      const evaluations = {};
+      FICHAS.forEach((ficha) => {
+        evaluations[ficha.id] = {
+          submitted: false,
+          note: ``,
+          pertinenceChoice: ``,
+          criteria: {}
+        };
+        CRITERIA.forEach((crit) => {
+          evaluations[ficha.id].criteria[crit.id] = {
+            rating: ``,
+            evidenceId: ``
+          };
+        });
+      });
+
+      return {
+        currentStage: 1,
+        selectedCriterionId: `autoridad`,
+        exploredCriteria: [`autoridad`],
+        activeFichaId: `fichaA`,
+        openClues: {},
+        shuffledOrders: shuffledOrders,
+        evaluations: evaluations,
+        reflections: [``, ``, ``]
+      };
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function handleLogoFallback(imgEl) {
+      if (imgEl) imgEl.style.display = `none`;
+      const fb = document.getElementById(`inst-logo-fallback`);
+      if (fb) fb.classList.add(`is-visible`);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback when running standalone without host shim
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.evaluations && saved.shuffledOrders) {
+            appState = saved;
+          }
+        }
+      } catch (err) {
+        // Start with fresh default state
+      }
+
+      renderAll();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        // Ignore outside host viewer
+      }
+    }
+
+    function renderAll() {
+      renderHeaderAndTabs();
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      renderStage4();
+      applyActiveStageView();
+    }
+
+    function applyActiveStageView() {
+      for (let s = 1; s <= 4; s++) {
+        const tab = document.getElementById(`tab-stage-${s}`);
+        const panel = document.getElementById(`panel-stage-${s}`);
+        if (tab) tab.classList.toggle(`is-active`, appState.currentStage === s);
+        if (panel) panel.classList.toggle(`is-active`, appState.currentStage === s);
+      }
+    }
+
+    function goToStage(stageNum) {
+      appState.currentStage = stageNum;
+      applyActiveStageView();
+      renderHeaderAndTabs();
+      persistState();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function computeStats() {
+      let submittedCount = 0;
+      let ratingMatches = 0;
+      let evidenceMatches = 0;
+      const totalCriteria = FICHAS.length * CRITERIA.length;
+
+      FICHAS.forEach((ficha) => {
+        const ev = appState.evaluations[ficha.id];
+        if (ev && ev.submitted) {
+          submittedCount += 1;
+          CRITERIA.forEach((crit) => {
+            const ans = ev.criteria[crit.id];
+            if (ans.rating === ficha.expected[crit.id]) ratingMatches += 1;
+            const opt = ficha.evidenceOptions[crit.id].find((o) => o.id === ans.evidenceId);
+            if (opt && opt.isCorrect) evidenceMatches += 1;
+          });
+        }
+      });
+
+      return { submittedCount, ratingMatches, evidenceMatches, totalCriteria };
+    }
+
+    function renderHeaderAndTabs() {
+      const stats = computeStats();
+      const stageStr = String(appState.currentStage).padStart(2, `0`);
+
+      const progMeta = document.getElementById(`header-progress-meta`);
+      if (progMeta) {
+        progMeta.textContent = `Etapa ${stageStr} de 04 · ${stats.submittedCount}/3 fichas evaluadas`;
+      }
+
+      const scoreVal = document.getElementById(`header-score-value`);
+      if (scoreVal) {
+        scoreVal.textContent = `${stats.ratingMatches} / ${stats.totalCriteria}`;
+      }
+
+      const fichaLbl = document.getElementById(`header-ficha-label`);
+      if (fichaLbl) {
+        fichaLbl.textContent = stats.submittedCount === 0
+          ? `Sin evaluaciones confirmadas`
+          : `Evidencias precisas: ${stats.evidenceMatches} / ${stats.totalCriteria}`;
+      }
+
+      const b1 = document.getElementById(`badge-stage-1`);
+      if (b1) b1.textContent = `${appState.exploredCriteria.length}/5`;
+
+      const b3 = document.getElementById(`badge-stage-3`);
+      if (b3) b3.textContent = `${stats.submittedCount}/3`;
+    }
+
+    /* ETAPA 1 */
+    function renderStage1() {
+      const rail = document.getElementById(`aaove-rail`);
+      const detail = document.getElementById(`aaove-detail`);
+      const counter = document.getElementById(`s1-explored-counter`);
+      if (!rail || !detail) return;
+
+      if (counter) {
+        counter.textContent = `${appState.exploredCriteria.length} / 5 revisados`;
+      }
+
+      rail.innerHTML = CRITERIA.map((crit) => {
+        const isActive = crit.id === appState.selectedCriterionId;
+        const isExplored = appState.exploredCriteria.includes(crit.id);
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive ? `true` : `false`}"
+            class="criterion-btn ${isActive ? `is-active` : ``}"
+            onclick="selectCriterion('${crit.id}')"
+          >
+            <span class="criterion-letter">${crit.letter}</span>
+            <span>
+              <span class="criterion-btn-name">${crit.name}</span>
+              <span class="criterion-btn-sub">${crit.shortQuestion}</span>
+            </span>
+            <span class="index-num">${isExplored ? `✓` : `→`}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const activeCrit = CRITERIA.find((c) => c.id === appState.selectedCriterionId) || CRITERIA[0];
+      detail.innerHTML = `
+        <div class="dossier-bar" style="margin-bottom: 0;">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Criterio ${activeCrit.letter}</span>
+            <span class="dossier-meta">${activeCrit.shortQuestion}</span>
+          </div>
+        </div>
+        <div>
+          <h3 class="section-heading">${activeCrit.letter} — ${activeCrit.name}</h3>
+          <p class="prose">${activeCrit.definition}</p>
+        </div>
+        <div>
+          <span class="field-label">Preguntas orientadoras de verificación</span>
+          <ul class="clean-list">
+            ${activeCrit.guidingQuestions.map((q) => `<li>${q}</li>`).join(``)}
+          </ul>
+        </div>
+        <div class="criterion-signals-grid">
+          <div class="signal-box signal-box--good">
+            <p class="signal-title">Señales de solidez</p>
+            <ul class="clean-list">
+              ${activeCrit.goodSignals.map((s) => `<li>${s}</li>`).join(``)}
+            </ul>
+          </div>
+          <div class="signal-box signal-box--warn">
+            <p class="signal-title">Señales de alerta</p>
+            <ul class="clean-list">
+              ${activeCrit.warnSignals.map((s) => `<li>${s}</li>`).join(``)}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCriterion(critId) {
+      appState.selectedCriterionId = critId;
+      if (!appState.exploredCriteria.includes(critId)) {
+        appState.exploredCriteria.push(critId);
+      }
+      renderStage1();
+      renderHeaderAndTabs();
+      persistState();
+    }
+
+    /* Ficha Selector helper (shared between Stage 2 and Stage 3) */
+    function renderFichaSelectorHtml(prefix) {
+      return FICHAS.map((ficha) => {
+        const isActive = ficha.id === appState.activeFichaId;
+        const isSubmitted = appState.evaluations[ficha.id].submitted;
+        return `
+          <button
+            type="button"
+            class="ficha-card-btn ${isActive ? `is-active` : ``}"
+            onclick="selectActiveFicha('${ficha.id}')"
+          >
+            <div class="ficha-tag-row">
+              <span class="index-num">${ficha.code}</span>
+              <span class="tag-chip ${isSubmitted ? `tag-chip--done` : `tag-chip--pending`}">
+                ${isSubmitted ? `Evaluada` : `Pendiente`}
+              </span>
+            </div>
+            <strong>${ficha.shortTitle}</strong>
+            <span class="dossier-meta">${ficha.sourceType}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectActiveFicha(fichaId) {
+      appState.activeFichaId = fichaId;
+      renderStage2();
+      renderStage3();
+      persistState();
+    }
+
+    /* ETAPA 2 */
+    function renderStage2() {
+      const selector = document.getElementById(`s2-ficha-selector`);
+      const viewer = document.getElementById(`s2-ficha-viewer`);
+      const cluesList = document.getElementById(`s2-clues-list`);
+      if (!selector || !viewer || !cluesList) return;
+
+      selector.innerHTML = renderFichaSelectorHtml(`s2`);
+      const ficha = FICHAS.find((f) => f.id === appState.activeFichaId) || FICHAS[0];
+
+      viewer.innerHTML = `
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">${ficha.code}</span>
+            <span class="dossier-meta">${ficha.sourceType}</span>
+          </div>
+          <span class="tag-chip">${ficha.shortTitle}</span>
+        </div>
+        <h3 class="section-heading">${ficha.title}</h3>
+        <table class="doc-meta-table">
+          <tbody>
+            <tr><th>Autoría / Respaldo</th><td>${ficha.author}</td></tr>
+            <tr><th>Fecha / Vigencia</th><td>${ficha.date}</td></tr>
+            <tr><th>Propósito editorial</th><td>${ficha.purpose}</td></tr>
+            <tr><th>Evidencias y citas</th><td>${ficha.references}</td></tr>
+            <tr><th>Extensión / Cobertura</th><td>${ficha.extension}</td></tr>
+          </tbody>
+        </table>
+        <div class="excerpt-block">
+          <span class="field-label" style="margin-bottom: var(--space-xs);">Fragmento textual de la fuente</span>
+          <p class="prose">${ficha.excerpt}</p>
+        </div>
+      `;
+
+      cluesList.innerHTML = CRITERIA.map((crit) => {
+        const clueKey = `${ficha.id}_${crit.id}`;
+        const isOpen = Boolean(appState.openClues[clueKey]);
+        return `
+          <div class="clue-item">
+            <button
+              type="button"
+              class="clue-toggle-btn"
+              aria-expanded="${isOpen ? `true` : `false`}"
+              onclick="toggleClue('${clueKey}')"
+            >
+              <span><span class="index-num">${crit.letter} ·</span> ${crit.name}</span>
+              <span class="index-num">${isOpen ? `Ocultar −` : `Inspeccionar +`}</span>
+            </button>
+            ${isOpen ? `<div class="clue-answer">${ficha.clues[crit.id]}</div>` : ``}
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function toggleClue(clueKey) {
+      appState.openClues[clueKey] = !appState.openClues[clueKey];
+      renderStage2();
+      persistState();
+    }
+
+    /* ETAPA 3 */
+    function renderStage3() {
+      const selector = document.getElementById(`s3-ficha-selector`);
+      const formsWrap = document.getElementById(`s3-criteria-forms`);
+      const sidebar = document.getElementById(`s3-reference-sidebar`);
+      const compMeta = document.getElementById(`s3-completion-meta`);
+      const noteEl = document.getElementById(`s3-user-note`);
+      const msgEl = document.getElementById(`s3-validation-msg`);
+      if (!selector || !formsWrap || !sidebar) return;
+
+      selector.innerHTML = renderFichaSelectorHtml(`s3`);
+      const ficha = FICHAS.find((f) => f.id === appState.activeFichaId) || FICHAS[0];
+      const evalData = appState.evaluations[ficha.id];
+
+      if (noteEl) noteEl.value = evalData.note || ``;
+      if (msgEl) msgEl.hidden = true;
+
+      let completedCount = 0;
+      CRITERIA.forEach((crit) => {
+        const cState = evalData.criteria[crit.id];
+        if (cState.rating && cState.evidenceId) completedCount += 1;
+      });
+      if (compMeta) {
+        compMeta.textContent = `${completedCount} / 5 criterios completados en ${ficha.code}`;
+      }
+
+      formsWrap.innerHTML = CRITERIA.map((crit, idx) => {
+        const cState = evalData.criteria[crit.id];
+        const orderIds = appState.shuffledOrders[ficha.id][crit.id] || ficha.evidenceOptions[crit.id].map((o) => o.id);
+        const orderedOptions = orderIds.map((id) => ficha.evidenceOptions[crit.id].find((o) => o.id === id)).filter(Boolean);
+        const letters = [`A`, `B`, `C`, `D`];
+
+        let feedbackHtml = ``;
+        if (evalData.submitted) {
+          const expectedRating = ficha.expected[crit.id];
+          const chosenOpt = ficha.evidenceOptions[crit.id].find((o) => o.id === cState.evidenceId);
+          const ratingOk = cState.rating === expectedRating;
+          const evOk = Boolean(chosenOpt && chosenOpt.isCorrect);
+          const expectedLabelObj = RATINGS.find((r) => r.id === expectedRating);
+          const expectedLabel = expectedLabelObj ? expectedLabelObj.label : expectedRating;
+
+          let bannerClass = `feedback-banner--bad`;
+          let statusTitle = `Requiere revisión`;
+          if (ratingOk && evOk) {
+            bannerClass = `feedback-banner--ok`;
+            statusTitle = `Valoración y evidencia calibradas`;
+          } else if (ratingOk || evOk) {
+            bannerClass = `feedback-banner--partial`;
+            statusTitle = `Acierto parcial`;
+          }
+
+          feedbackHtml = `
+            <div class="feedback-banner ${bannerClass}">
+              <strong>${statusTitle} · Referencia esperada: ${expectedLabel}</strong>
+              <p style="margin: var(--space-xs) 0 0 0;">${ficha.feedbackExplain[crit.id]}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="eval-criterion-card">
+            <div class="eval-criterion-head">
+              <div>
+                <span class="index-num">0${idx + 1} · CRITERIO ${crit.letter}</span>
+                <h3 class="section-heading" style="margin: 0;">${crit.name}</h3>
+              </div>
+              <span class="dossier-meta">${crit.shortQuestion}</span>
+            </div>
+
+            <span class="field-label">1. Asigná una valoración cualitativa</span>
+            <div class="rating-grid" role="group" aria-label="Valoración para ${crit.name}">
+              ${RATINGS.map((r) => `
+                <button
+                  type="button"
+                  class="rating-btn ${cState.rating === r.id ? `is-selected` : ``}"
+                  aria-pressed="${cState.rating === r.id ? `true` : `false`}"
+                  onclick="setCriterionRating('${ficha.id}', '${crit.id}', '${r.id}')"
+                >${r.label}</button>
+              `).join(``)}
+            </div>
+
+            <fieldset class="evidence-fieldset">
+              <legend class="field-label">2. Seleccioná la evidencia explícita de ${ficha.code} que justifica tu valoración</legend>
+              <div class="evidence-list">
+                ${orderedOptions.map((opt, oIdx) => `
+                  <button
+                    type="button"
+                    class="evidence-opt ${cState.evidenceId === opt.id ? `is-selected` : ``}"
+                    aria-pressed="${cState.evidenceId === opt.id ? `true` : `false`}"
+                    onclick="setCriterionEvidence('${ficha.id}', '${crit.id}', '${opt.id}')"
+                  >
+                    <span class="opt-marker">${letters[oIdx]}.</span>
+                    <span>${opt.text}</span>
+                  </button>
+                `).join(``)}
+              </div>
+            </fieldset>
+
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join(``);
+
+      sidebar.innerHTML = `
+        <span class="index-num">RESUMEN DOCUMENTAL ACTIVO</span>
+        <h3 class="section-heading" style="margin-top: var(--space-xs);">${ficha.code}: ${ficha.shortTitle}</h3>
+        <p class="dossier-meta" style="margin-bottom: var(--space-md);">${ficha.sourceType}</p>
+        <p style="margin: 0 0 var(--space-sm) 0;"><strong>Autoría:</strong> ${ficha.author}</p>
+        <p style="margin: 0 0 var(--space-sm) 0;"><strong>Fecha:</strong> ${ficha.date}</p>
+        <p style="margin: 0 0 var(--space-sm) 0;"><strong>Propósito:</strong> ${ficha.purpose}</p>
+        <p style="margin: 0 0 var(--space-sm) 0;"><strong>Citas:</strong> ${ficha.references}</p>
+        <p style="margin: 0 0 var(--space-md) 0;"><strong>Extensión:</strong> ${ficha.extension}</p>
+        <div class="excerpt-block" style="margin-top: 0;">
+          <span class="field-label" style="margin-bottom: var(--space-xs);">Fragmento clave</span>
+          <p style="margin: 0; font-size: 0.9rem;">${ficha.excerpt}</p>
+        </div>
+      `;
+    }
+
+    function setCriterionRating(fichaId, critId, ratingId) {
+      appState.evaluations[fichaId].criteria[critId].rating = ratingId;
+      renderStage3();
+      renderStage4();
+      renderHeaderAndTabs();
+      persistState();
+    }
+
+    function setCriterionEvidence(fichaId, critId, evidenceId) {
+      appState.evaluations[fichaId].criteria[critId].evidenceId = evidenceId;
+      renderStage3();
+      renderStage4();
+      renderHeaderAndTabs();
+      persistState();
+    }
+
+    function updateFichaNote(val) {
+      appState.evaluations[appState.activeFichaId].note = val;
+      persistState();
+    }
+
+    function submitCurrentFicha() {
+      const fichaId = appState.activeFichaId;
+      const evalData = appState.evaluations[fichaId];
+      const msgEl = document.getElementById(`s3-validation-msg`);
+
+      const missing = CRITERIA.filter((c) => {
+        const entry = evalData.criteria[c.id];
+        return !entry.rating || !entry.evidenceId;
+      });
+
+      if (missing.length > 0) {
+        if (msgEl) {
+          msgEl.hidden = false;
+          msgEl.textContent = `Falta completar valoración y evidencia en: ${missing.map((m) => m.name).join(`, `)}.`;
+        }
+        return;
+      }
+
+      if (msgEl) msgEl.hidden = true;
+      evalData.submitted = true;
+      renderAll();
+      persistState();
+    }
+
+    /* ETAPA 4 */
+    function getRatingMeta(ratingId) {
+      const found = RATINGS.find((r) => r.id === ratingId);
+      if (!found) return { label: `Sin evaluar`, score: 0, pill: `pill-neutral` };
+      return { label: found.label, score: found.score, pill: `pill-${found.id}` };
+    }
+
+    function renderStage4() {
+      const kpiGrid = document.getElementById(`s4-kpi-grid`);
+      const chartBox = document.getElementById(`s4-profile-chart`);
+      const matrixTable = document.getElementById(`s4-matrix-table`);
+      const pertGrid = document.getElementById(`s4-pertinence-grid`);
+      if (!kpiGrid || !chartBox || !matrixTable || !pertGrid) return;
+
+      const stats = computeStats();
+      const pct = stats.submittedCount > 0
+        ? Math.round(((stats.ratingMatches + stats.evidenceMatches) / (stats.submittedCount * 10)) * 100)
+        : 0;
+
+      kpiGrid.innerHTML = `
+        <div class="kpi-card">
+          <span class="kpi-label">Fichas auditadas</span>
+          <span class="kpi-value">${stats.submittedCount} / 3</span>
+          <span class="kpi-note">${stats.submittedCount === 3 ? `Cobertura completa` : `Confirmá en Etapa 03`}</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Valoraciones calibradas</span>
+          <span class="kpi-value">${stats.ratingMatches} / ${stats.totalCriteria}</span>
+          <span class="kpi-note">Coincidencia por criterio AAOVE</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Evidencias precisas</span>
+          <span class="kpi-value">${stats.evidenceMatches} / ${stats.totalCriteria}</span>
+          <span class="kpi-note">Sustento textual directo</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Índice de calibración</span>
+          <span class="kpi-value">${pct}%</span>
+          <span class="kpi-note">Sobre fichas confirmadas</span>
+        </div>
+      `;
+
+      // SVG Horizontal Bar Comparison Chart (Reference vs User Score /15)
+      const barsSvg = FICHAS.map((ficha, idx) => {
+        const y = 26 + idx * 62;
+        const ev = appState.evaluations[ficha.id];
+        const expectedTotal = CRITERIA.reduce((acc, c) => acc + getRatingMeta(ficha.expected[c.id]).score, 0);
+        const userTotal = ev.submitted
+          ? CRITERIA.reduce((acc, c) => acc + getRatingMeta(ev.criteria[c.id].rating).score, 0)
+          : 0;
+        const maxW = 420;
+        const expW = Math.round((expectedTotal / 15) * maxW);
+        const usrW = Math.round((userTotal / 15) * maxW);
+        return `
+          <g transform="translate(0, ${y})">
+            <text x="0" y="14" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">${ficha.code}: ${ficha.shortTitle}</text>
+            <rect x="250" y="2" width="${maxW}" height="14" rx="2" fill="var(--surface-container)" />
+            <rect x="250" y="2" width="${expW}" height="14" rx="2" fill="var(--data-1)" />
+            <text x="${258 + maxW}" y="13" font-family="Geist Mono, monospace" font-size="11" fill="var(--secondary)">Ref ${expectedTotal}/15</text>
+
+            <rect x="250" y="22" width="${maxW}" height="12" rx="2" fill="var(--surface-container)" />
+            <rect x="250" y="22" width="${usrW}" height="12" rx="2" fill="var(--data-2)" />
+            <text x="${258 + maxW}" y="32" font-family="Geist Mono, monospace" font-size="11" fill="var(--tertiary)">${ev.submitted ? `Tu eval ${userTotal}/15` : `Sin confirmar`}</text>
+          </g>
+        `;
+      }).join(``);
+
+      chartBox.innerHTML = `
+        <svg viewBox="0 0 780 220" width="100%" height="220" role="img" aria-label="Puntaje de credibilidad comparado por ficha (referencia vs evaluación del participante)">
+          <g transform="translate(0, 6)">
+            <rect x="250" y="0" width="12" height="10" rx="2" fill="var(--data-1)" />
+            <text x="268" y="9" font-family="Geist Mono, monospace" font-size="11" fill="var(--on-surface-variant)">PERFIL DE REFERENCIA AAOVE</text>
+            <rect x="470" y="0" width="12" height="10" rx="2" fill="var(--data-2)" />
+            <text x="488" y="9" font-family="Geist Mono, monospace" font-size="11" fill="var(--on-surface-variant)">TU VALORACIÓN CONFIRMADA</text>
+          </g>
+          ${barsSvg}
+        </svg>
+      `;
+
+      // Comparison Table
+      matrixTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>Criterio AAOVE</th>
+            <th>Ficha A · Manual INET</th>
+            <th>Ficha B · Portal Comercial</th>
+            <th>Ficha C · Foro Anónimo</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${CRITERIA.map((crit) => {
+            const cells = FICHAS.map((ficha) => {
+              const ev = appState.evaluations[ficha.id];
+              const refMeta = getRatingMeta(ficha.expected[crit.id]);
+              if (!ev.submitted) {
+                return `
+                  <td>
+                    <span class="status-pill pill-neutral">Pendiente</span>
+                    <div class="dossier-meta" style="margin-top: var(--space-xs);">Ref: ${refMeta.label}</div>
+                  </td>
+                `;
+              }
+              const userRating = ev.criteria[crit.id].rating;
+              const userMeta = getRatingMeta(userRating);
+              const chosenOpt = ficha.evidenceOptions[crit.id].find((o) => o.id === ev.criteria[crit.id].evidenceId);
+              const matchMark = userRating === ficha.expected[crit.id] ? `✓` : `≠ Ref (${refMeta.label})`;
+              const evMark = chosenOpt && chosenOpt.isCorrect ? `Evidencia precisa` : `Revisar evidencia`;
+              return `
+                <td>
+                  <span class="status-pill ${userMeta.pill}">${userMeta.label}</span>
+                  <div style="font-size: 0.8125rem; margin-top: var(--space-xs);">
+                    <strong>${matchMark}</strong> · ${evMark}
+                  </div>
+                </td>
+              `;
+            }).join(``);
+            return `<tr><th>${crit.letter} — ${crit.name}</th>${cells}</tr>`;
+          }).join(``)}
+        </tbody>
+      `;
+
+      // Pertinence cards
+      pertGrid.innerHTML = FICHAS.map((ficha) => {
+        const ev = appState.evaluations[ficha.id];
+        const chosen = ev.pertinenceChoice || ``;
+        const isMatched = chosen === ficha.pertinence.expectedVerdict;
+
+        return `
+          <div class="figure-card" style="padding: var(--space-md);">
+            <div class="dossier-bar">
+              <div class="dossier-bar-left">
+                <span class="dossier-pill">${ficha.code}</span>
+                <span class="dossier-meta">${ficha.shortTitle}</span>
+              </div>
+            </div>
+            <p style="margin: 0 0 var(--space-xs) 0;"><strong>Fortalezas:</strong> ${ficha.pertinence.strengths}</p>
+            <p style="margin: 0 0 var(--space-md) 0;"><strong>Limitaciones:</strong> ${ficha.pertinence.limitations}</p>
+
+            <span class="field-label">Tu dictamen de pertinencia</span>
+            <div class="evidence-list" style="margin-bottom: var(--space-md);">
+              ${PERTINENCE_OPTIONS.map((pOpt) => `
+                <button
+                  type="button"
+                  class="evidence-opt ${chosen === pOpt.id ? `is-selected` : ``}"
+                  aria-pressed="${chosen === pOpt.id ? `true` : `false`}"
+                  onclick="setPertinenceVerdict('${ficha.id}', '${pOpt.id}')"
+                >
+                  <span class="opt-marker">${chosen === pOpt.id ? `●` : `○`}</span>
+                  <span>${pOpt.label}</span>
+                </button>
+              `).join(``)}
+            </div>
+
+            ${chosen ? `
+              <div class="feedback-banner ${isMatched ? `feedback-banner--ok` : `feedback-banner--partial`}" style="margin-top: 0;">
+                <strong>${isMatched ? `Dictamen coincidente` : `Dictamen sugerido: ${ficha.pertinence.verdictLabel}`}</strong>
+                <ul class="clean-list" style="margin-top: var(--space-xs); font-size: 0.875rem;">
+                  <li><strong>Informes:</strong> ${ficha.pertinence.uses.informes}</li>
+                  <li><strong>Uso en IA:</strong> ${ficha.pertinence.uses.ia}</li>
+                  <li><strong>Decisiones:</strong> ${ficha.pertinence.uses.decisiones}</li>
+                </ul>
+              </div>
+            ` : ``}
+          </div>
+        `;
+      }).join(``);
+
+      // Sync reflection textareas
+      [0, 1, 2].forEach((idx) => {
+        const ta = document.getElementById(`reflect-${idx + 1}`);
+        if (ta) ta.value = appState.reflections[idx] || ``;
+      });
+    }
+
+    function setPertinenceVerdict(fichaId, verdictId) {
+      appState.evaluations[fichaId].pertinenceChoice = verdictId;
+      renderStage4();
+      persistState();
+    }
+
+    function updateReflection(idx, val) {
+      appState.reflections[idx] = val;
+      persistState();
+    }
+
+    /* EXPORTACIÓN REAL & REINICIO */
+    function buildReportText() {
+      const stats = computeStats();
+      const nowStr = new Date().toLocaleString(`es-AR`);
+      const lines = [];
+      lines.push(`====================================================================`);
+      lines.push(`WEBINAR IA · ENCUENTRO: BÚSQUEDA + VALIDACIÓN`);
+      lines.push(`FICHA DE EVALUACIÓN CRÍTICA DE FUENTES (MATRIZ AAOVE / CRAAP)`);
+      lines.push(`Fecha de emisión: ${nowStr}`);
+      lines.push(`====================================================================`);
+      lines.push(``);
+      lines.push(`RESUMEN GLOBAL`);
+      lines.push(`- Fichas evaluadas: ${stats.submittedCount} de 3`);
+      lines.push(`- Valoraciones AAOVE calibradas: ${stats.ratingMatches} de ${stats.totalCriteria}`);
+      lines.push(`- Evidencias documentales precisas: ${stats.evidenceMatches} de ${stats.totalCriteria}`);
+      lines.push(``);
+
+      FICHAS.forEach((ficha) => {
+        const ev = appState.evaluations[ficha.id];
+        lines.push(`--------------------------------------------------------------------`);
+        lines.push(`${ficha.code} — ${ficha.title}`);
+        lines.push(`Tipo: ${ficha.sourceType}`);
+        lines.push(`Estado: ${ev.submitted ? `Evaluación confirmada` : `Pendiente de confirmación`}`);
+        lines.push(``);
+        CRITERIA.forEach((crit) => {
+          const entry = ev.criteria[crit.id];
+          const rLabel = getRatingMeta(entry.rating).label;
+          const refLabel = getRatingMeta(ficha.expected[crit.id]).label;
+          const chosenOpt = ficha.evidenceOptions[crit.id].find((o) => o.id === entry.evidenceId);
+          lines.push(`  [${crit.letter}] ${crit.name}:`);
+          lines.push(`      Tu valoración: ${rLabel} (Referencia: ${refLabel})`);
+          lines.push(`      Evidencia seleccionada: ${chosenOpt ? chosenOpt.text : `Sin seleccionar`}`);
+          lines.push(`      Fundamento: ${ficha.feedbackExplain[crit.id]}`);
+        });
+        const pOpt = PERTINENCE_OPTIONS.find((p) => p.id === ev.pertinenceChoice);
+        lines.push(`  Dictamen de pertinencia elegido: ${pOpt ? pOpt.label : `Sin definir`}`);
+        lines.push(`  Dictamen recomendado: ${ficha.pertinence.verdictLabel}`);
+        lines.push(`  Nota personal de deslinde: ${ev.note ? ev.note.trim() : `(Sin nota registrada)`}`);
+        lines.push(``);
+      });
+
+      lines.push(`--------------------------------------------------------------------`);
+      lines.push(`REFLEXIÓN METACOGNITIVA DEL PARTICIPANTE`);
+      lines.push(`1. Señales engañosas en búsquedas / IA: ${appState.reflections[0] || `(Sin respuesta)`}`);
+      lines.push(`2. Criterio clave en Ficha B: ${appState.reflections[1] || `(Sin respuesta)`}`);
+      lines.push(`3. Compromiso de aplicación en Notebook/trabajo: ${appState.reflections[2] || `(Sin respuesta)`}`);
+      lines.push(`====================================================================`);
+      return lines.join(`\n`);
+    }
+
+    function exportEvaluationReport() {
+      const reportText = buildReportText();
+      const filename = `evaluacion-credibilidad-aaove.txt`;
+      const statusEl = document.getElementById(`export-status-banner`);
+
+      try {
+        const blob = new Blob([reportText], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = `Reporte generado y descargado como "${filename}".`;
+        }
+      } catch (err) {
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: reportText,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.textContent = `Reporte enviado mediante descarga integrada (${filename}).`;
+          }
+        }
+      }
+    }
+
+    function printEvaluation() {
+      window.print();
+    }
+
+    function resetEvaluation(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio completo`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar evaluación`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar evaluación`;
+      appState = createDefaultState();
+      const statusEl = document.getElementById(`export-status-banner`);
+      if (statusEl) statusEl.hidden = true;
+      renderAll();
+      persistState();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
