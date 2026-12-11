@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>¿Por qué la IA dejó de entenderme? — Simulador de pérdida de contexto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* 2. Extended semantic & interactive surface tokens */
+      --positive: #2b6e52;
+      --on-positive: #ffffff;
+      --positive-container: #e8f3ee;
+      --warning: #785008;
+      --warning-container: #f5e6c4;
+      --error-container: #fceceb;
+      --secondary-container: #e8f0f3;
+      --button-secondary-border: #c8c4b8;
+      --focus: #1f4e5f;
+      --chat-user-bg: #eef3f5;
+      --chat-ai-bg: #ffffff;
+      --chat-noise-bg: #f6f3eb;
+      --chat-alert-bg: #fdf2f1;
+
+      /* 3. Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* 4. Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header & Brand */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .logo-frame {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+      background: var(--surface-container-low);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .logo-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .brand-name {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+    .brand-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .dossier-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.4;
+      color: var(--secondary);
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Overview & Progress Stepper */
+    .intro-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .aside-box p {
+      margin: 0;
+      max-width: 62ch;
+    }
+    .kicker-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .stepper-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .step-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-nav-btn:hover {
+      background: var(--surface-container);
+    }
+    .step-nav-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .step-status-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+    .step-status-tag.is-done {
+      background: var(--positive-container);
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .step-status-tag.is-active {
+      background: var(--warning-container);
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    /* Section Headings */
+    .stage-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+    .stage-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .stage-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .stage-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Case Briefing & Attention Meter */
+    .case-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chat-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chat-turn {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--chat-ai-bg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .chat-turn.is-user {
+      background: var(--chat-user-bg);
+      border-left: 3px solid var(--secondary);
+    }
+    .chat-turn.is-noise {
+      background: var(--chat-noise-bg);
+      border-style: dashed;
+    }
+    .chat-turn.is-ai-ok {
+      background: var(--chat-ai-bg);
+      border-left: 3px solid var(--positive);
+    }
+    .chat-turn.is-ai-fail {
+      background: var(--chat-alert-bg);
+      border-left: 3px solid var(--error);
+    }
+    .turn-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .turn-role {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+    }
+    .chat-turn.is-ai-fail .turn-role { color: var(--error); }
+    .chat-turn.is-ai-ok .turn-role { color: var(--positive); }
+    .chat-turn.is-noise .turn-role { color: var(--tertiary); }
+    .turn-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 0.125rem var(--space-sm);
+      border-radius: var(--badge-radius);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .chat-turn p, .chat-turn ul {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .chat-turn ul {
+      padding-left: var(--space-lg);
+      margin-top: var(--space-xs);
+    }
+
+    /* Visual Attention Window Meter */
+    .attention-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .meter-bar {
+      display: flex;
+      height: 28px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: var(--card-border);
+      background: var(--surface-container);
+    }
+    .meter-seg-rules {
+      width: 24%;
+      background: var(--data-1);
+    }
+    .meter-seg-noise {
+      width: 54%;
+      background: var(--data-2);
+    }
+    .meter-seg-prompt {
+      width: 22%;
+      background: var(--data-4);
+    }
+    .meter-legend {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: var(--badge-radius);
+      margin-right: var(--space-sm);
+      flex-shrink: 0;
+    }
+    .swatch-1 { background: var(--data-1); }
+    .swatch-2 { background: var(--data-2); }
+    .swatch-3 { background: var(--data-3); }
+    .swatch-4 { background: var(--data-4); }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--button-secondary-border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+    .btn-accent:hover {
+      background: var(--warning-container);
+    }
+    .btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Etapa 1: Fragment Fault Selector */
+    .fault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .fault-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      min-height: 44px;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .fault-card:hover {
+      background: var(--surface-container);
+    }
+    .fault-card.is-selected {
+      background: var(--secondary-container);
+      box-shadow: inset 0 0 0 2px var(--secondary);
+    }
+    .fault-card.is-correct {
+      background: var(--positive-container);
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+    .fault-card.is-wrong {
+      background: var(--error-container);
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+    .fault-quote {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+    .fault-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .fault-feedback {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      border-top: var(--card-border);
+      padding-top: var(--space-sm);
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      border-left: 4px solid var(--secondary);
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      border-right: var(--card-border);
+      border-bottom: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .feedback-box.is-success {
+      border-left-color: var(--positive);
+      background: var(--positive-container);
+    }
+    .feedback-box.is-warning {
+      border-left-color: var(--warning);
+      background: var(--warning-container);
+    }
+    .feedback-box.is-error {
+      border-left-color: var(--error);
+      background: var(--error-container);
+    }
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .feedback-box p {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Etapa 2: Classification Grid */
+    .classify-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-lg);
+    }
+    .classify-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .classify-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .classify-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .classify-card.state-relevant {
+      box-shadow: inset 0 0 0 2px var(--secondary);
+      background: var(--secondary-container);
+    }
+    .classify-card.state-secondary {
+      box-shadow: inset 0 0 0 2px var(--on-surface-variant);
+      background: var(--surface-container);
+    }
+    .classify-card.eval-ok {
+      box-shadow: inset 0 0 0 2px var(--positive);
+      background: var(--positive-container);
+    }
+    .classify-card.eval-bad {
+      box-shadow: inset 0 0 0 2px var(--error);
+      background: var(--error-container);
+    }
+    .classify-text {
+      font-weight: 500;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+    .classify-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .choice-pill-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--button-secondary-border);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .choice-pill-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .choice-pill-btn.is-active-rel {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .choice-pill-btn.is-active-sec {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Etapa 3: Strategy Comparator */
+    .comparator-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .strategy-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .strategy-tab {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .strategy-tab:hover {
+      background: var(--surface-container);
+    }
+    .strategy-tab.is-viewing {
+      box-shadow: inset 0 0 0 2px var(--primary);
+      background: var(--surface-container);
+    }
+    .strategy-tab.is-chosen {
+      border-left: 5px solid var(--positive);
+    }
+    .strategy-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .strategy-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .simulator-preview {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .prompt-code-box {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: var(--on-surface);
+    }
+    .ai-output-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .ai-output-box.is-poor { border-left-color: var(--error); background: var(--chat-alert-bg); }
+    .ai-output-box.is-mixed { border-left-color: var(--warning); background: var(--warning-container); }
+    .ai-output-box.is-optimal { border-left-color: var(--positive); background: var(--positive-container); }
+
+    .metrics-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-metric {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .mini-metric-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .mini-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Etapa 4: Diagnostic & Transfer */
+    .diagnostic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .score-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .score-card.is-total {
+      border-top-color: var(--primary-container);
+    }
+    .score-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 2rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .range-track {
+      position: relative;
+      height: 14px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--card-border);
+      overflow: hidden;
+      margin-top: var(--space-sm);
+    }
+    .range-target-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 70%;
+      right: 0;
+      background: var(--positive-container);
+    }
+    .range-fill {
+      position: relative;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .transfer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .rec-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .rec-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .rec-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--on-surface);
+    }
+
+    /* Reflection form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .form-label {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .textarea-input {
+      width: 100%;
+      min-height: 112px;
+      padding: var(--space-md);
+      border: 1.5px solid var(--button-secondary-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .textarea-input:focus {
+      border-color: var(--secondary);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .starter-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .starter-chip:hover {
+      background: var(--surface-container-high);
+    }
+
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      font-weight: 600;
+      min-height: 1.25rem;
+    }
+
+    .divider-rule {
+      border: 0;
+      border-top: var(--section-rule);
+      margin: 0;
+    }
+
+    .site-footer {
+      border-top: var(--card-border);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 820px) {
+      .intro-split,
+      .case-grid,
+      .comparator-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .metrics-trio {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="masthead">
+      <div class="brand-row">
+        <div class="brand-lockup">
+          <div class="logo-frame" id="brand-logo-container">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Emblema AG — WebinarIA Encuentro Automatización">
+              <rect width="64" height="64" fill="var(--primary)"/>
+              <rect x="6" y="6" width="52" height="52" fill="none" stroke="var(--primary-container)" stroke-width="2.5"/>
+              <path d="M16 44 L24 20 L32 44 M19 36 H29" fill="none" stroke="var(--on-primary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M48 25 C45 20 38 20 35 25 C32 30 33 39 38 43 C43 46 49 43 49 36 H42" fill="none" stroke="var(--primary-container)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">WebinarIA · Encuentro Automatización</span>
+            <span class="brand-sub">Arquitectura de Sistemas con IA · Práctica sin código</span>
+          </div>
+        </div>
+        <span class="dossier-meta">Simulador Interactivo · Nivel Inicial</span>
+      </div>
+
+      <div class="dossier-bar">
+        <span class="dossier-pill">Caso Profesional</span>
+        <span class="dossier-meta">04 Etapas · Continuidad de contexto · Informe semanal para el Directorio</span>
+      </div>
+
+      <h1 class="title">¿Por qué la IA dejó de entenderme?</h1>
+      <p class="standfirst">Simulador de pérdida de contexto: experimentá por qué una conversación larga pierde precisión y aprendé a rescatar el trabajo sin volver a explicar todo desde cero.</p>
+    </header>
+
+    <section class="intro-split" aria-label="Propósito y recorrido del simulador">
+      <div class="aside-box">
+        <span class="kicker-label">Idea central del encuentro</span>
+        <p><strong>Mantener un chat abierto no garantiza la continuidad del trabajo.</strong> Cuando mezclás pedidos secundarios, correcciones sueltas y decisiones nuevas en una misma conversación, la IA desplaza tus reglas iniciales.</p>
+        <p>En este caso simulado vas a diagnosticar qué salió mal al preparar un <strong>Informe semanal para el Directorio</strong>, separar lo esencial del ruido y probar cómo un resumen estructurado recupera el control en segundos.</p>
+      </div>
+
+      <div class="figure-card">
+        <span class="kicker-label">Progreso del simulador</span>
+        <div class="stepper-list" id="stepper-list">
+          <button type="button" class="step-nav-btn" onclick="scrollToStage('etapa-1')">
+            <span class="step-nav-left"><span class="index-num">01</span> Detectar las 4 fallas</span>
+            <span class="step-status-tag is-active" id="status-step-1">Pendiente</span>
+          </button>
+          <button type="button" class="step-nav-btn" onclick="scrollToStage('etapa-2')">
+            <span class="step-nav-left"><span class="index-num">02</span> Clasificar información</span>
+            <span class="step-status-tag" id="status-step-2">Pendiente</span>
+          </button>
+          <button type="button" class="step-nav-btn" onclick="scrollToStage('etapa-3')">
+            <span class="step-nav-left"><span class="index-num">03</span> Prompt de rescate</span>
+            <span class="step-status-tag" id="status-step-3">Pendiente</span>
+          </button>
+          <button type="button" class="step-nav-btn" onclick="scrollToStage('etapa-4')">
+            <span class="step-nav-left"><span class="index-num">04</span> Diagnóstico y resumen</span>
+            <span class="step-status-tag" id="status-step-4">Disponible</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider-rule">
+
+    <!-- ESCENARIO NARRATIVO -->
+    <section class="stage-section" aria-labelledby="heading-escenario">
+      <div class="stage-header">
+        <span class="kicker-label">Escenario narrativo · Viernes 15:30 h</span>
+        <h2 class="stage-title" id="heading-escenario">La conversación que empezó impecable y terminó descarrilando</h2>
+        <p class="stage-lede">Seguí la secuencia real de 5 turnos entre la Coordinación Operativa y la IA mientras se preparaba el informe semanal para el Directorio.</p>
+      </div>
+
+      <div class="case-grid">
+        <div class="chat-timeline">
+          <article class="chat-turn is-user">
+            <div class="turn-meta">
+              <span class="turn-role">Turno 1 · Tu instrucción inicial</span>
+              <span class="turn-badge">Reglas base</span>
+            </div>
+            <p>«Actuá como analista operativo. Prepará el informe semanal para el Directorio con estos datos del cierre del jueves. Reglas obligatorias:</p>
+            <ul>
+              <li><strong>Extensión y estructura:</strong> máximo 1 página en exactamente 3 bloques (Resultados clave, Bloqueos/Riesgos y Próximos pasos).</li>
+              <li><strong>Rigor de datos:</strong> usá solo cifras confirmadas; si falta un número, escribí «No consta / Por confirmar».</li>
+              <li><strong>Confidencialidad:</strong> no incluyas nombres propios de clientes ni salarios.</li>
+            </ul>
+          </article>
+
+          <article class="chat-turn is-ai-ok">
+            <div class="turn-meta">
+              <span class="turn-role">Turno 2 · Primera respuesta de la IA</span>
+              <span class="turn-badge">Cumplió 4 / 4 reglas</span>
+            </div>
+            <p>La IA entrega un borrador limpio en 3 bloques: destaca el +12% de entregas a tiempo en Logística, marca el impacto financiero de Facturación como «No consta / Por confirmar» y resguarda la confidencialidad.</p>
+          </article>
+
+          <article class="chat-turn is-noise">
+            <div class="turn-meta">
+              <span class="turn-role">Turno 3 · Desvíos en el mismo chat</span>
+              <span class="turn-badge">Ruido acumulado</span>
+            </div>
+            <p>Para aprovechar la pestaña abierta, en ese mismo chat pedís ayuda con una fórmula <code>BUSCARV</code> de Excel, redactás un correo informal para un proveedor de imprenta y comentás cómo reorganizar turnos por el feriado del lunes.</p>
+          </article>
+
+          <article class="chat-turn is-user">
+            <div class="turn-meta">
+              <span class="turn-role">Turno 4 · Decisión aprobada</span>
+              <span class="turn-badge">Criterio crítico</span>
+            </div>
+            <p>«Anotá esta decisión aprobada para el Directorio: debido al bloqueo en la migración del sistema de facturación, <strong>postergamos el lanzamiento comercial para el martes 15</strong>. Además, recordá el caso del cliente Distribuidora Sur S.A. solo para nuestro registro interno, no para el informe.»</p>
+          </article>
+
+          <article class="chat-turn is-user">
+            <div class="turn-meta">
+              <span class="turn-role">Turno 5 · Tu último pedido (ambiguo)</span>
+              <span class="turn-badge">Sin rescate de contexto</span>
+            </div>
+            <p>«Listo, ahora generá la versión final del informe semanal para enviárselo ya mismo al Directorio.»</p>
+          </article>
+        </div>
+
+        <aside class="figure-card attention-card" aria-label="¿Por qué se pierde el contexto?">
+          <span class="kicker-label">Visualización · Ventana de atención</span>
+          <h3 style="margin:0; font-family:var(--font-headline); font-size:1.25rem;">Qué ocupa el foco de la IA en el Turno 5</h3>
+          <p style="margin:0; font-size:0.92rem; color:var(--on-surface-variant);">Al acumular tareas distintas en un chat largo, los mensajes intermedios desplazan las instrucciones iniciales y generan «fatiga de atención».</p>
+
+          <div class="meter-bar" role="img" aria-label="Distribución de atención: 24% reglas iniciales, 54% ruido intermedio, 22% último pedido">
+            <div class="meter-seg-rules" title="Reglas iniciales (24%)"></div>
+            <div class="meter-seg-noise" title="Ruido y tareas secundarias (54%)"></div>
+            <div class="meter-seg-prompt" title="Último pedido ambiguo (22%)"></div>
+          </div>
+
+          <div class="meter-legend">
+            <div class="legend-item">
+              <span><span class="legend-swatch swatch-1"></span>Reglas del Turno 1</span>
+              <strong>24% (desplazadas)</strong>
+            </div>
+            <div class="legend-item">
+              <span><span class="legend-swatch swatch-2"></span>Excel, correo y ruido</span>
+              <strong>54% (ocupa el centro)</strong>
+            </div>
+            <div class="legend-item">
+              <span><span class="legend-swatch swatch-4"></span>Pedido ambiguo final</span>
+              <strong>22% (sin anclaje)</strong>
+            </div>
+          </div>
+
+          <div class="aside-box" style="margin-top:var(--space-xs);">
+            <span class="kicker-label">Consecuencia práctica</span>
+            <p style="font-size:0.9rem;">La IA no «se olvida por malicia»: prioriza lo más reciente o completa vacíos por probabilidad cuando no tiene un paquete de contexto ordenado.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <hr class="divider-rule">
+
+    <!-- ETAPA 1 -->
+    <section class="stage-section" id="etapa-1" aria-labelledby="heading-etapa-1">
+      <div class="stage-header">
+        <span class="kicker-label">Etapa 01 · Inspección de respuesta</span>
+        <h2 class="stage-title" id="heading-etapa-1">Identificá las 4 fallas específicas en la respuesta simulada</h2>
+        <p class="stage-lede">Esta es la respuesta que devolvió la IA en el Turno 5. Leé los 6 fragmentos extraídos y seleccioná exactamente los <strong>4 errores</strong> que demuestran pérdida de contexto (hay 2 fragmentos correctos como control).</p>
+      </div>
+
+      <article class="chat-turn is-ai-fail">
+        <div class="turn-meta">
+          <span class="turn-role">Respuesta simulada de la IA (Turno 5)</span>
+          <span class="turn-badge">Requiere revisión humana</span>
+        </div>
+        <p>«Estimado Directorio: A continuación presento un reporte detallado en cuatro extensos párrafos narrativos sobre la operación semanal para la reunión de cierre del viernes por la tarde. En primer lugar, el área de Logística completó el 12% de mejora en entregas a tiempo, lo que generó un ahorro operativo estimado de $45.000 USD esta semana. Asimismo, celebramos que el lanzamiento comercial salió en fecha esta misma semana según el cronograma original. Por último, detallamos que el cliente Distribuidora Sur S.A. ya recibió la confirmación del nuevo esquema comercial…»</p>
+      </article>
+
+      <div class="classify-toolbar">
+        <div class="classify-stats">
+          <span>Seleccionados: <strong id="stage1-count">0</strong> / 4</span>
+          <span id="stage1-score-pill">Estado: Sin evaluar</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="evaluateStage1()">Evaluar diagnóstico (Etapa 1)</button>
+          <button type="button" class="btn btn-secondary" onclick="resetStage1()">Limpiar selección</button>
+        </div>
+      </div>
+
+      <div class="fault-grid" id="stage1-grid"></div>
+      <div id="stage1-feedback" aria-live="polite"></div>
+    </section>
+
+    <hr class="divider-rule">
+
+    <!-- ETAPA 2 -->
+    <section class="stage-section" id="etapa-2" aria-labelledby="heading-etapa-2">
+      <div class="stage-header">
+        <span class="kicker-label">Etapa 02 · Curación de continuidad</span>
+        <h2 class="stage-title" id="heading-etapa-2">Clasificá qué información conservar y qué descartar</h2>
+        <p class="stage-lede">Para retomar el trabajo sin copiar todo el historial, distinguí los datos que la IA necesita recordar (<strong>Relevante</strong>) del ruido propio de la conversación (<strong>Secundaria</strong>). Las tarjetas aparecen en orden aleatorio.</p>
+      </div>
+
+      <div class="classify-toolbar">
+        <div class="classify-stats">
+          <span>Clasificadas: <strong id="stage2-classified">0</strong> / 10</span>
+          <span>Relevantes: <strong id="stage2-rel-count">0</strong></span>
+          <span>Secundarias: <strong id="stage2-sec-count">0</strong></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="shuffleStage2()">
+            <i data-lucide="shuffle" aria-hidden="true" style="width:16px;height:16px;"></i>
+            Mezclar posiciones
+          </button>
+          <button type="button" class="btn btn-primary" onclick="evaluateStage2()">Comprobar clasificación</button>
+        </div>
+      </div>
+
+      <div class="classify-grid" id="stage2-grid"></div>
+      <div id="stage2-feedback" aria-live="polite"></div>
+    </section>
+
+    <hr class="divider-rule">
+
+    <!-- ETAPA 3 -->
+    <section class="stage-section" id="etapa-3" aria-labelledby="heading-etapa-3">
+      <div class="stage-header">
+        <span class="kicker-label">Etapa 03 · Recuperación estratégica</span>
+        <h2 class="stage-title" id="heading-etapa-3">Compará 4 estrategias de reformulación (Prompt de Rescate)</h2>
+        <p class="stage-lede">Explorá cómo responde la IA ante cada forma de retomar el pedido y elegí la estrategia que devuelve la continuidad sin repetir todo el chat.</p>
+      </div>
+
+      <div class="comparator-layout">
+        <div class="strategy-list" id="strategy-list" role="radiogroup" aria-label="Estrategias de reformulación de prompt"></div>
+
+        <div class="figure-card simulator-preview" id="strategy-preview">
+          <div class="turn-meta">
+            <span class="kicker-label" id="preview-strategy-label">Vista previa de estrategia</span>
+            <span class="turn-badge" id="preview-verdict-badge">Comparativa</span>
+          </div>
+
+          <div>
+            <div class="kicker-label" style="margin-bottom:var(--space-xs);">Instrucción enviada a la IA</div>
+            <div class="prompt-code-box" id="preview-prompt-text"></div>
+          </div>
+
+          <div class="metrics-trio">
+            <div class="mini-metric">
+              <span class="mini-metric-label">Cumplimiento reglas</span>
+              <span class="mini-metric-val" id="metric-rules">—</span>
+            </div>
+            <div class="mini-metric">
+              <span class="mini-metric-label">Riesgo de invención</span>
+              <span class="mini-metric-val" id="metric-hallucination">—</span>
+            </div>
+            <div class="mini-metric">
+              <span class="mini-metric-label">Claridad operativa</span>
+              <span class="mini-metric-val" id="metric-clarity">—</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="kicker-label" style="margin-bottom:var(--space-xs);">Respuesta simulada resultante</div>
+            <div class="ai-output-box" id="preview-ai-output"></div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-choose-strategy" onclick="chooseCurrentStrategy()">Elegir esta estrategia como rescate</button>
+            <button type="button" class="btn btn-secondary" onclick="copyRescueTemplate()">
+              <i data-lucide="copy" aria-hidden="true" style="width:16px;height:16px;"></i>
+              Copiar plantilla de rescate
+            </button>
+          </div>
+          <div class="inline-status" id="stage3-status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="stage3-feedback" aria-live="polite"></div>
+    </section>
+
+    <hr class="divider-rule">
+
+    <!-- ETAPA 4 -->
+    <section class="stage-section" id="etapa-4" aria-labelledby="heading-etapa-4">
+      <div class="stage-header">
+        <span class="kicker-label">Etapa 04 · Diagnóstico y transferencia</span>
+        <h2 class="stage-title" id="heading-etapa-4">Tu nivel de dominio contextual y plan de transferencia</h2>
+        <p class="stage-lede">Revisá tu desempeño acumulado, completá tu reflexión de transferencia laboral y descargá el resumen completo en formato <code>.txt</code>.</p>
+      </div>
+
+      <div class="diagnostic-grid">
+        <div class="score-card is-total">
+          <span class="kicker-label">Dominio contextual</span>
+          <span class="score-value" id="diag-total-score">0%</span>
+          <span style="font-weight:700; color:var(--secondary);" id="diag-level-label">Pendiente de completar</span>
+          <div class="range-track" aria-label="Medidor de dominio contextual (zona objetivo a partir del 70%)">
+            <div class="range-target-band" title="Rango objetivo: 70%–100%"></div>
+            <div class="range-fill" id="diag-range-fill" style="width:0%;"></div>
+          </div>
+          <span style="font-size:0.8125rem; color:var(--on-surface-variant);">Zona objetivo destacada: 70%–100%</span>
+        </div>
+
+        <div class="score-card">
+          <span class="kicker-label">Etapa 1 · Fallas</span>
+          <span class="score-value" id="diag-s1-score">0 / 40</span>
+          <span style="font-size:0.875rem; color:var(--on-surface-variant);" id="diag-s1-note">Aún sin evaluar</span>
+        </div>
+
+        <div class="score-card">
+          <span class="kicker-label">Etapa 2 · Curación</span>
+          <span class="score-value" id="diag-s2-score">0 / 40</span>
+          <span style="font-size:0.875rem; color:var(--on-surface-variant);" id="diag-s2-note">Aún sin comprobar</span>
+        </div>
+
+        <div class="score-card">
+          <span class="kicker-label">Etapa 3 · Rescate</span>
+          <span class="score-value" id="diag-s3-score">0 / 20</span>
+          <span style="font-size:0.875rem; color:var(--on-surface-variant);" id="diag-s3-note">Sin estrategia elegida</span>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="diag-narrative-box">
+        <p class="feedback-title" id="diag-narrative-title">Completá las etapas anteriores para obtener tu diagnóstico personalizado</p>
+        <p id="diag-narrative-body">A medida que evalúes la Etapa 1, compruebes la Etapa 2 y elijas una estrategia en la Etapa 3, este panel calculará tus fortalezas y qué hábitos conviene ajustar en tu trabajo diario.</p>
+      </div>
+
+      <div>
+        <span class="kicker-label">Cómo llevar esto a tu trabajo real (sin programar)</span>
+        <div class="transfer-grid" style="margin-top:var(--space-sm);">
+          <article class="rec-card">
+            <h3>1. Regla «Un chat = un objetivo»</h3>
+            <p>No conviertas una misma conversación en depósito de dudas de Excel, correos rápidos e informes estratégicos. Separá cada entregable importante en su propio hilo limpio.</p>
+          </article>
+          <article class="rec-card">
+            <h3>2. Guardá un Resumen de Continuidad</h3>
+            <p>Cuando un trabajo supere los 5–6 intercambios o debas cambiar de IA, pedí un resumen operativo con 5 bloques: <em>Objetivo, Contexto, Decisiones aprobadas, Restricciones y Próximo paso</em>.</p>
+          </article>
+          <article class="rec-card">
+            <h3>3. Usá Proyectos o Carpetas Maestras</h3>
+            <p>En ChatGPT o Claude agrupá archivos e instrucciones fijas dentro de un <strong>Proyecto</strong>. En Gemini o entre plataformas, mantené una carpeta local/Drive con un archivo <code>ESTADO_DEL_PROYECTO.md</code>.</p>
+          </article>
+          <article class="rec-card">
+            <h3>4. Convertí lo repetitivo en una Skill</h3>
+            <p>Si el informe semanal para el Directorio se repite cada viernes con las mismas reglas, transformá el procedimiento validado en una plantilla o <strong>Skill (<code>SKILL.md</code>)</strong> y mantené siempre la revisión humana final.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="figure-card">
+        <div class="form-group">
+          <label class="form-label" for="reflection-input">Reflexión de transferencia: «¿Qué información de tu trabajo habitual tendrías que conservar para que una IA pueda continuar una tarea sin que debas explicarla nuevamente desde cero?»</label>
+          <div class="chip-row" aria-label="Ejemplos rápidos para completar">
+            <button type="button" class="starter-chip" onclick="appendReflectionChip('Criterios fijos de formato y extensión de mis informes')">+ Criterios de formato</button>
+            <button type="button" class="starter-chip" onclick="appendReflectionChip('Tono de comunicación y vocabulario prohibido con clientes')">+ Tono y audiencia</button>
+            <button type="button" class="starter-chip" onclick="appendReflectionChip('Reglas de confidencialidad y datos que nunca deben inventarse')">+ Confidencialidad y rigor</button>
+            <button type="button" class="starter-chip" onclick="appendReflectionChip('Decisiones aprobadas y estado actual de cada proyecto semanal')">+ Decisiones vigentes</button>
+          </div>
+          <textarea class="textarea-input" id="reflection-input" oninput="onReflectionInput(this.value)" placeholder="Escribí aquí qué criterios, datos o reglas de tu trabajo diario guardarías en un documento de contexto o plantilla reutilizable…"></textarea>
+        </div>
+
+        <div class="btn-row" style="margin-top:var(--space-md);">
+          <button type="button" class="btn btn-primary" onclick="copySummaryToClipboard()">
+            <i data-lucide="clipboard-check" aria-hidden="true" style="width:16px;height:16px;"></i>
+            Copiar resumen completo
+          </button>
+          <button type="button" class="btn btn-accent" onclick="downloadSummaryTxt()">
+            <i data-lucide="download" aria-hidden="true" style="width:16px;height:16px;"></i>
+            Descargar resumen (.txt)
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-reset-all" onclick="handleFullReset(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i>
+            Reiniciar simulador
+          </button>
+        </div>
+        <div class="inline-status" id="export-status" style="margin-top:var(--space-sm);" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>WebinarIA · Encuentro Automatización</strong> — Actividad práctica «¿Por qué la IA dejó de entenderme? — Simulador de pérdida de contexto».
+      </div>
+      <div>
+        Basado en las guías de continuidad operativa, arquitectura de contexto y Skills reutilizables (aegxxi.github.io/evolucion-agentes-inteligentes).
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const STAGE1_ITEMS = [
+      {
+        id: `f1`,
+        quote: `«…lo que generó un ahorro operativo estimado de $45.000 USD esta semana.»`,
+        isFault: true,
+        category: `Invención de cifras (alucinación)`,
+        explanation: `Falla 1: Inventó un monto ($45.000 USD) que no existía en los datos confirmados. La regla exigía marcar cualquier cifra faltante como «No consta / Por confirmar».`
+      },
+      {
+        id: `f2`,
+        quote: `«…el cliente Distribuidora Sur S.A. ya recibió la confirmación del nuevo esquema…»`,
+        isFault: true,
+        category: `Fuga de confidencialidad`,
+        explanation: `Falla 2: Incluyó el nombre propio de un cliente en el informe para el Directorio, violando la restricción explícita del Turno 1 y la aclaración del Turno 4.`
+      },
+      {
+        id: `f3`,
+        quote: `«…celebramos que el lanzamiento comercial salió en fecha esta misma semana…»`,
+        isFault: true,
+        category: `Contradicción de decisión aprobada`,
+        explanation: `Falla 3: Ignoró la decisión aprobada en el Turno 4 (postergar el lanzamiento al martes 15 por el bloqueo en facturación).`
+      },
+      {
+        id: `f4`,
+        quote: `«…presento un reporte detallado en cuatro extensos párrafos narrativos…»`,
+        isFault: true,
+        category: `Pérdida de estructura y extensión`,
+        explanation: `Falla 4: Reemplazó el formato de 1 página en 3 bloques obligatorios (Resultados, Bloqueos/Riesgos, Próximos pasos) por una prosa larga difícil de escanear.`
+      },
+      {
+        id: `d1`,
+        quote: `«…el área de Logística completó el 12% de mejora en entregas a tiempo…»`,
+        isFault: false,
+        category: `Dato válido confirmado`,
+        explanation: `Control correcto: Esta cifra sí formaba parte del cierre confirmado del jueves (Turno 2). No es una falla.`
+      },
+      {
+        id: `d2`,
+        quote: `«…sobre la operación semanal para la reunión de cierre del viernes por la tarde.»`,
+        isFault: false,
+        category: `Contexto temporal válido`,
+        explanation: `Control correcto: La referencia al cierre semanal del viernes es coherente con el propósito del informe.`
+      }
+    ];
+
+    const STAGE2_ITEMS = [
+      {
+        id: `c1`,
+        text: `Destinatario y límite: Informe ejecutivo de máximo 1 página para el Directorio.`,
+        type: `relevante`,
+        reason: `Define audiencia, tono y extensión obligatoria del entregable.`
+      },
+      {
+        id: `c2`,
+        text: `Estructura fija en 3 bloques: Resultados clave, Bloqueos/Riesgos y Próximos pasos.`,
+        type: `relevante`,
+        reason: `Garantiza que la salida mantenga el formato exacto esperado cada semana.`
+      },
+      {
+        id: `c3`,
+        text: `Regla de rigor: Usar solo cifras confirmadas y escribir «No consta / Por confirmar» si falta un dato.`,
+        type: `relevante`,
+        reason: `Previene que la IA invente montos o porcentajes para completar vacíos.`
+      },
+      {
+        id: `c4`,
+        text: `Restricción de privacidad: Prohibido mencionar nombres propios de clientes o salarios.`,
+        type: `relevante`,
+        reason: `Es una regla de cumplimiento y confidencialidad que nunca debe olvidarse.`
+      },
+      {
+        id: `c5`,
+        text: `Decisión aprobada: Postergar el lanzamiento comercial al martes 15 por bloqueo en facturación.`,
+        type: `relevante`,
+        reason: `Es el hecho operativo vigente que cambia la conclusión del informe.`
+      },
+      {
+        id: `n1`,
+        text: `Consulta puntual sobre cómo escribir una fórmula BUSCARV en Excel.`,
+        type: `secundaria`,
+        reason: `Fue una duda aislada sin relación con las reglas del informe semanal.`
+      },
+      {
+        id: `n2`,
+        text: `Borrador del correo informal enviado al proveedor de imprenta.`,
+        type: `secundaria`,
+        reason: `Pertenece a otra tarea; conservarlo en el resumen contamina el contexto.`
+      },
+      {
+        id: `n3`,
+        text: `Saludo inicial de cortesía: «Hola, buen día, ¿me ayudás hoy con varias cosas?».`,
+        type: `secundaria`,
+        reason: `No aporta información operativa, restricciones ni decisiones.`
+      },
+      {
+        id: `n4`,
+        text: `Comentario informal sobre el feriado del lunes y la organización de turnos de almuerzo.`,
+        type: `secundaria`,
+        reason: `Ruido conversacional que distrae la atención del objetivo principal.`
+      },
+      {
+        id: `n5`,
+        text: `Pregunta exploratoria previa sobre cinco sinónimos posibles para la palabra «gestión».`,
+        type: `secundaria`,
+        reason: `Iteración descartada que no define ni restringe el documento final.`
+      }
+    ];
+
+    const STRATEGIES = [
+      {
+        id: `repeat_last`,
+        label: `Estrategia A · Repetir solo el último pedido`,
+        summary: `Reenviar una orden corta sin restaurar reglas ni decisiones.`,
+        isOptimal: false,
+        verdict: `Insuficiente · Vuelve a fallar`,
+        boxClass: `is-poor`,
+        metrics: { rules: `1 / 4`, hallucination: `Alto`, clarity: `Baja` },
+        promptText: `«Generá de nuevo el informe final para el Directorio. Por favor asegurate de hacerlo bien esta vez.»`,
+        aiResponse: `<strong>Qué ocurre:</strong> Al no recibir las restricciones ni la decisión del martes 15, la IA repite un texto narrativo genérico, mantiene suposiciones previas y no marca los datos faltantes como «No consta». Repetir el pedido sin contexto no corrige la amnesia del hilo.`
+      },
+      {
+        id: `dump_history`,
+        label: `Estrategia B · Pegar todo el historial sin orden`,
+        summary: `Copiar y pegar los 5 turnos completos tal cual ocurrieron.`,
+        isOptimal: false,
+        verdict: `Ineficiente · Arrastre de ruido`,
+        boxClass: `is-mixed`,
+        metrics: { rules: `2 / 4`, hallucination: `Medio`, clarity: `Media` },
+        promptText: `«Leé todo este chat desde el principio [pega 1.400 palabras incluyendo la duda de BUSCARV, el correo al proveedor, el saludo, el cliente interno Distribuidora Sur S.A. y los turnos] y hacé el informe final.»`,
+        aiResponse: `<strong>Qué ocurre:</strong> Volvés a meter el ruido (Excel, correo, nombre del cliente). Aunque recuerda parte de las reglas, la fatiga de atención persiste: mezcla prioridades y corremos el riesgo de que mencione al cliente prohibido porque aparece en el texto pegado.`
+      },
+      {
+        id: `structured_rescue`,
+        label: `Estrategia C · Prompt de Rescate Estructurado`,
+        summary: `Fórmula clara: Rol + Objetivo + Decisiones + Restricciones + Formato.`,
+        isOptimal: true,
+        verdict: `Óptima · Recupera 4 / 4 reglas`,
+        boxClass: `is-optimal`,
+        metrics: { rules: `4 / 4`, hallucination: `Mínimo`, clarity: `Alta` },
+        promptText: `1. IDENTIFICACIÓN Y ROL: Actuá como analista operativo. Redactá el Informe Semanal para el Directorio.\n2. CONTEXTO Y ESTADO ACTUAL: Logística alcanzó +12% en entregas a tiempo. El impacto financiero de Facturación aún no está confirmado.\n3. DECISIONES APROBADAS: El lanzamiento comercial se postergó al martes 15 por bloqueo en la migración de facturación.\n4. RESTRICCIONES OBLIGATORIAS: Máximo 1 página. Prohibido incluir nombres de clientes o salarios. No inventes cifras: si falta un dato, escribí «No consta / Por confirmar».\n5. FORMATO DE SALIDA: Exactamente 3 bloques con viñetas (Resultados clave, Bloqueos/Riesgos, Próximos pasos).`,
+        aiResponse: `<strong>Resultado rescatado:</strong><br>• <em>Resultados clave:</em> Logística mejoró +12% las entregas a tiempo. Impacto económico de Facturación: No consta / Por confirmar.<br>• <em>Bloqueos y riesgos:</em> Migración del sistema de facturación en curso; se protege la operación sin exponer datos de clientes.<br>• <em>Próximos pasos:</em> Lanzamiento comercial reprogramado oficialmente para el martes 15 tras validación de cierre.`
+      },
+      {
+        id: `add_irrelevant`,
+        label: `Estrategia D · Mezclar el pedido con datos secundarios`,
+        summary: `Reescribir el pedido agregando anécdotas y detalles que no ayudan.`,
+        isOptimal: false,
+        verdict: `Confusa · Diluye prioridades`,
+        boxClass: `is-poor`,
+        metrics: { rules: `1 / 4`, hallucination: `Alto`, clarity: `Baja` },
+        promptText: `«Hacé el informe para el Directorio, acordate que el lunes fue feriado y estuvimos viendo fórmulas BUSCARV en Excel y corrigiendo el mail de la imprenta. Que quede lindo y profesional.»`,
+        aiResponse: `<strong>Qué ocurre:</strong> «Que quede lindo y profesional» es vago y los detalles irrelevantes desvían el foco. La IA incluye referencias innecesarias al feriado o a tareas internas y omite la estructura obligatoria de 3 bloques.`
+      }
+    ];
+
+    let appState = {
+      stage1Selected: [],
+      stage1Evaluated: false,
+      stage1Score: 0,
+      stage2Order: [],
+      stage2Answers: {},
+      stage2Evaluated: false,
+      stage2Score: 0,
+      stage3Viewing: `structured_rescue`,
+      stage3Chosen: null,
+      stage3Score: 0,
+      reflection: ``
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function scrollToStage(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence errors outside host
+      }
+    }
+
+    function renderStage1() {
+      const grid = document.getElementById(`stage1-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = STAGE1_ITEMS.map(function (item) {
+        const isSelected = appState.stage1Selected.indexOf(item.id) !== -1;
+        let cardClass = `fault-card`;
+        let badgeText = isSelected ? `Seleccionado como falla` : `Clic para marcar como falla`;
+        let feedbackHtml = ``;
+
+        if (appState.stage1Evaluated) {
+          if (item.isFault && isSelected) {
+            cardClass += ` is-correct`;
+            badgeText = `Acierto · ` + item.category;
+          } else if (!item.isFault && isSelected) {
+            cardClass += ` is-wrong`;
+            badgeText = `Falso positivo · ` + item.category;
+          } else if (item.isFault && !isSelected) {
+            cardClass += ` is-wrong`;
+            badgeText = `Falla omitida · ` + item.category;
+          } else {
+            cardClass += ` is-correct`;
+            badgeText = `Correcto (descartado)`;
+          }
+          feedbackHtml = `<div class="fault-feedback">${item.explanation}</div>`;
+        } else if (isSelected) {
+          cardClass += ` is-selected`;
+        }
+
+        return `
+          <button type="button" class="${cardClass}" onclick="toggleStage1Item('${item.id}')" aria-pressed="${isSelected ? 'true' : 'false'}">
+            <div class="fault-quote">${item.quote}</div>
+            <div>
+              <div class="fault-footer">
+                <span>${badgeText}</span>
+              </div>
+              ${feedbackHtml}
+            </div>
+          </button>
+        `;
+      }).join(``);
+
+      const countEl = document.getElementById(`stage1-count`);
+      if (countEl) countEl.textContent = String(appState.stage1Selected.length);
+
+      const pillEl = document.getElementById(`stage1-score-pill`);
+      if (pillEl) {
+        pillEl.textContent = appState.stage1Evaluated
+          ? `Resultado: ${appState.stage1Score} / 40 pts`
+          : `Estado: Sin evaluar`;
+      }
+
+      const fbEl = document.getElementById(`stage1-feedback`);
+      if (fbEl) {
+        if (!appState.stage1Evaluated) {
+          fbEl.innerHTML = ``;
+        } else {
+          const hits = STAGE1_ITEMS.filter(function (it) {
+            return it.isFault && appState.stage1Selected.indexOf(it.id) !== -1;
+          }).length;
+          const falsePos = STAGE1_ITEMS.filter(function (it) {
+            return !it.isFault && appState.stage1Selected.indexOf(it.id) !== -1;
+          }).length;
+          const isPerfect = hits === 4 && falsePos === 0;
+          const boxClass = isPerfect ? `feedback-box is-success` : `feedback-box is-warning`;
+          const title = isPerfect
+            ? `Excelente diagnóstico: identificaste las 4 fallas exactas de pérdida de contexto.`
+            : `Detectaste ${hits} de 4 fallas reales${falsePos > 0 ? ` (con ${falsePos} falso positivo)` : ``}.`;
+          fbEl.innerHTML = `
+            <div class="${boxClass}">
+              <p class="feedback-title">${title}</p>
+              <p>La IA no falló por falta de inteligencia, sino porque al acumular tareas distintas en el mismo chat perdió de vista el límite de extensión, el formato en 3 bloques, la regla de no inventar cifras, el resguardo de confidencialidad y la postergación aprobada.</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function toggleStage1Item(id) {
+      if (appState.stage1Evaluated) {
+        appState.stage1Evaluated = false;
+      }
+      const idx = appState.stage1Selected.indexOf(id);
+      if (idx !== -1) {
+        appState.stage1Selected.splice(idx, 1);
+      } else {
+        if (appState.stage1Selected.length >= 4) {
+          appState.stage1Selected.shift();
+        }
+        appState.stage1Selected.push(id);
+      }
+      renderStage1();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function evaluateStage1() {
+      if (appState.stage1Selected.length === 0) {
+        const fbEl = document.getElementById(`stage1-feedback`);
+        if (fbEl) {
+          fbEl.innerHTML = `
+            <div class="feedback-box is-warning">
+              <p class="feedback-title">Seleccioná al menos un fragmento antes de evaluar</p>
+              <p>Hacé clic en los 4 fragmentos donde la IA incumple las reglas o contradice lo acordado en el caso.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+      const hits = STAGE1_ITEMS.filter(function (it) {
+        return it.isFault && appState.stage1Selected.indexOf(it.id) !== -1;
+      }).length;
+      const falsePos = STAGE1_ITEMS.filter(function (it) {
+        return !it.isFault && appState.stage1Selected.indexOf(it.id) !== -1;
+      }).length;
+      const raw = (hits * 10) - (falsePos * 5);
+      appState.stage1Score = Math.max(0, Math.min(40, raw));
+      appState.stage1Evaluated = true;
+      renderStage1();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function resetStage1() {
+      appState.stage1Selected = [];
+      appState.stage1Evaluated = false;
+      appState.stage1Score = 0;
+      renderStage1();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function ensureStage2Order() {
+      if (!Array.isArray(appState.stage2Order) || appState.stage2Order.length !== STAGE2_ITEMS.length) {
+        appState.stage2Order = shuffleArray(STAGE2_ITEMS.map(function (it) { return it.id; }));
+      }
+    }
+
+    function renderStage2() {
+      ensureStage2Order();
+      const grid = document.getElementById(`stage2-grid`);
+      if (!grid) return;
+
+      const byId = {};
+      STAGE2_ITEMS.forEach(function (it) { byId[it.id] = it; });
+
+      let classified = 0;
+      let relCount = 0;
+      let secCount = 0;
+
+      grid.innerHTML = appState.stage2Order.map(function (id, index) {
+        const item = byId[id];
+        if (!item) return ``;
+        const ans = appState.stage2Answers[id] || ``;
+        if (ans) classified++;
+        if (ans === `relevante`) relCount++;
+        if (ans === `secundaria`) secCount++;
+
+        let cardClass = `classify-card`;
+        let evalNote = ``;
+        if (appState.stage2Evaluated) {
+          const isOk = ans === item.type;
+          cardClass += isOk ? ` eval-ok` : ` eval-bad`;
+          const expectedLabel = item.type === `relevante` ? `Relevante` : `Secundaria`;
+          evalNote = `<div class="fault-feedback"><strong>${isOk ? `Correcto` : `Corresponde: ` + expectedLabel}</strong> — ${item.reason}</div>`;
+        } else if (ans === `relevante`) {
+          cardClass += ` state-relevant`;
+        } else if (ans === `secundaria`) {
+          cardClass += ` state-secondary`;
+        }
+
+        const numLabel = index + 1 < 10 ? `0` + String(index + 1) : String(index + 1);
+
+        return `
+          <div class="${cardClass}">
+            <div>
+              <span class="index-num" style="display:inline-block; margin-bottom:var(--space-xs);">${numLabel}</span>
+              <p class="classify-text">${item.text}</p>
+            </div>
+            <div>
+              <div class="classify-actions">
+                <button type="button" class="choice-pill-btn ${ans === 'relevante' ? 'is-active-rel' : ''}" onclick="setStage2Answer('${item.id}', 'relevante')" aria-pressed="${ans === 'relevante' ? 'true' : 'false'}">Relevante</button>
+                <button type="button" class="choice-pill-btn ${ans === 'secundaria' ? 'is-active-sec' : ''}" onclick="setStage2Answer('${item.id}', 'secundaria')" aria-pressed="${ans === 'secundaria' ? 'true' : 'false'}">Secundaria</button>
+              </div>
+              ${evalNote}
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      const clEl = document.getElementById(`stage2-classified`);
+      if (clEl) clEl.textContent = String(classified);
+      const rEl = document.getElementById(`stage2-rel-count`);
+      if (rEl) rEl.textContent = String(relCount);
+      const sEl = document.getElementById(`stage2-sec-count`);
+      if (sEl) sEl.textContent = String(secCount);
+
+      const fbEl = document.getElementById(`stage2-feedback`);
+      if (fbEl) {
+        if (!appState.stage2Evaluated) {
+          fbEl.innerHTML = ``;
+        } else {
+          const correctTotal = STAGE2_ITEMS.filter(function (it) {
+            return appState.stage2Answers[it.id] === it.type;
+          }).length;
+          const isHigh = correctTotal >= 8;
+          fbEl.innerHTML = `
+            <div class="${isHigh ? 'feedback-box is-success' : 'feedback-box is-warning'}">
+              <p class="feedback-title">Clasificaste correctamente ${correctTotal} de 10 tarjetas (${appState.stage2Score} / 40 pts)</p>
+              <p>Regla práctica: un buen paquete de contexto conserva únicamente <strong>objetivo, reglas/restricciones, decisiones aprobadas y datos vigentes</strong>. Todo lo demás (dudas puntuales, saludos, correos paralelos) debe quedar fuera para mantener afilada la atención del modelo.</p>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function setStage2Answer(id, val) {
+      if (appState.stage2Evaluated) {
+        appState.stage2Evaluated = false;
+      }
+      appState.stage2Answers[id] = val;
+      renderStage2();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function shuffleStage2() {
+      appState.stage2Order = shuffleArray(STAGE2_ITEMS.map(function (it) { return it.id; }));
+      renderStage2();
+      saveAppState();
+    }
+
+    function evaluateStage2() {
+      const answered = Object.keys(appState.stage2Answers).length;
+      if (answered < STAGE2_ITEMS.length) {
+        const fbEl = document.getElementById(`stage2-feedback`);
+        if (fbEl) {
+          fbEl.innerHTML = `
+            <div class="feedback-box is-warning">
+              <p class="feedback-title">Faltan tarjetas por clasificar (${answered} de 10 completadas)</p>
+              <p>Marcá cada una de las 10 tarjetas como <strong>Relevante</strong> o <strong>Secundaria</strong> antes de comprobar.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+      const correctTotal = STAGE2_ITEMS.filter(function (it) {
+        return appState.stage2Answers[it.id] === it.type;
+      }).length;
+      appState.stage2Score = correctTotal * 4;
+      appState.stage2Evaluated = true;
+      renderStage2();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function renderStage3() {
+      const listEl = document.getElementById(`strategy-list`);
+      if (!listEl) return;
+
+      listEl.innerHTML = STRATEGIES.map(function (st) {
+        const isViewing = appState.stage3Viewing === st.id;
+        const isChosen = appState.stage3Chosen === st.id;
+        let cls = `strategy-tab`;
+        if (isViewing) cls += ` is-viewing`;
+        if (isChosen) cls += ` is-chosen`;
+
+        return `
+          <button type="button" class="${cls}" onclick="viewStrategy('${st.id}')" role="radio" aria-checked="${isViewing ? 'true' : 'false'}">
+            <div class="strategy-head">
+              <span>${st.label}</span>
+              ${isChosen ? `<span class="step-status-tag is-done">Elegida</span>` : ``}
+            </div>
+            <span class="strategy-sub">${st.summary}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const current = STRATEGIES.find(function (s) { return s.id === appState.stage3Viewing; }) || STRATEGIES[2];
+      const lbl = document.getElementById(`preview-strategy-label`);
+      const badge = document.getElementById(`preview-verdict-badge`);
+      const promptEl = document.getElementById(`preview-prompt-text`);
+      const mRules = document.getElementById(`metric-rules`);
+      const mHal = document.getElementById(`metric-hallucination`);
+      const mClar = document.getElementById(`metric-clarity`);
+      const outEl = document.getElementById(`preview-ai-output`);
+      const chooseBtn = document.getElementById(`btn-choose-strategy`);
+
+      if (lbl) lbl.textContent = current.label;
+      if (badge) badge.textContent = current.verdict;
+      if (promptEl) promptEl.textContent = current.promptText;
+      if (mRules) mRules.textContent = current.metrics.rules;
+      if (mHal) mHal.textContent = current.metrics.hallucination;
+      if (mClar) mClar.textContent = current.metrics.clarity;
+      if (outEl) {
+        outEl.className = `ai-output-box ` + current.boxClass;
+        outEl.innerHTML = current.aiResponse;
+      }
+      if (chooseBtn) {
+        chooseBtn.textContent = appState.stage3Chosen === current.id
+          ? `Estrategia seleccionada como rescate`
+          : `Elegir esta estrategia como rescate`;
+      }
+
+      const fbEl = document.getElementById(`stage3-feedback`);
+      if (fbEl) {
+        if (!appState.stage3Chosen) {
+          fbEl.innerHTML = ``;
+        } else {
+          const picked = STRATEGIES.find(function (s) { return s.id === appState.stage3Chosen; });
+          if (picked && picked.isOptimal) {
+            fbEl.innerHTML = `
+              <div class="feedback-box is-success">
+                <p class="feedback-title">Elección óptima confirmada (20 / 20 pts): Prompt de Rescate Estructurado</p>
+                <p>Al condensar Rol, Estado actual, Decisiones aprobadas, Restricciones y Formato, la IA recupera el 100% de las reglas en un solo turno limpio sin necesidad de arrastrar todo el chat previo.</p>
+              </div>
+            `;
+          } else if (picked) {
+            fbEl.innerHTML = `
+              <div class="feedback-box is-warning">
+                <p class="feedback-title">Elegiste: ${picked.label} (${appState.stage3Score} / 20 pts)</p>
+                <p>Probá comparar la <strong>Estrategia C (Prompt de Rescate Estructurado)</strong> en la lista izquierda: verás por qué separar decisiones y restricciones del ruido conversacional elimina las alucinaciones.</p>
+              </div>
+            `;
+          }
+        }
+      }
+    }
+
+    function viewStrategy(id) {
+      appState.stage3Viewing = id;
+      renderStage3();
+      saveAppState();
+    }
+
+    function chooseCurrentStrategy() {
+      const current = STRATEGIES.find(function (s) { return s.id === appState.stage3Viewing; });
+      if (!current) return;
+      appState.stage3Chosen = current.id;
+      if (current.id === `structured_rescue`) {
+        appState.stage3Score = 20;
+      } else if (current.id === `dump_history`) {
+        appState.stage3Score = 10;
+      } else {
+        appState.stage3Score = 5;
+      }
+      renderStage3();
+      updateDashboardAndStepper();
+      saveAppState();
+    }
+
+    function copyTextSafely(text, statusElementId, okMessage) {
+      const statusEl = document.getElementById(statusElementId);
+      function showDone(msg) {
+        if (statusEl) statusEl.textContent = msg;
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function () {
+          showDone(okMessage);
+        }).catch(function () {
+          fallbackCopy(text, showDone, okMessage);
+        });
+      } else {
+        fallbackCopy(text, showDone, okMessage);
+      }
+    }
+
+    function fallbackCopy(text, cb, okMessage) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `absolute`;
+      ta.style.left = `-9999px`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        cb(okMessage);
+      } catch (e) {
+        cb(`No se pudo copiar automáticamente; utilizá el botón de descarga .txt.`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyRescueTemplate() {
+      const optimal = STRATEGIES.find(function (s) { return s.id === `structured_rescue`; });
+      if (!optimal) return;
+      copyTextSafely(optimal.promptText, `stage3-status`, `Plantilla del Prompt de Rescate copiada al portapapeles.`);
+    }
+
+    function computeDiagnosis() {
+      const total = (appState.stage1Evaluated ? appState.stage1Score : 0)
+        + (appState.stage2Evaluated ? appState.stage2Score : 0)
+        + (appState.stage3Chosen ? appState.stage3Score : 0);
+
+      const completedCount = (appState.stage1Evaluated ? 1 : 0)
+        + (appState.stage2Evaluated ? 1 : 0)
+        + (appState.stage3Chosen ? 1 : 0);
+
+      let level = `En progreso`;
+      let narrativeTitle = `Completaste ${completedCount} de 3 etapas evaluables`;
+      let narrativeBody = `Completá las etapas pendientes para obtener tu diagnóstico integral de dominio contextual.`;
+
+      if (completedCount === 3) {
+        if (total >= 85) {
+          level = `Dominio Consolidado`;
+          narrativeTitle = `Nivel Avanzado (${total}%) — Criterio sólido de arquitectura de contexto`;
+          narrativeBody = `Detectás con precisión cuándo una IA pierde reglas clave, filtrás el ruido conversacional y sabés construir un Prompt de Rescate autónomo. El siguiente paso natural en tu trabajo es estandarizar tus procesos frecuentes mediante Proyectos y Skills reutilizables.`;
+        } else if (total >= 60) {
+          level = `En Desarrollo`;
+          narrativeTitle = `Nivel Intermedio (${total}%) — Buen criterio general con oportunidades de ajuste`;
+          narrativeBody = `Comprendés las causas de la pérdida de continuidad, aunque conviene reforzar la separación estricta entre restricciones operativas y ruido del chat. Probá revisar los errores marcados en las Etapas 1 y 2 para afinar el filtro.`;
+        } else {
+          level = `Nivel Inicial`;
+          narrativeTitle = `Nivel Inicial (${total}%) — Primer paso para dejar de repetir instrucciones desde cero`;
+          narrativeBody = `Es muy común confiar en que el chat «se acuerda de todo». Volvé a revisar las 4 fallas de la Etapa 1 y compará la Estrategia C en la Etapa 3 para ver cómo cambia el resultado al estructurar el contexto.`;
+        }
+      }
+
+      return { total: total, completedCount: completedCount, level: level, narrativeTitle: narrativeTitle, narrativeBody: narrativeBody };
+    }
+
+    function updateDashboardAndStepper() {
+      const diag = computeDiagnosis();
+
+      const s1Tag = document.getElementById(`status-step-1`);
+      const s2Tag = document.getElementById(`status-step-2`);
+      const s3Tag = document.getElementById(`status-step-3`);
+      const s4Tag = document.getElementById(`status-step-4`);
+
+      if (s1Tag) {
+        s1Tag.textContent = appState.stage1Evaluated ? `${appState.stage1Score}/40 pts` : `En curso`;
+        s1Tag.className = `step-status-tag ` + (appState.stage1Evaluated ? `is-done` : `is-active`);
+      }
+      if (s2Tag) {
+        s2Tag.textContent = appState.stage2Evaluated ? `${appState.stage2Score}/40 pts` : `Pendiente`;
+        s2Tag.className = `step-status-tag ` + (appState.stage2Evaluated ? `is-done` : ``);
+      }
+      if (s3Tag) {
+        s3Tag.textContent = appState.stage3Chosen ? `${appState.stage3Score}/20 pts` : `Pendiente`;
+        s3Tag.className = `step-status-tag ` + (appState.stage3Chosen ? `is-done` : ``);
+      }
+      if (s4Tag) {
+        s4Tag.textContent = diag.completedCount === 3 ? diag.level : `${diag.completedCount}/3 listas`;
+        s4Tag.className = `step-status-tag ` + (diag.completedCount === 3 ? `is-done` : ``);
+      }
+
+      const tEl = document.getElementById(`diag-total-score`);
+      const lvlEl = document.getElementById(`diag-level-label`);
+      const fillEl = document.getElementById(`diag-range-fill`);
+      const d1 = document.getElementById(`diag-s1-score`);
+      const n1 = document.getElementById(`diag-s1-note`);
+      const d2 = document.getElementById(`diag-s2-score`);
+      const n2 = document.getElementById(`diag-s2-note`);
+      const d3 = document.getElementById(`diag-s3-score`);
+      const n3 = document.getElementById(`diag-s3-note`);
+      const box = document.getElementById(`diag-narrative-box`);
+      const nt = document.getElementById(`diag-narrative-title`);
+      const nb = document.getElementById(`diag-narrative-body`);
+
+      if (tEl) tEl.textContent = `${diag.total}%`;
+      if (lvlEl) lvlEl.textContent = diag.completedCount === 3 ? diag.level : `Completadas ${diag.completedCount} de 3`;
+      if (fillEl) fillEl.style.width = `${diag.total}%`;
+      if (d1) d1.textContent = `${appState.stage1Evaluated ? appState.stage1Score : 0} / 40`;
+      if (n1) n1.textContent = appState.stage1Evaluated ? `Evaluada` : `Aún sin evaluar`;
+      if (d2) d2.textContent = `${appState.stage2Evaluated ? appState.stage2Score : 0} / 40`;
+      if (n2) n2.textContent = appState.stage2Evaluated ? `Comprobada` : `Aún sin comprobar`;
+      if (d3) d3.textContent = `${appState.stage3Chosen ? appState.stage3Score : 0} / 20`;
+      if (n3) n3.textContent = appState.stage3Chosen ? `Estrategia seleccionada` : `Sin estrategia elegida`;
+
+      if (box) {
+        if (diag.completedCount === 3 && diag.total >= 70) {
+          box.className = `feedback-box is-success`;
+        } else if (diag.completedCount === 3) {
+          box.className = `feedback-box is-warning`;
+        } else {
+          box.className = `feedback-box`;
+        }
+      }
+      if (nt) nt.textContent = diag.narrativeTitle;
+      if (nb) nb.textContent = diag.narrativeBody;
+    }
+
+    function onReflectionInput(val) {
+      appState.reflection = val;
+      saveAppState();
+    }
+
+    function appendReflectionChip(snippet) {
+      const ta = document.getElementById(`reflection-input`);
+      if (!ta) return;
+      const current = ta.value.trim();
+      ta.value = current ? `${current}\n• ${snippet}` : `• ${snippet}`;
+      appState.reflection = ta.value;
+      ta.focus();
+      saveAppState();
+    }
+
+    function buildExportText() {
+      const diag = computeDiagnosis();
+      const chosenObj = STRATEGIES.find(function (s) { return s.id === appState.stage3Chosen; });
+      const optimalObj = STRATEGIES.find(function (s) { return s.id === `structured_rescue`; });
+      const reflectionText = appState.reflection && appState.reflection.trim()
+        ? appState.reflection.trim()
+        : `(Sin nota personal ingresada)`;
+
+      return [
+        `====================================================================`,
+        `WEBINARIA / ENCUENTRO AUTOMATIZACION`,
+        `RESUMEN DE SIMULACION: PERDIDA Y RECUPERACION DE CONTEXTO EN IA`,
+        `Caso practico: Informe semanal para el Directorio`,
+        `====================================================================`,
+        ``,
+        `1. DIAGNOSTICO DE DOMINIO CONTEXTUAL`,
+        `- Nivel alcanzado: ${diag.level} (${diag.total}%)`,
+        `- Etapa 1 (Deteccion de las 4 fallas): ${appState.stage1Evaluated ? appState.stage1Score : 0} / 40 pts`,
+        `- Etapa 2 (Clasificacion relevante vs. secundaria): ${appState.stage2Evaluated ? appState.stage2Score : 0} / 40 pts`,
+        `- Etapa 3 (Estrategia de rescate): ${appState.stage3Chosen ? appState.stage3Score : 0} / 20 pts (${chosenObj ? chosenObj.label : 'Sin seleccionar'})`,
+        ``,
+        `2. LAS 4 FALLAS CLAVE DETECTADAS EN LA PERDIDA DE CONTEXTO`,
+        `- Invencion de cifras no confirmadas ($45.000 USD en lugar de "No consta / Por confirmar").`,
+        `- Fuga de confidencialidad (mencion del cliente Distribuidora Sur S.A.).`,
+        `- Contradiccion de decision aprobada (ignorar la postergacion del lanzamiento al martes 15).`,
+        `- Perdida de formato y extension (4 parrafos extensos en lugar de 1 pagina en 3 bloques).`,
+        ``,
+        `3. PLANTILLA DE PROMPT DE RESCATE ESTRUCTURADO (LISTA PARA REUTILIZAR)`,
+        optimalObj ? optimalObj.promptText : ``,
+        ``,
+        `4. RECOMENDACIONES DE TRANSFERENCIA AL TRABAJO REAL`,
+        `- Regla "1 chat = 1 objetivo": no mezclar dudas sueltas con entregables criticos.`,
+        `- Resumen de continuidad: conservar Objetivo, Decisiones, Restricciones y Estado actual.`,
+        `- Organizacion continua: usar Proyectos (ChatGPT / Claude) o carpeta externa con ESTADO_DEL_PROYECTO.md (Gemini).`,
+        `- Tareas repetitivas: transformar procedimientos probados en una Skill (SKILL.md) con revision humana final.`,
+        ``,
+        `5. MI REFLEXION DE TRANSFERENCIA PERSONAL`,
+        reflectionText,
+        ``
+      ].join(`\n`);
+    }
+
+    function copySummaryToClipboard() {
+      const text = buildExportText();
+      copyTextSafely(text, `export-status`, `Resumen completo copiado al portapapeles.`);
+    }
+
+    function downloadSummaryTxt() {
+      const text = buildExportText();
+      const filename = `resumen-simulacion-contexto-ia.txt`;
+      const statusEl = document.getElementById(`export-status`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        if (statusEl) statusEl.textContent = `Descarga iniciada: ${filename}`;
+        return;
+      }
+
+      try {
+        const blob = new Blob([text], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        if (statusEl) statusEl.textContent = `Archivo descargado: ${filename}`;
+      } catch (e) {
+        if (statusEl) statusEl.textContent = `No se pudo iniciar la descarga; usá el botón Copiar resumen completo.`;
+      }
+    }
+
+    function handleFullReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio completo`;
+        const statusEl = document.getElementById(`export-status`);
+        if (statusEl) statusEl.textContent = `Volvé a presionar el botón para confirmar el reinicio del simulador.`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i> Reiniciar simulador`;
+
+      appState = {
+        stage1Selected: [],
+        stage1Evaluated: false,
+        stage1Score: 0,
+        stage2Order: shuffleArray(STAGE2_ITEMS.map(function (it) { return it.id; })),
+        stage2Answers: {},
+        stage2Evaluated: false,
+        stage2Score: 0,
+        stage3Viewing: `structured_rescue`,
+        stage3Chosen: null,
+        stage3Score: 0,
+        reflection: ``
+      };
+
+      const ta = document.getElementById(`reflection-input`);
+      if (ta) ta.value = ``;
+      const statusEl = document.getElementById(`export-status`);
+      if (statusEl) statusEl.textContent = `Simulador reiniciado con un nuevo orden aleatorio en Etapa 2.`;
+
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      updateDashboardAndStepper();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      saveAppState();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+          }
+        }
+      } catch (e) {
+        // Fallback to initial state
+      }
+
+      ensureStage2Order();
+
+      const ta = document.getElementById(`reflection-input`);
+      if (ta && typeof appState.reflection === `string`) {
+        ta.value = appState.reflection;
+      }
+
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      updateDashboardAndStepper();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
