@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>¿Cuánto contexto consume mi conversación? — Simulador de tokens y límites de contexto</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #6e4d00;
+      --warning-bar: #c08c00;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Institutional Header */
+    .inst-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inst-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .inst-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--surface-container);
+      border: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+    }
+    .inst-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .logo-fallback.is-visible {
+      display: flex;
+    }
+    .inst-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .inst-org {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .scenario-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 600; }
+    .lede {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+
+    /* Persistent Context Capacity Monitor */
+    .monitor-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-bottom: var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .monitor-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .monitor-headline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2.25rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .key-unit {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      border-radius: var(--rounded-full);
+    }
+    .status-badge.state-green {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .status-badge.state-yellow {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .status-badge.state-red {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .monitor-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-tile {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .mini-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+    .mini-val {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+    }
+
+    /* Progress Bar */
+    .meter-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .meter-track {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .meter-fill.state-green { background: var(--positive); }
+    .meter-fill.state-yellow { background: var(--warning-bar); }
+    .meter-fill.state-red { background: var(--error); }
+
+    .meter-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--on-surface);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .meter-tick-60 { left: 60%; }
+    .meter-tick-85 { left: 85%; }
+
+    .meter-scale {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .threshold-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-green { background: var(--positive); }
+    .swatch-yellow { background: var(--warning-bar); }
+    .swatch-red { background: var(--error); }
+
+    .disclaimer-bar {
+      background: var(--background);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Stage Stepper */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      gap: 0;
+    }
+    .stage-tab {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 44px;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .stage-tab.is-active {
+      border-bottom: var(--indicator);
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .stage-tab-step {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .stage-tab.is-active .stage-tab-step {
+      color: var(--primary);
+      font-weight: 500;
+    }
+    .stage-tab-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    /* Stage Panels */
+    .stage-section { display: none; }
+    .stage-section.is-active {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .section-desc {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* 8 + 4 Asymmetric Grid */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Layers and Cards */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: 0;
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Filter Chips & Buttons */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-xl);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover { background: var(--surface-container-high); }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover { background: var(--error-bg); }
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .chip-btn {
+      appearance: none;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: 0;
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover { background: var(--surface-container-high); }
+    .chip-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Block Cards (Stage 1) */
+    .blocks-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .block-card {
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .block-card.is-on {
+      border-left-color: var(--primary);
+      background: var(--surface-container);
+    }
+    .block-card.is-off {
+      opacity: 0.72;
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline-variant);
+    }
+    .block-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .block-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1;
+    }
+    .block-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .type-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .token-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .block-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .block-snippet {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--outline-variant);
+    }
+    .block-card.is-off .block-snippet {
+      background: var(--surface-container);
+    }
+
+    /* Toggle switch button */
+    .switch-btn {
+      appearance: none;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: 0;
+      min-height: 44px;
+      min-width: 124px;
+      padding: var(--space-xs) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+    .switch-btn[aria-checked="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .switch-dot {
+      width: 10px;
+      height: 10px;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Side Breakdown Table */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .breakdown-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+    }
+    .breakdown-row:first-child { border-top: 0; padding-top: 0; }
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+    }
+    .breakdown-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container-high);
+    }
+    .breakdown-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Stage 2 Classification */
+    .classify-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .classify-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .classify-card.is-correct { border-left-color: var(--positive); }
+    .classify-card.is-wrong { border-left-color: var(--warning-bar); }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .opt-btn {
+      appearance: none;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--space-xs);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .opt-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .opt-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 2px solid var(--primary);
+      font-weight: 600;
+    }
+    .opt-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+    }
+
+    .feedback-strip {
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+    }
+    .feedback-strip.fb-ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--on-surface);
+    }
+    .feedback-strip.fb-warn {
+      border-left-color: var(--warning-bar);
+      background: var(--warning-bg);
+      color: var(--on-surface);
+    }
+
+    /* Stage 3 Evaluation & Quadrant */
+    .stage3-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+    }
+    .kpi-card-value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      margin: var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quadrant-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .quadrant-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 220px;
+    }
+
+    .assembly-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .assembly-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline-variant);
+    }
+    .assembly-item.is-included {
+      border-left-color: var(--primary);
+    }
+    .assembly-check-btn {
+      appearance: none;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      min-height: 44px;
+      min-width: 106px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+    .assembly-check-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .preview-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+      color: var(--on-surface);
+    }
+
+    /* Final Evaluation Report Card */
+    .report-sheet {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      background: var(--background);
+    }
+    .report-table th, .report-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      text-align: left;
+    }
+    .report-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-high);
+    }
+    .report-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+    }
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-left: 3px solid var(--positive);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: none;
+    }
+    .inline-notice.is-visible { display: block; }
+
+    .stage-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .monitor-top { grid-template-columns: minmax(0, 1fr); }
+      .workspace-split { grid-template-columns: minmax(0, 1fr); }
+      .stage3-grid { grid-template-columns: minmax(0, 1fr); }
+      .option-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .stage-nav { grid-template-columns: minmax(0, 1fr); }
+      .monitor-kpis { grid-template-columns: minmax(0, 1fr); }
+      .kpi-pair { grid-template-columns: minmax(0, 1fr); }
+      .option-row { grid-template-columns: minmax(0, 1fr); }
+      .actions-bar .btn { width: 100%; justify-content: space-between; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print */
+    @media print {
+      .stage-nav, .toolbar-row, .actions-bar, .stage-footer-nav, .switch-btn, .assembly-check-btn {
+        display: none !important;
+      }
+      .stage-section { display: block !important; }
+      body { background: var(--background); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Institutional Header -->
+    <header class="inst-header">
+      <div class="inst-bar">
+        <div class="inst-brand">
+          <div class="logo-box">
+            <img
+              class="inst-logo"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23161616'/%3E%3Crect x='6' y='6' width='52' height='52' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M16 44L25 20h4l9 24h-4.2l-2-5.8H22.2L20.2 44H16zm7.4-9.2h7.2L27 24.4l-3.6 10.4z' fill='%23ffffff'/%3E%3Cpath d='M48 31v13h-3.4l-.4-2.4c-1.3 1.8-3.2 2.8-5.6 2.8-4.4 0-7.4-3.3-7.4-8.2 0-5.1 3.3-8.4 8.2-8.4 3.6 0 6.3 1.7 7.4 4.6l-3.6 1.2c-.6-1.6-1.9-2.4-3.8-2.4-2.7 0-4.4 2-4.4 5s1.6 4.9 4.2 4.9c2.2 0 3.7-1.1 4.1-3.1h-4V31H48z' fill='%230f62fe'/%3E%3C/svg%3E"
+              alt="Emblema institucional WebinarIA · AG"
+              onerror="handleLogoError(this)">
+            <div id="logo-fallback" class="logo-fallback" aria-hidden="true">AG</div>
+          </div>
+          <div class="inst-meta">
+            <p class="label">WebinarIA · Encuentro Automatización</p>
+            <p class="inst-org">Arquitectura de Trabajo con IA — Gestión de Contexto</p>
+          </div>
+        </div>
+        <div class="scenario-chip">
+          Caso práctico: Propuesta y presupuesto · Proyecto 01 (Cliente García)
+        </div>
+      </div>
+
+      <div>
+        <h1 class="display-title">¿Cuánto <strong>contexto consume</strong> mi conversación?</h1>
+        <p class="lede">
+          Simulador de tokens y límites de contexto. Explora cómo cada mensaje, regla o ejemplo ocupa espacio en la ventana de memoria de la IA, clasifica qué merece conservarse y ensambla un paquete óptimo sin perder datos críticos.
+        </p>
+      </div>
+    </header>
+
+    <!-- Persistent Context Consumption Monitor -->
+    <section class="monitor-panel" aria-label="Monitor de consumo de contexto">
+      <div class="monitor-top">
+        <div>
+          <p class="label">Capacidad simulada de contexto</p>
+          <div class="monitor-headline">
+            <span id="monitor-tokens" class="key-value">1.680</span>
+            <span class="key-unit">/ 1.500 tokens límite (<span id="monitor-pct">112%</span>)</span>
+            <span id="monitor-badge" class="status-badge state-red">Saturación crítica (&gt;85%)</span>
+          </div>
+        </div>
+        <div class="monitor-kpis">
+          <div class="mini-tile is-indicated">
+            <p class="label">Bloques activos</p>
+            <div id="kpi-active-count" class="mini-val">12 / 12</div>
+          </div>
+          <div class="mini-tile">
+            <p class="label">Margen libre</p>
+            <div id="kpi-remaining" class="mini-val">-180 tok</div>
+          </div>
+          <div class="mini-tile">
+            <p class="label">Ahorro actual</p>
+            <div id="kpi-saved" class="mini-val">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="meter-wrap">
+        <div class="meter-track" role="progressbar" aria-label="Uso de la ventana de contexto" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="1500" id="meter-progressbar">
+          <div id="meter-fill" class="meter-fill state-red" style="width: 100%;"></div>
+          <div class="meter-tick meter-tick-60" title="Umbral 60% (900 tokens)"></div>
+          <div class="meter-tick meter-tick-85" title="Umbral 85% (1.275 tokens)"></div>
+        </div>
+        <div class="meter-scale">
+          <div class="threshold-legend">
+            <span class="legend-item"><span class="swatch swatch-green"></span> Óptimo (&lt;60% · hasta 899 tok)</span>
+            <span class="legend-item"><span class="swatch swatch-yellow"></span> Precaución (60–85% · 900–1.275 tok)</span>
+            <span class="legend-item"><span class="swatch swatch-red"></span> Riesgo de olvido (&gt;85% · +1.275 tok)</span>
+          </div>
+          <span id="meter-diagnosis">Supera el límite didáctico: la IA puede ignorar reglas intermedias.</span>
+        </div>
+      </div>
+
+      <p class="disclaimer-bar">
+        Los tokens mostrados son estimaciones didácticas. La cantidad real puede variar según el modelo, el contenido y su método de tokenización.
+      </p>
+    </section>
+
+    <!-- 3-Stage Stepper -->
+    <nav class="stage-nav" aria-label="Etapas del simulador">
+      <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="setStage(1)">
+        <span class="stage-tab-step">
+          <span>Etapa 01</span>
+          <span id="badge-stage-1">Activa</span>
+        </span>
+        <span class="stage-tab-title">Explorar bloques de información</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-2" onclick="setStage(2)">
+        <span class="stage-tab-step">
+          <span>Etapa 02</span>
+          <span id="badge-stage-2">0 / 12 clasificados</span>
+        </span>
+        <span class="stage-tab-title">Clasificación táctica</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-3" onclick="setStage(3)">
+        <span class="stage-tab-step">
+          <span>Etapa 03</span>
+          <span id="badge-stage-3">Evaluación final</span>
+        </span>
+        <span class="stage-tab-title">Ensamblado y equilibrio</span>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section id="stage-1" class="stage-section is-active" aria-labelledby="heading-stage-1">
+      <div class="section-head">
+        <div>
+          <h2 id="heading-stage-1" class="section-title"><strong>Etapa 1.</strong> Explora qué consume tu ventana de contexto</h2>
+          <p class="section-desc">
+            Enciende o apaga cada bloque de esta conversación de trabajo acumulada y observa en tiempo real cómo cambia el consumo frente al límite didáctico de 1.500 tokens.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-group" role="group" aria-label="Filtrar por tipo de bloque">
+          <button type="button" class="chip-btn is-active" id="filter-todos" onclick="setStage1Filter('todos')">Todos (12)</button>
+          <button type="button" class="chip-btn" id="filter-Instrucciones" onclick="setStage1Filter('Instrucciones')">Instrucciones</button>
+          <button type="button" class="chip-btn" id="filter-Antecedentes" onclick="setStage1Filter('Antecedentes')">Antecedentes</button>
+          <button type="button" class="chip-btn" id="filter-Reglamentos obsoletos" onclick="setStage1Filter('Reglamentos obsoletos')">Reglamentos obsoletos</button>
+          <button type="button" class="chip-btn" id="filter-Ejemplos de casos" onclick="setStage1Filter('Ejemplos de casos')">Ejemplos de casos</button>
+          <button type="button" class="chip-btn" id="filter-Saludos" onclick="setStage1Filter('Saludos')">Saludos</button>
+          <button type="button" class="chip-btn" id="filter-Confirmaciones" onclick="setStage1Filter('Confirmaciones')">Confirmaciones</button>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="chip-btn" onclick="applyStage1Preset('all')">Encender todos</button>
+          <button type="button" class="chip-btn" onclick="applyStage1Preset('essential')">Solo datos y reglas</button>
+          <button type="button" class="chip-btn" onclick="applyStage1Preset('none')">Apagar todos</button>
+        </div>
+      </div>
+
+      <div class="workspace-split">
+        <div id="stage1-blocks" class="blocks-list"></div>
+
+        <aside class="layer" aria-label="Distribución de tokens por categoría">
+          <p class="label">Consumo por tipo de contenido</p>
+          <h3 style="margin: var(--space-xs) 0 0 0; font-size: 1.0625rem;">¿Dónde se van tus tokens?</h3>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 0 0;">
+            Cuando un documento de contexto crece sin limpieza, la IA sufre fatiga de atención y pasa por alto reglas clave.
+          </p>
+          <div id="stage1-breakdown" class="breakdown-list"></div>
+        </aside>
+      </div>
+
+      <div class="stage-footer-nav">
+        <span style="font-size: 0.875rem; color: var(--on-surface-variant);">
+          Consejo: prueba apagar saludos, confirmaciones y reglamentos antiguos para entrar en zona verde.
+        </span>
+        <button type="button" class="btn btn-primary" onclick="setStage(2)">
+          Continuar a Etapa 2: Clasificación táctica →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-2" class="stage-section" aria-labelledby="heading-stage-2">
+      <div class="section-head">
+        <div>
+          <h2 id="heading-stage-2" class="section-title"><strong>Etapa 2.</strong> Clasificación táctica de bloques</h2>
+          <p class="section-desc">
+            Decide qué merece quedar en el contexto. El orden de los bloques y la posición de las 4 categorías se distribuyen aleatoriamente en cada sesión para evitar patrones fijos.
+          </p>
+        </div>
+        <div class="filter-group">
+          <span id="stage2-score-pill" class="scenario-chip">Progreso: 0 / 12 · Aciertos: 0</span>
+        </div>
+      </div>
+
+      <div class="layer-white" style="border-left: 3px solid var(--primary);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-md); font-size: 0.875rem;">
+          <div><strong>Imprescindible:</strong> Sin este dato la IA inventa cifras o incumple reglas críticas.</div>
+          <div><strong>Útil:</strong> Mejora el formato o la precisión terminológica, aunque no es obligatorio.</div>
+          <div><strong>Redundante:</strong> Repite criterios ya cubiertos en otro bloque vigente.</div>
+          <div><strong>Prescindible:</strong> Cortesías, charla de relleno o reglamentos derogados.</div>
+        </div>
+      </div>
+
+      <div id="stage2-list" class="classify-grid"></div>
+
+      <div class="stage-footer-nav">
+        <button type="button" class="btn btn-ghost" onclick="setStage(1)">← Volver a Etapa 1</button>
+        <div class="filter-group">
+          <button type="button" class="btn btn-secondary" onclick="autoCompleteRemainingStage2()">Completar restantes automáticamente</button>
+          <button type="button" class="btn btn-primary" onclick="applyClassificationAndGoToStage3()">
+            Aplicar selección y pasar a Etapa 3 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-3" class="stage-section" aria-labelledby="heading-stage-3">
+      <div class="section-head">
+        <div>
+          <h2 id="heading-stage-3" class="section-title"><strong>Etapa 3.</strong> Ensamblado optimizado y evaluación final</h2>
+          <p class="section-desc">
+            Ajusta los bloques incluidos en tu paquete final de contexto y evalúa el equilibrio entre ahorro de tokens e integridad de la información crítica.
+          </p>
+        </div>
+        <div class="filter-group">
+          <button type="button" class="chip-btn" onclick="syncStage3FromOptimal()">Cargar óptimo sugerido</button>
+          <button type="button" class="chip-btn" onclick="syncStage3FromStage2()">Usar clasificación de Etapa 2</button>
+          <button type="button" class="chip-btn" onclick="syncStage3FromStage1()">Usar selección de Etapa 1</button>
+        </div>
+      </div>
+
+      <div class="stage3-grid">
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div class="kpi-pair">
+            <div class="kpi-card">
+              <p class="label">Eficiencia de tokens (reducción)</p>
+              <div id="s3-efficiency-val" class="kpi-card-value">0%</div>
+              <p id="s3-efficiency-desc" style="margin: 0; font-size: 0.8125rem; color: var(--on-surface-variant);">Comparado frente a la conversación inicial de 1.680 tokens.</p>
+            </div>
+            <div class="kpi-card">
+              <p class="label">Integridad de la información</p>
+              <div id="s3-integrity-val" class="kpi-card-value">100%</div>
+              <p id="s3-integrity-desc" style="margin: 0; font-size: 0.8125rem; color: var(--on-surface-variant);">Conservación de datos imprescindibles sin conflictos normativos.</p>
+            </div>
+          </div>
+
+          <div id="s3-verdict-box" class="layer-white" style="border-left: 4px solid var(--primary);">
+            <p class="label">Diagnóstico de equilibrio</p>
+            <h3 id="s3-verdict-title" style="margin: var(--space-xs) 0; font-size: 1.125rem;">Evaluando configuración…</h3>
+            <p id="s3-verdict-text" style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);"></p>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm);">
+              <p class="label">Bloques en el paquete ensamblado</p>
+              <span id="s3-blocks-summary" style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);"></span>
+            </div>
+            <div id="stage3-assembly-list" class="assembly-list"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div class="quadrant-box">
+            <p class="label">Mapa de equilibrio: Eficiencia vs. Integridad</p>
+            <svg id="quadrant-svg" class="quadrant-svg" viewBox="0 0 360 250" role="img" aria-label="Gráfico de equilibrio entre eficiencia de tokens e integridad de la información">
+              <rect x="44" y="16" width="296" height="190" fill="var(--surface-container)" />
+              <!-- Optimal zone: efficiency >= 40% (x >= 44 + 0.4*296 = 162.4), integrity >= 80% (y <= 16 + 0.2*190 = 54) -->
+              <rect x="162.4" y="16" width="177.6" height="38" fill="var(--positive-bg)" />
+              <text x="168" y="33" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--positive)">ZONA ÓPTIMA</text>
+
+              <!-- Grid lines -->
+              <line x1="44" y1="54" x2="340" y2="54" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="44" y1="111" x2="340" y2="111" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="162.4" y1="16" x2="162.4" y2="206" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="192" y1="16" x2="192" y2="206" stroke="var(--outline-variant)" stroke-width="1" />
+
+              <!-- Axes -->
+              <line x1="44" y1="16" x2="44" y2="206" stroke="var(--outline)" stroke-width="1.5" />
+              <line x1="44" y1="206" x2="340" y2="206" stroke="var(--outline)" stroke-width="1.5" />
+
+              <!-- Axis Labels -->
+              <text x="192" y="238" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)">EFICIENCIA DE TOKENS (REDUCCIÓN %)</text>
+              <text x="14" y="111" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--on-surface-variant)" transform="rotate(-90 14 111)">INTEGRIDAD %</text>
+
+              <!-- Tick Labels -->
+              <text x="38" y="209" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">0</text>
+              <text x="38" y="57" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">80</text>
+              <text x="38" y="22" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">100</text>
+              <text x="44" y="220" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">0%</text>
+              <text x="162" y="220" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">40%</text>
+              <text x="336" y="220" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">100%</text>
+
+              <!-- Dynamic Point -->
+              <circle id="quadrant-dot" cx="44" cy="16" r="7" fill="var(--primary)" stroke="var(--background)" stroke-width="2" />
+              <text id="quadrant-dot-label" x="56" y="22" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="var(--on-surface)">Actual</text>
+            </svg>
+          </div>
+
+          <div>
+            <p class="label" style="margin-bottom: var(--space-xs);">Vista previa del contexto ensamblado</p>
+            <div id="s3-preview" class="preview-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha de evaluación final -->
+      <section class="report-sheet" aria-label="Ficha de evaluación final">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+          <div>
+            <p class="label">Ficha de evaluación final · WebinarIA Automatización</p>
+            <h3 style="margin: var(--space-xs) 0 0 0; font-size: 1.25rem; font-weight: 600;">Resumen de desempeño y recomendaciones</h3>
+          </div>
+          <span id="report-date" class="label"></span>
+        </div>
+
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Indicador de desempeño</th>
+              <th class="num">Resultado</th>
+              <th>Referencia recomendada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Consumo inicial (conversación sin depurar)</td>
+              <td class="num">1.680 tokens (112%)</td>
+              <td>Supera el límite de 1.500 tokens</td>
+            </tr>
+            <tr>
+              <td>Consumo ensamblado optimizado</td>
+              <td id="rep-tokens" class="num">—</td>
+              <td>Zona verde (&lt; 900 tokens / 60%)</td>
+            </tr>
+            <tr>
+              <td>Eficiencia de tokens (reducción lograda)</td>
+              <td id="rep-efficiency" class="num">—</td>
+              <td>Igual o superior al 40%</td>
+            </tr>
+            <tr>
+              <td>Integridad de la información crítica</td>
+              <td id="rep-integrity" class="num">—</td>
+              <td>100% (3/3 imprescindibles sin conflictos)</td>
+            </tr>
+            <tr>
+              <td>Precisión en clasificación táctica (Etapa 2)</td>
+              <td id="rep-stage2" class="num">—</td>
+              <td>12 / 12 bloques identificados</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div id="rep-recommendations" style="font-size: 0.875rem; color: var(--on-surface);"></div>
+
+        <div id="action-feedback" class="inline-notice" role="status" aria-live="polite"></div>
+
+        <div class="actions-bar">
+          <button type="button" class="btn btn-primary" onclick="copyReportToClipboard()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9"/><path d="M11 5V2H2v9h3"/></svg>
+            Copiar resumen al portapapeles
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadReportTxt()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2 13h12"/></svg>
+            Descargar reporte en .txt
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="printEvaluation()">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5V2h8v3M4 11H2V6h12v5h-2M4 9h8v5H4V9z"/></svg>
+            Imprimir
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="btn-reset-sim" onclick="handleResetSimulation(this)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8a6 6 0 1 1 1.8 4.3M2 12V8h4"/></svg>
+            Reiniciar simulación
+          </button>
+        </div>
+      </section>
+
+      <div class="stage-footer-nav">
+        <button type="button" class="btn btn-ghost" onclick="setStage(2)">← Volver a Etapa 2</button>
+        <span style="font-size: 0.875rem; color: var(--on-surface-variant);">
+          Tu progreso se guarda automáticamente en esta sesión.
+        </span>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>WebinarIA · Encuentro Automatización — Basado en la Guía de IA para mejorar tu trabajo y el Manual de organización de proyectos y Skills.</span>
+      <span>Simulador autónomo · Límite didáctico: 1.500 tokens</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const TOKEN_LIMIT = 1500;
+    const BASELINE_TOKENS = 1680;
+
+    const BLOCKS = [
+      {
+        id: `rol_reglas`,
+        type: `Instrucciones`,
+        title: `Instrucciones globales y rol operativo`,
+        tokens: 175,
+        optimal: `imprescindible`,
+        snippet: `Actúa como analista administrativo senior. Prepara la propuesta de presupuesto del Proyecto 01 (Cliente García) organizada en capítulos por oficio (suministro y colocación en una sola línea), aplicando el tono cordial de la empresa. Regla crítica: si falta un dato, pregunta en vez de inventar.`,
+        rationale: `Define el rol, la estructura obligatoria del entregable y la regla anti-alucinación. Sin este bloque, la IA improvisa el formato y puede inventar partidas.`
+      },
+      {
+        id: `saludo_inicio`,
+        type: `Saludos`,
+        title: `Saludo inicial y charla de apertura`,
+        tokens: 95,
+        optimal: `prescindible`,
+        snippet: `«¡Hola! Qué gusto saludarte hoy lunes. Espero que hayas tenido un excelente fin de semana y estés listo para ayudarme. Te cuento que hoy tenemos bastante trabajo acumulado en la oficina, pero con tu ayuda seguro lo sacamos adelante rápido. ¿Cómo estás tú?»`,
+        rationale: `Es pura cortesía conversacional. No aporta requisitos ni criterios técnicos, pero consume 95 tokens en cada nueva iteración.`
+      },
+      {
+        id: `antecedentes_cliente`,
+        type: `Antecedentes`,
+        title: `Antecedentes del cliente y decisiones de obra`,
+        tokens: 210,
+        optimal: `imprescindible`,
+        snippet: `Cliente: Familia García (reforma integral de 78 m²). Decisión aprobada en visita: cocina abierta al salón (la puerta de cocina desaparece; no presupuestar sustitución ni cerrar hueco). Incluir nivelación de suelo en toda la superficie y 1 contenedor de residuos por defecto.`,
+        rationale: `Contiene los hechos verificados del proyecto y decisiones aprobadas por el cliente. Eliminarlo provocaría errores directos en las mediciones.`
+      },
+      {
+        id: `reglamento_2023`,
+        type: `Reglamentos obsoletos`,
+        title: `Reglamento tarifario 2023 (derogado)`,
+        tokens: 220,
+        optimal: `prescindible`,
+        snippet: `Normativa interna v1.2 (vigencia 2023): todos los presupuestos deben desglosar mano de obra y materiales en líneas separadas, aplicar recargo del 8 % por gestión documental impresa y enviarse únicamente en formato fax o carta certificada en 72 horas.`,
+        rationale: `Contradice las instrucciones actuales (suministro y colocación juntos) e introduce recargos inexistentes. Mantener normas caducadas deteriora la calidad.`
+      },
+      {
+        id: `confirmaciones_chat`,
+        type: `Confirmaciones`,
+        title: `Cadena de confirmaciones «OK / Perfecto»`,
+        tokens: 115,
+        optimal: `prescindible`,
+        snippet: `Turno 4: «Sí, perfecto, entendí eso.» — Turno 5: «Genial, ¡muchas gracias por aclararlo! Seguimos entonces con el paso siguiente cuando puedas.» — Turno 6: «De acuerdo, recibido. Avísame cuando termines.»`,
+        rationale: `Acuses de recibo sin contenido informativo. En conversaciones largas, acumulan cientos de tokens vacíos.`
+      },
+      {
+        id: `ejemplo_caso`,
+        type: `Ejemplos de casos`,
+        title: `Ejemplo de caso aprobado (Proyecto Ático)`,
+        tokens: 165,
+        optimal: `util`,
+        snippet: `Referencia de formato (Proyecto Ático Ferré): Capítulo 01 Demoliciones (3 partidas con unidad m²), Capítulo 02 Albañilería (4 partidas), tabla resumen con subtotal, IVA 21 % y nota de validez de 15 días. Mantener esta claridad visual.`,
+        rationale: `No es estrictamente obligatorio para calcular, pero actúa como plantilla de estilo y mejora notablemente la consistencia visual del resultado.`
+      },
+      {
+        id: `reglas_repetidas`,
+        type: `Instrucciones`,
+        title: `Recordatorio repetido de estructura por oficios`,
+        tokens: 130,
+        optimal: `redundante`,
+        snippet: `Te vuelvo a recordar lo que ya te dije antes: por favor acuérdate de no mezclar estancias con oficios, sepáralo todo por industriales (albañilería, fontanería, electricidad) y pon material y mano de obra juntos en la misma línea.`,
+        rationale: `Repite exactamente criterios ya establecidos en las instrucciones globales. Mantener una única fuente vigente ahorra tokens y evita fatiga de atención.`
+      },
+      {
+        id: `tarifas_vigentes`,
+        type: `Antecedentes`,
+        title: `Criterios vigentes de medición y cobro`,
+        tokens: 155,
+        optimal: `imprescindible`,
+        snippet: `Tarifario vigente v2026: unidades estándar en m² para pavimentos/pintura, ml para rodapiés/tuberías y ud para puntos eléctricos. Plazo estimado de ejecución: 6 semanas. Condición de pago: 40 % al inicio, 40 % a mitad de obra, 20 % a la entrega.`,
+        rationale: `Aporta parámetros técnicos y comerciales vigentes imposibles de deducir por intuición. Su ausencia invalida las condiciones del presupuesto.`
+      },
+      {
+        id: `glosario_tono`,
+        type: `Antecedentes`,
+        title: `Glosario breve de definiciones internas`,
+        tokens: 110,
+        optimal: `util`,
+        snippet: `Definiciones internas: «acabado estándar» equivale a gres porcelánico serie base; «llave en mano» incluye limpieza final de obra y boletín eléctrico. Evitar jerga técnica excesiva al dirigirnos al cliente.`,
+        rationale: `Unifica el significado de términos propios de la empresa y reduce ambigüedades, aunque la tarea podría resolverse de forma básica sin él.`
+      },
+      {
+        id: `ejemplo_duplicado`,
+        type: `Ejemplos de casos`,
+        title: `Segundo ejemplo extenso del mismo formato`,
+        tokens: 145,
+        optimal: `redundante`,
+        snippet: `Otro ejemplo igual al del Ático: Capítulo 01 Demoliciones (m²), Capítulo 02 Albañilería (m²), tabla final con subtotal, IVA 21 % y validez de 15 días. La única diferencia es que era un local en planta baja.`,
+        rationale: `Duplica la estructura ya mostrada en el ejemplo del Proyecto Ático. Conservar un único ejemplo representativo es suficiente.`
+      },
+      {
+        id: `nota_personal`,
+        type: `Saludos`,
+        title: `Comentario personal y cierre de jornada`,
+        tokens: 85,
+        optimal: `prescindible`,
+        snippet: `«Por cierto, mañana salgo temprano para ir al dentista, así que te agradecería si lo dejas listo antes del mediodía. ¡Un abrazo grande y gracias de nuevo por tu paciencia con tantos cambios!»`,
+        rationale: `Información personal ajena al objetivo operativo del agente. No debe viajar dentro del contexto de trabajo.`
+      },
+      {
+        id: `seguridad_duplicada`,
+        type: `Confirmaciones`,
+        title: `Advertencia repetida sobre no inventar datos`,
+        tokens: 75,
+        optimal: `redundante`,
+        snippet: `Nota adicional de control: recuerda nuevamente no inventar datos faltantes y revisar que no aparezcan datos bancarios sensibles del cliente en el borrador final.`,
+        rationale: `Reitera una regla de control ya definida en el primer bloque de instrucciones globales.`
+      }
+    ];
+
+    const CATEGORY_META = {
+      imprescindible: { label: `Imprescindible`, hint: `Dato o regla crítica` },
+      util: { label: `Útil`, hint: `Aporta formato o precisión` },
+      redundante: { label: `Redundante`, hint: `Ya cubierto en otro bloque` },
+      prescindible: { label: `Prescindible`, hint: `Ruido o norma caduca` }
+    };
+
+    const CATEGORY_KEYS = [`imprescindible`, `util`, `redundante`, `prescindible`];
+
+    let appState = createInitialState();
+    let stage1Filter = `todos`;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function createInitialState() {
+      const allIds = BLOCKS.map(function (b) { return b.id; });
+      const stage2Order = shuffleArray(allIds);
+      const stage2OptionOrders = {};
+      BLOCKS.forEach(function (b) {
+        stage2OptionOrders[b.id] = shuffleArray(CATEGORY_KEYS);
+      });
+      return {
+        version: 1,
+        activeStage: 1,
+        stage1ActiveIds: allIds.slice(),
+        stage2Order: stage2Order,
+        stage2OptionOrders: stage2OptionOrders,
+        stage2Choices: {},
+        stage3IncludedIds: allIds.slice(),
+        stage3Source: `stage1`
+      };
+    }
+
+    function handleLogoError(img) {
+      if (img) img.style.display = `none`;
+      const fb = document.getElementById(`logo-fallback`);
+      if (fb) fb.classList.add(`is-visible`);
+    }
+
+    function getBlockById(id) {
+      for (let i = 0; i < BLOCKS.length; i++) {
+        if (BLOCKS[i].id === id) return BLOCKS[i];
+      }
+      return null;
+    }
+
+    function getMonitorActiveIds() {
+      if (appState.activeStage === 3) return appState.stage3IncludedIds;
+      return appState.stage1ActiveIds;
+    }
+
+    function sumTokensForIds(ids) {
+      let total = 0;
+      ids.forEach(function (id) {
+        const b = getBlockById(id);
+        if (b) total += b.tokens;
+      });
+      return total;
+    }
+
+    function getThresholdState(tokens) {
+      const pct = (tokens / TOKEN_LIMIT) * 100;
+      if (pct < 60) {
+        return {
+          cls: `state-green`,
+          badge: `Capacidad óptima (<60%)`,
+          diag: `Zona segura: la IA procesa tus instrucciones con atención plena y margen de respuesta.`
+        };
+      }
+      if (pct <= 85) {
+        return {
+          cls: `state-yellow`,
+          badge: `Zona de precaución (60–85%)`,
+          diag: `Consumo moderado-alto: conviene depurar repeticiones o ejemplos secundarios.`
+        };
+      }
+      return {
+        cls: `state-red`,
+        badge: tokens > TOKEN_LIMIT ? `Límite excedido (>100%)` : `Saturación crítica (>85%)`,
+        diag: `Riesgo alto de pérdida de contexto: el modelo puede olvidar criterios o recortar instrucciones.`
+      };
+    }
+
+    function updateMonitor() {
+      const activeIds = getMonitorActiveIds();
+      const tokens = sumTokensForIds(activeIds);
+      const pctRaw = Math.round((tokens / TOKEN_LIMIT) * 100);
+      const barWidth = Math.min(100, Math.max(0, (tokens / TOKEN_LIMIT) * 100));
+      const stateInfo = getThresholdState(tokens);
+      const remaining = TOKEN_LIMIT - tokens;
+      const savedPct = Math.max(0, Math.round(((BASELINE_TOKENS - tokens) / BASELINE_TOKENS) * 100));
+
+      const tokensEl = document.getElementById(`monitor-tokens`);
+      if (tokensEl) tokensEl.textContent = tokens.toLocaleString(`es-ES`);
+
+      const pctEl = document.getElementById(`monitor-pct`);
+      if (pctEl) pctEl.textContent = `${pctRaw}%`;
+
+      const badgeEl = document.getElementById(`monitor-badge`);
+      if (badgeEl) {
+        badgeEl.className = `status-badge ${stateInfo.cls}`;
+        badgeEl.textContent = stateInfo.badge;
+      }
+
+      const activeCountEl = document.getElementById(`kpi-active-count`);
+      if (activeCountEl) activeCountEl.textContent = `${activeIds.length} / ${BLOCKS.length}`;
+
+      const remEl = document.getElementById(`kpi-remaining`);
+      if (remEl) remEl.textContent = `${remaining >= 0 ? remaining.toLocaleString(`es-ES`) : remaining.toLocaleString(`es-ES`)} tok`;
+
+      const savedEl = document.getElementById(`kpi-saved`);
+      if (savedEl) savedEl.textContent = `${savedPct}%`;
+
+      const fillEl = document.getElementById(`meter-fill`);
+      if (fillEl) {
+        fillEl.className = `meter-fill ${stateInfo.cls}`;
+        fillEl.style.width = `${barWidth.toFixed(1)}%`;
+      }
+
+      const pb = document.getElementById(`meter-progressbar`);
+      if (pb) pb.setAttribute(`aria-valuenow`, String(Math.min(TOKEN_LIMIT, tokens)));
+
+      const diagEl = document.getElementById(`meter-diagnosis`);
+      if (diagEl) diagEl.textContent = stateInfo.diag;
+    }
+
+    function setStage(stageNum) {
+      appState.activeStage = stageNum;
+      for (let i = 1; i <= 3; i++) {
+        const sec = document.getElementById(`stage-${i}`);
+        const tab = document.getElementById(`tab-stage-${i}`);
+        if (sec) sec.classList.toggle(`is-active`, i === stageNum);
+        if (tab) tab.classList.toggle(`is-active`, i === stageNum);
+      }
+      if (stageNum === 1) renderStage1();
+      if (stageNum === 2) renderStage2();
+      if (stageNum === 3) renderStage3();
+      updateMonitor();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function updateStepperBadges() {
+      const b1 = document.getElementById(`badge-stage-1`);
+      if (b1) b1.textContent = `${appState.stage1ActiveIds.length} / ${BLOCKS.length} activos`;
+
+      const classifiedCount = Object.keys(appState.stage2Choices).length;
+      const b2 = document.getElementById(`badge-stage-2`);
+      if (b2) b2.textContent = `${classifiedCount} / ${BLOCKS.length} clasificados`;
+
+      const b3 = document.getElementById(`badge-stage-3`);
+      if (b3) {
+        const evalData = computeStage3Evaluation();
+        b3.textContent = `${evalData.integrityPct}% integridad`;
+      }
+    }
+
+    function setStage1Filter(filterVal) {
+      stage1Filter = filterVal;
+      const buttons = document.querySelectorAll(`[id^="filter-"]`);
+      buttons.forEach(function (btn) {
+        btn.classList.toggle(`is-active`, btn.id === `filter-${filterVal}`);
+      });
+      renderStage1();
+    }
+
+    function toggleStage1Block(blockId) {
+      const idx = appState.stage1ActiveIds.indexOf(blockId);
+      if (idx === -1) {
+        appState.stage1ActiveIds.push(blockId);
+      } else {
+        appState.stage1ActiveIds.splice(idx, 1);
+      }
+      renderStage1();
+      updateMonitor();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function applyStage1Preset(preset) {
+      if (preset === `all`) {
+        appState.stage1ActiveIds = BLOCKS.map(function (b) { return b.id; });
+      } else if (preset === `essential`) {
+        appState.stage1ActiveIds = BLOCKS.filter(function (b) {
+          return b.optimal === `imprescindible` || b.optimal === `util`;
+        }).map(function (b) { return b.id; });
+      } else {
+        appState.stage1ActiveIds = [];
+      }
+      renderStage1();
+      updateMonitor();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function renderStage1() {
+      const container = document.getElementById(`stage1-blocks`);
+      if (!container) return;
+
+      const filtered = BLOCKS.filter(function (b) {
+        return stage1Filter === `todos` || b.type === stage1Filter;
+      });
+
+      let html = ``;
+      filtered.forEach(function (b) {
+        const isOn = appState.stage1ActiveIds.indexOf(b.id) !== -1;
+        html += `
+          <article class="block-card ${isOn ? `is-on` : `is-off`}">
+            <div class="block-head">
+              <div class="block-title-wrap">
+                <div class="block-meta-row">
+                  <span class="type-tag">${b.type}</span>
+                  <span class="token-pill">${b.tokens} tokens</span>
+                </div>
+                <h3 class="block-title">${b.title}</h3>
+              </div>
+              <button
+                type="button"
+                class="switch-btn"
+                role="switch"
+                aria-checked="${isOn ? `true` : `false`}"
+                onclick="toggleStage1Block('${b.id}')">
+                <span>${isOn ? `ENCENDIDO` : `APAGADO`}</span>
+                <span class="switch-dot" aria-hidden="true"></span>
+              </button>
+            </div>
+            <p class="block-snippet">${b.snippet}</p>
+          </article>
+        `;
+      });
+      container.innerHTML = html;
+
+      renderStage1Breakdown();
+    }
+
+    function renderStage1Breakdown() {
+      const container = document.getElementById(`stage1-breakdown`);
+      if (!container) return;
+
+      const types = [`Instrucciones`, `Antecedentes`, `Ejemplos de casos`, `Reglamentos obsoletos`, `Saludos`, `Confirmaciones`];
+      const totalActive = sumTokensForIds(appState.stage1ActiveIds);
+
+      let html = ``;
+      types.forEach(function (typeName) {
+        let typeMax = 0;
+        let typeCurrent = 0;
+        BLOCKS.forEach(function (b) {
+          if (b.type === typeName) {
+            typeMax += b.tokens;
+            if (appState.stage1ActiveIds.indexOf(b.id) !== -1) {
+              typeCurrent += b.tokens;
+            }
+          }
+        });
+        const sharePct = totalActive > 0 ? Math.round((typeCurrent / totalActive) * 100) : 0;
+        const barPct = typeMax > 0 ? Math.round((typeCurrent / typeMax) * 100) : 0;
+        html += `
+          <div class="breakdown-row">
+            <div class="breakdown-head">
+              <span>${typeName}</span>
+              <span style="font-family: var(--font-label); font-variant-numeric: tabular-nums;">${typeCurrent} / ${typeMax} tok (${sharePct}%)</span>
+            </div>
+            <div class="breakdown-bar-bg">
+              <div class="breakdown-bar-fill" style="width: ${barPct}%;"></div>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function chooseStage2Category(blockId, categoryKey) {
+      appState.stage2Choices[blockId] = categoryKey;
+      renderStage2();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function autoCompleteRemainingStage2() {
+      BLOCKS.forEach(function (b) {
+        if (!appState.stage2Choices[b.id]) {
+          appState.stage2Choices[b.id] = b.optimal;
+        }
+      });
+      renderStage2();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function applyClassificationAndGoToStage3() {
+      syncStage3FromStage2();
+      setStage(3);
+    }
+
+    function renderStage2() {
+      const container = document.getElementById(`stage2-list`);
+      if (!container) return;
+
+      let classified = 0;
+      let correct = 0;
+      let html = ``;
+
+      appState.stage2Order.forEach(function (blockId, idx) {
+        const b = getBlockById(blockId);
+        if (!b) return;
+        const chosen = appState.stage2Choices[b.id] || null;
+        if (chosen) {
+          classified++;
+          if (chosen === b.optimal) correct++;
+        }
+
+        const optOrder = appState.stage2OptionOrders[b.id] || CATEGORY_KEYS;
+        let cardClass = `classify-card`;
+        if (chosen) {
+          cardClass += chosen === b.optimal ? ` is-correct` : ` is-wrong`;
+        }
+
+        let optionsHtml = ``;
+        optOrder.forEach(function (catKey) {
+          const meta = CATEGORY_META[catKey];
+          const isSel = chosen === catKey;
+          optionsHtml += `
+            <button
+              type="button"
+              class="opt-btn ${isSel ? `is-selected` : ``}"
+              onclick="chooseStage2Category('${b.id}', '${catKey}')">
+              <span>${meta.label}</span>
+              <span class="opt-sub">${meta.hint}</span>
+            </button>
+          `;
+        });
+
+        let feedbackHtml = ``;
+        if (chosen) {
+          const optMeta = CATEGORY_META[b.optimal];
+          if (chosen === b.optimal) {
+            feedbackHtml = `
+              <div class="feedback-strip fb-ok">
+                <strong>Clasificación acertada (${optMeta.label}):</strong> ${b.rationale}
+              </div>
+            `;
+          } else {
+            feedbackHtml = `
+              <div class="feedback-strip fb-warn">
+                <strong>Criterio sugerido — ${optMeta.label}:</strong> ${b.rationale} Puedes ajustar tu elección si lo deseas.
+              </div>
+            `;
+          }
+        }
+
+        html += `
+          <article class="${cardClass}">
+            <div class="block-head">
+              <div class="block-title-wrap">
+                <div class="block-meta-row">
+                  <span class="label">Elemento ${String(idx + 1).padStart(2, `0`)}</span>
+                  <span class="type-tag">${b.type}</span>
+                  <span class="token-pill">${b.tokens} tokens</span>
+                </div>
+                <h3 class="block-title">${b.title}</h3>
+              </div>
+            </div>
+            <p class="block-snippet">${b.snippet}</p>
+            <div class="option-row" role="group" aria-label="Categoría para ${b.title}">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      const scorePill = document.getElementById(`stage2-score-pill`);
+      if (scorePill) {
+        scorePill.textContent = `Progreso: ${classified} / ${BLOCKS.length} · Aciertos: ${correct}`;
+      }
+    }
+
+    function syncStage3FromStage2() {
+      const nextIds = [];
+      BLOCKS.forEach(function (b) {
+        const chosen = appState.stage2Choices[b.id];
+        if (chosen === `imprescindible` || chosen === `util`) {
+          nextIds.push(b.id);
+        } else if (!chosen && appState.stage1ActiveIds.indexOf(b.id) !== -1) {
+          nextIds.push(b.id);
+        }
+      });
+      appState.stage3IncludedIds = nextIds;
+      appState.stage3Source = `stage2`;
+      if (appState.activeStage === 3) {
+        renderStage3();
+        updateMonitor();
+        updateStepperBadges();
+      }
+      saveState();
+    }
+
+    function syncStage3FromStage1() {
+      appState.stage3IncludedIds = appState.stage1ActiveIds.slice();
+      appState.stage3Source = `stage1`;
+      if (appState.activeStage === 3) {
+        renderStage3();
+        updateMonitor();
+        updateStepperBadges();
+      }
+      saveState();
+    }
+
+    function syncStage3FromOptimal() {
+      appState.stage3IncludedIds = BLOCKS.filter(function (b) {
+        return b.optimal === `imprescindible` || b.optimal === `util`;
+      }).map(function (b) { return b.id; });
+      appState.stage3Source = `optimal`;
+      if (appState.activeStage === 3) {
+        renderStage3();
+        updateMonitor();
+        updateStepperBadges();
+      }
+      saveState();
+    }
+
+    function toggleStage3Block(blockId) {
+      const idx = appState.stage3IncludedIds.indexOf(blockId);
+      if (idx === -1) {
+        appState.stage3IncludedIds.push(blockId);
+      } else {
+        appState.stage3IncludedIds.splice(idx, 1);
+      }
+      renderStage3();
+      updateMonitor();
+      updateStepperBadges();
+      saveState();
+    }
+
+    function computeStage3Evaluation() {
+      const included = appState.stage3IncludedIds;
+      const tokens = sumTokensForIds(included);
+      const efficiencyPct = Math.max(0, Math.round(((BASELINE_TOKENS - tokens) / BASELINE_TOKENS) * 100));
+
+      let impKept = 0;
+      let utilKept = 0;
+      let hasObsolete = false;
+      const missingImpTitles = [];
+
+      BLOCKS.forEach(function (b) {
+        const isIn = included.indexOf(b.id) !== -1;
+        if (b.optimal === `imprescindible`) {
+          if (isIn) impKept++;
+          else missingImpTitles.push(b.title);
+        } else if (b.optimal === `util` && isIn) {
+          utilKept++;
+        } else if (b.id === `reglamento_2023` && isIn) {
+          hasObsolete = true;
+        }
+      });
+
+      // 80 points for 3 imprescindibles, 20 points for 2 utiles, -15 conflict penalty if obsolete rule included
+      let rawIntegrity = (impKept / 3) * 80 + (utilKept / 2) * 20 - (hasObsolete ? 15 : 0);
+      const integrityPct = Math.max(0, Math.min(100, Math.round(rawIntegrity)));
+
+      let verdictTitle = ``;
+      let verdictText = ``;
+      let verdictColor = `var(--primary)`;
+
+      if (impKept < 3) {
+        verdictTitle = `Integridad comprometida: faltan datos imprescindibles`;
+        verdictText = `Aunque hayas reducido tokens, faltan ${3 - impKept} bloque(s) críticos (${missingImpTitles.join(`, `)}). La IA podría inventar cifras o incumplir la estructura exigida.`;
+        verdictColor = `var(--error)`;
+      } else if (hasObsolete) {
+        verdictTitle = `Conflicto normativo detectado`;
+        verdictText = `Conservas todos los datos críticos, pero incluiste el reglamento derogado de 2023. Retíralo para evitar contradicciones con las tarifas vigentes.`;
+        verdictColor = `var(--warning-bar)`;
+      } else if (tokens > 1275) {
+        verdictTitle = `Funcional pero saturado (>85% de capacidad)`;
+        verdictText = `Toda la información crítica está presente, pero el contexto supera los 1.275 tokens por exceso de redundancias o cortesías. Depura los bloques prescindibles.`;
+        verdictColor = `var(--error)`;
+      } else if (efficiencyPct >= 40 && integrityPct >= 80 && tokens < 900) {
+        verdictTitle = `Equilibrio óptimo alcanzado`;
+        verdictText = `Redujiste el consumo en un ${efficiencyPct}% manteniendo el 100% de los criterios imprescindibles dentro de la zona verde (<900 tokens).`;
+        verdictColor = `var(--positive)`;
+      } else {
+        verdictTitle = `Equilibrio aceptable con margen de mejora`;
+        verdictText = `Conservas las reglas clave, aunque aún puedes ganar margen libre eliminando bloques redundantes o reduciendo ejemplos duplicados.`;
+        verdictColor = `var(--warning-bar)`;
+      }
+
+      return {
+        tokens: tokens,
+        efficiencyPct: efficiencyPct,
+        integrityPct: integrityPct,
+        impKept: impKept,
+        utilKept: utilKept,
+        hasObsolete: hasObsolete,
+        missingImpTitles: missingImpTitles,
+        verdictTitle: verdictTitle,
+        verdictText: verdictText,
+        verdictColor: verdictColor
+      };
+    }
+
+    function renderStage3() {
+      const ev = computeStage3Evaluation();
+
+      const effVal = document.getElementById(`s3-efficiency-val`);
+      if (effVal) effVal.textContent = `${ev.efficiencyPct}%`;
+
+      const intVal = document.getElementById(`s3-integrity-val`);
+      if (intVal) intVal.textContent = `${ev.integrityPct}%`;
+
+      const vBox = document.getElementById(`s3-verdict-box`);
+      if (vBox) vBox.style.borderLeftColor = ev.verdictColor;
+
+      const vTitle = document.getElementById(`s3-verdict-title`);
+      if (vTitle) vTitle.textContent = ev.verdictTitle;
+
+      const vText = document.getElementById(`s3-verdict-text`);
+      if (vText) vText.textContent = ev.verdictText;
+
+      const summaryEl = document.getElementById(`s3-blocks-summary`);
+      if (summaryEl) {
+        summaryEl.textContent = `${appState.stage3IncludedIds.length} / ${BLOCKS.length} bloques · ${ev.tokens.toLocaleString(`es-ES`)} tokens`;
+      }
+
+      // Render assembly toggle list
+      const listEl = document.getElementById(`stage3-assembly-list`);
+      if (listEl) {
+        let html = ``;
+        BLOCKS.forEach(function (b) {
+          const isIn = appState.stage3IncludedIds.indexOf(b.id) !== -1;
+          const userCat = appState.stage2Choices[b.id];
+          const catLabel = userCat ? CATEGORY_META[userCat].label : `Sin clasificar`;
+          html += `
+            <div class="assembly-item ${isIn ? `is-included` : ``}">
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);">
+                  <span style="font-weight: 600; font-size: 0.875rem;">${b.title}</span>
+                  <span class="type-tag">${catLabel}</span>
+                </div>
+                <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">${b.type} · ${b.tokens} tokens</span>
+              </div>
+              <button
+                type="button"
+                class="assembly-check-btn"
+                aria-pressed="${isIn ? `true` : `false`}"
+                onclick="toggleStage3Block('${b.id}')">
+                ${isIn ? `Incluido` : `Excluido`}
+              </button>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html;
+      }
+
+      // Update Quadrant SVG point
+      const dot = document.getElementById(`quadrant-dot`);
+      const dotLabel = document.getElementById(`quadrant-dot-label`);
+      if (dot && dotLabel) {
+        const cx = 44 + (ev.efficiencyPct / 100) * 296;
+        const cy = 206 - (ev.integrityPct / 100) * 190;
+        dot.setAttribute(`cx`, cx.toFixed(1));
+        dot.setAttribute(`cy`, cy.toFixed(1));
+        const labelX = cx > 260 ? cx - 48 : cx + 10;
+        const labelY = cy < 32 ? cy + 14 : cy - 8;
+        dotLabel.setAttribute(`x`, labelX.toFixed(1));
+        dotLabel.setAttribute(`y`, labelY.toFixed(1));
+        dotLabel.textContent = `${ev.efficiencyPct}% / ${ev.integrityPct}%`;
+      }
+
+      // Render prompt preview
+      const previewEl = document.getElementById(`s3-preview`);
+      if (previewEl) {
+        if (appState.stage3IncludedIds.length === 0) {
+          previewEl.textContent = `No hay bloques incluidos. Selecciona al menos las instrucciones y antecedentes imprescindibles para generar un contexto útil.`;
+        } else {
+          const lines = [];
+          BLOCKS.forEach(function (b) {
+            if (appState.stage3IncludedIds.indexOf(b.id) !== -1) {
+              lines.push(`[${b.type.toUpperCase()} — ${b.tokens} tok]\n${b.snippet}`);
+            }
+          });
+          previewEl.textContent = lines.join(`\n\n`);
+        }
+      }
+
+      // Update Final Evaluation Sheet
+      renderFinalReport(ev);
+    }
+
+    function renderFinalReport(ev) {
+      const dateEl = document.getElementById(`report-date`);
+      if (dateEl) {
+        const now = new Date();
+        dateEl.textContent = now.toLocaleDateString(`es-ES`, { year: `numeric`, month: `short`, day: `numeric` });
+      }
+
+      const pctLimit = Math.round((ev.tokens / TOKEN_LIMIT) * 100);
+      const tEl = document.getElementById(`rep-tokens`);
+      if (tEl) tEl.textContent = `${ev.tokens.toLocaleString(`es-ES`)} tokens (${pctLimit}%)`;
+
+      const eEl = document.getElementById(`rep-efficiency`);
+      if (eEl) eEl.textContent = `${ev.efficiencyPct}% de ahorro`;
+
+      const iEl = document.getElementById(`rep-integrity`);
+      if (iEl) iEl.textContent = `${ev.integrityPct}% (${ev.impKept}/3 críticos, ${ev.utilKept}/2 útiles)`;
+
+      let s2Correct = 0;
+      const s2Total = Object.keys(appState.stage2Choices).length;
+      BLOCKS.forEach(function (b) {
+        if (appState.stage2Choices[b.id] === b.optimal) s2Correct++;
+      });
+      const s2El = document.getElementById(`rep-stage2`);
+      if (s2El) s2El.textContent = `${s2Correct} / ${BLOCKS.length} aciertos (${s2Total} respondidos)`;
+
+      const recEl = document.getElementById(`rep-recommendations`);
+      if (recEl) {
+        const recs = [];
+        if (ev.missingImpTitles.length > 0) {
+          recs.push(`Incorpora los bloques críticos omitidos (${ev.missingImpTitles.join(`, `)}) para evitar que la IA complete vacíos por intuición.`);
+        }
+        if (ev.hasObsolete) {
+          recs.push(`Retira el reglamento de 2023: una regla obsoleta en el contexto compite directamente con las instrucciones vigentes.`);
+        }
+        recs.push(`Separa las instrucciones permanentes (rol y reglas) de los datos variables de cada proyecto en una carpeta o archivo propio.`);
+        recs.push(`Conserva una única fuente vigente por criterio y elimina saludos o confirmaciones intermedias antes de continuar en un chat nuevo.`);
+
+        recEl.innerHTML = `<strong>Recomendaciones operativas:</strong><ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg);">${recs.map(function (r) { return `<li>${r}</li>`; }).join(``)}</ul>`;
+      }
+    }
+
+    function buildPlainTextReport() {
+      const ev = computeStage3Evaluation();
+      const pctLimit = Math.round((ev.tokens / TOKEN_LIMIT) * 100);
+      let s2Correct = 0;
+      BLOCKS.forEach(function (b) {
+        if (appState.stage2Choices[b.id] === b.optimal) s2Correct++;
+      });
+
+      const includedNames = [];
+      const excludedNames = [];
+      BLOCKS.forEach(function (b) {
+        if (appState.stage3IncludedIds.indexOf(b.id) !== -1) {
+          includedNames.push(`- [+] ${b.title} (${b.tokens} tok)`);
+        } else {
+          excludedNames.push(`- [-] ${b.title} (${b.tokens} tok)`);
+        }
+      });
+
+      return [
+        `WEBINARIA · ENCUENTRO AUTOMATIZACIÓN`,
+        `FICHA DE EVALUACIÓN — SIMULADOR DE TOKENS Y LÍMITES DE CONTEXTO`,
+        `================================================================`,
+        `Escenario: Propuesta y presupuesto · Proyecto 01 (Cliente García)`,
+        `Límite didáctico de contexto: 1.500 tokens`,
+        ``,
+        `RESULTADOS DE LA SIMULACIÓN`,
+        `- Consumo inicial (sin depurar): 1.680 tokens (112%)`,
+        `- Consumo ensamblado final: ${ev.tokens} tokens (${pctLimit}%)`,
+        `- Eficiencia de tokens (reducción): ${ev.efficiencyPct}%`,
+        `- Integridad de información crítica: ${ev.integrityPct}% (${ev.impKept}/3 imprescindibles, ${ev.utilKept}/2 útiles)`,
+        `- Clasificación táctica (Etapa 2): ${s2Correct} / ${BLOCKS.length} aciertos`,
+        `- Veredicto: ${ev.verdictTitle}`,
+        `  ${ev.verdictText}`,
+        ``,
+        `BLOQUES INCLUIDOS (${includedNames.length}):`,
+        includedNames.length ? includedNames.join(`\n`) : `- Ninguno`,
+        ``,
+        `BLOQUES EXCLUIDOS (${excludedNames.length}):`,
+        excludedNames.length ? excludedNames.join(`\n`) : `- Ninguno`,
+        ``,
+        `Nota: Los tokens mostrados son estimaciones didácticas. La cantidad real puede variar según el modelo, el contenido y su método de tokenización.`
+      ].join(`\n`);
+    }
+
+    function showActionNotice(msg) {
+      const el = document.getElementById(`action-feedback`);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add(`is-visible`);
+    }
+
+    function copyReportToClipboard() {
+      const text = buildPlainTextReport();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showActionNotice(`Resumen copiado al portapapeles correctamente.`);
+        }).catch(function () {
+          fallbackCopyText(text);
+        });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `absolute`;
+      ta.style.left = `-9999px`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        showActionNotice(`Resumen copiado al portapapeles correctamente.`);
+      } catch (e) {
+        showActionNotice(`No se pudo copiar automáticamente; utiliza la descarga en .txt.`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadReportTxt() {
+      const text = buildPlainTextReport();
+      const filename = `reporte-contexto-webinaria.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showActionNotice(`Reporte descargado como ${filename}.`);
+        return;
+      }
+      const blob = new Blob([text], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showActionNotice(`Reporte descargado como ${filename}.`);
+    }
+
+    function printEvaluation() {
+      showActionNotice(`Abriendo cuadro de impresión del navegador…`);
+      window.print();
+    }
+
+    function handleResetSimulation(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-danger-outline`);
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `Confirmar reinicio (clic de nuevo)`;
+        showActionNotice(`Vuelve a pulsar «Confirmar reinicio» para restablecer todas las etapas y barajar nuevamente las opciones.`);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.classList.add(`btn-danger-outline`);
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8a6 6 0 1 1 1.8 4.3M2 12V8h4"/></svg> Reiniciar simulación`;
+
+      appState = createInitialState();
+      stage1Filter = `todos`;
+      setStage1Filter(`todos`);
+      setStage(1);
+      showActionNotice(`Simulación reiniciada con un nuevo orden aleatorio en Etapa 2.`);
+    }
+
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore persistence errors in standalone preview
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.version === 1 && Array.isArray(saved.stage1ActiveIds)) {
+            appState = saved;
+          }
+        } catch (err) {
+          // Fallback to fresh randomized initial state
+        }
+      }
+      setStage(appState.activeStage || 1);
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
