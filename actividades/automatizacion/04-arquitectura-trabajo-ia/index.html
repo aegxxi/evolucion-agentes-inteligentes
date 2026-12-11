@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Arquitectura de trabajo con IA — Diseñador visual de flujos de trabajo</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic & interaction tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e4a00;
+      --warning-container: #fff1cc;
+      --error-container: #fff1f1;
+      --role-person-bg: #d9fbfb;
+      --role-ai-bg: #d0e2ff;
+      --role-mixed-bg: #e8daff;
+      --focus: #0f62fe;
+      --primary-hover: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography & Utilities */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .brand-logo-box {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-container);
+      border-left: var(--indicator);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+    }
+
+    .brand-logo {
+      display: block;
+      height: 32px;
+      width: auto;
+    }
+
+    .brand-logo-svg {
+      display: block;
+      height: 32px;
+      width: auto;
+    }
+
+    .brand-logo-svg[hidden] {
+      display: none;
+    }
+
+    .header-title {
+      font-size: var(--display-size);
+    }
+
+    .header-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .header-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .metric-tile.is-valid {
+      border-bottom: 2px solid var(--positive);
+    }
+    .metric-tile.is-warn {
+      border-bottom: 2px solid var(--warning);
+    }
+    .metric-tile.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1.25;
+      margin-top: var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Concept Strip */
+    .concept-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+    .concept-strip p {
+      margin: 0;
+      max-width: 75ch;
+      color: var(--on-surface);
+    }
+
+    /* Task Selector & Metadata Bar */
+    .task-config {
+      display: grid;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    .meta-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .carbon-input, .carbon-select, .carbon-textarea {
+      width: 100%;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer .carbon-input, .layer .carbon-select, .layer .carbon-textarea {
+      background: var(--background);
+    }
+    .carbon-input, .carbon-select {
+      height: 44px;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .carbon-input.has-error, .carbon-textarea.has-error {
+      border-bottom: 2px solid var(--error);
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left: 5-Stage Builder */
+    .builder-col {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .stage-nav-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      background: var(--outline-variant);
+      border: var(--rule);
+    }
+
+    .stage-nav-btn {
+      background: var(--background);
+      border: 0;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .stage-nav-btn:hover {
+      background: var(--surface-container);
+    }
+    .stage-nav-btn.is-active {
+      background: var(--surface-container);
+      border-bottom: var(--indicator);
+    }
+    .stage-nav-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .stage-nav-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .stage-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .stage-card.is-active {
+      border-left: 3px solid var(--primary);
+    }
+    .stage-card.has-issue {
+      border-left: 3px solid var(--error);
+    }
+    .stage-card.has-warning {
+      border-left: 3px solid var(--warning);
+    }
+
+    .stage-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .stage-heading-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .stage-num-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 2px 6px;
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    .stage-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .stage-question {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Role Selector */
+    .role-selector {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--rule);
+    }
+    .role-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .role-btn + .role-btn {
+      border-left: var(--rule);
+    }
+    .role-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .role-btn[data-role="Persona"].is-selected {
+      background: var(--role-person-bg);
+      color: var(--on-surface);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--data-3);
+    }
+    .role-btn[data-role="IA"].is-selected {
+      background: var(--role-ai-bg);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--data-1);
+    }
+    .role-btn[data-role="Mixto"].is-selected {
+      background: var(--role-mixed-bg);
+      color: var(--on-surface);
+      font-weight: 600;
+      box-shadow: inset 0 -2px 0 var(--data-2);
+    }
+
+    .hint-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .hint-chip {
+      min-height: 32px;
+      padding: 2px var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hint-chip:hover {
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+
+    .stage-feedback {
+      font-size: 0.8125rem;
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+    }
+    .stage-feedback.is-error {
+      background: var(--error-container);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }
+    .stage-feedback.is-warning {
+      background: var(--warning-container);
+      color: var(--warning);
+      border-left: 3px solid var(--warning);
+    }
+
+    /* Right Column: Diagram, Consistency, Technical Summary */
+    .preview-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .panel-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+      font-size: 0.8125rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--on-surface);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+    }
+    .swatch-person { background: var(--data-3); }
+    .swatch-ai { background: var(--data-1); }
+    .swatch-mixed { background: var(--data-2); }
+
+    /* Diagram Container */
+    .diagram-frame {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 320px;
+      overflow-x: auto;
+    }
+
+    .workflow-svg {
+      width: 100%;
+      height: auto;
+      min-width: 620px;
+      display: block;
+    }
+
+    .svg-node {
+      cursor: pointer;
+    }
+    .svg-node:focus-visible {
+      outline: 2px solid var(--focus);
+    }
+    .svg-node:hover .svg-node-bg {
+      fill: var(--surface-container-high);
+    }
+
+    .dependency-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .dep-item {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+    .dep-item strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Validation List */
+    .validation-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .validation-item {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      font-size: 0.875rem;
+    }
+    .validation-item.is-ok {
+      border-left-color: var(--positive);
+    }
+    .validation-item.is-warn {
+      border-left-color: var(--warning);
+    }
+    .validation-item.is-error {
+      border-left-color: var(--error);
+    }
+    .val-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .val-icon.is-ok { color: var(--positive); }
+    .val-icon.is-warn { color: var(--warning); }
+    .val-icon.is-error { color: var(--error); }
+
+    .maturity-banner {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Summary & Export */
+    .summary-tabs {
+      display: flex;
+      border-bottom: var(--rule);
+      gap: var(--space-md);
+    }
+    .summary-tab {
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+    }
+    .summary-tab:hover {
+      color: var(--on-surface);
+    }
+    .summary-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .summary-output {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-carbon {
+      height: 44px;
+      padding: 0 var(--space-lg) 0 var(--space-md);
+      border-radius: 0;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    .inline-status {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--positive);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--positive-container);
+    }
+    .inline-status[hidden] {
+      display: none;
+    }
+
+    /* Footer Glossary & Reflection */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .glossary-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 2px solid var(--outline-variant);
+    }
+    .glossary-card h3 {
+      margin: 0 0 var(--space-xs) 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+    .glossary-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Container & Responsive Queries */
+    .preview-container { container-type: inline-size; }
+    @container (max-width: 560px) {
+      .dependency-strip { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .site-header {
+        grid-template-columns: 1fr;
+      }
+      .meta-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .header-metrics {
+        grid-template-columns: 1fr;
+      }
+      .stage-nav-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .task-config .preset-row,
+      .stage-nav-strip,
+      .hint-chips,
+      .action-bar,
+      .summary-tabs {
+        display: none !important;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .summary-output {
+        max-height: none;
+        overflow: visible;
+      }
+      .diagram-frame {
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="site-header">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-logo-box">
+            <img
+              id="inst-logo"
+              class="brand-logo"
+              src="assets/logo-webinaria.svg"
+              alt="Logotipo institucional de WebinarIA"
+              onerror="handleLogoFallback()"
+            >
+            <svg
+              id="inst-logo-fallback"
+              class="brand-logo-svg"
+              viewBox="0 0 154 36"
+              width="154"
+              height="36"
+              role="img"
+              aria-label="WebinarIA"
+              hidden
+            >
+              <rect x="1" y="4" width="28" height="28" fill="var(--primary)"></rect>
+              <rect x="7" y="10" width="7" height="7" fill="var(--on-primary)"></rect>
+              <rect x="16" y="10" width="7" height="7" fill="var(--primary-container)"></rect>
+              <rect x="7" y="19" width="16" height="7" fill="var(--on-primary)"></rect>
+              <line x1="35" y1="6" x2="35" y2="30" stroke="var(--outline-variant)" stroke-width="1"></line>
+              <text x="43" y="21" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="var(--on-surface)">WebinarIA</text>
+              <text x="43" y="30" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="500" letter-spacing="0.8" fill="var(--on-surface-variant)">AUTOMATIZACIÓN</text>
+            </svg>
+          </div>
+          <span class="label">Encuentro Automatización · Herramienta práctica</span>
+        </div>
+        <h1 class="headline header-title">Arquitectura de trabajo con <strong>IA</strong></h1>
+        <p class="header-subtitle">Diseñador visual de flujos de trabajo en 5 etapas. Estructurá una tarea profesional, definí responsabilidades entre persona e IA, validá su consistencia y exportá la ficha técnica.</p>
+      </div>
+
+      <div class="header-metrics" aria-label="Indicadores del flujo">
+        <div class="metric-tile key-tile">
+          <p class="label">Etapas completas</p>
+          <div id="metric-stages" class="metric-value">0 / 5</div>
+        </div>
+        <div class="metric-tile">
+          <p class="label">Control humano</p>
+          <div id="metric-control" class="metric-value">Pendiente</div>
+        </div>
+        <div id="metric-status-tile" class="metric-tile">
+          <p class="label">Consistencia</p>
+          <div id="metric-status" class="metric-value">En revisión</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONCEPT FRAMING -->
+    <section class="concept-strip" aria-label="Principio de diseño">
+      <p><strong>Principio clave:</strong> antes de automatizar una tarea con IA o crear una Skill, es necesario comprender qué información necesita, qué instrucciones la orientan, qué parte realiza la IA, cómo se valida el resultado y cuál es el entregable final.</p>
+      <span class="label" id="active-preset-tag">Plantilla de referencia activa</span>
+    </section>
+
+    <!-- STEP 1: TASK SELECTION & METADATA -->
+    <section class="task-config" aria-labelledby="task-section-heading">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm);">
+        <h2 id="task-section-heading" class="section-title">1. Seleccioná una tarea ejemplo o creá la tuya</h2>
+        <span class="label">Paso inicial</span>
+      </div>
+
+      <div id="preset-buttons" class="preset-row" role="group" aria-label="Tareas profesionales de ejemplo"></div>
+
+      <div class="meta-fields">
+        <div class="field-group">
+          <label class="field-label" for="task-name">Nombre de la tarea profesional</label>
+          <input
+            id="task-name"
+            class="carbon-input"
+            type="text"
+            maxlength="120"
+            oninput="updateTaskMeta('name', this.value)"
+          >
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="task-area">Área o contexto laboral</label>
+          <input
+            id="task-area"
+            class="carbon-input"
+            type="text"
+            maxlength="80"
+            oninput="updateTaskMeta('area', this.value)"
+          >
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="task-risk">Impacto / riesgo de la tarea</label>
+          <select id="task-risk" class="carbon-select" onchange="updateTaskMeta('risk', this.value)">
+            <option value="Bajo">Bajo (uso interno o borrador)</option>
+            <option value="Medio">Medio (documentos de trabajo)</option>
+            <option value="Alto">Alto (clientes, cifras o envíos)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN ASYMMETRIC WORKSPACE -->
+    <main class="workspace-grid">
+      <!-- LEFT COLUMN: 5-STAGE CONSTRUCTOR -->
+      <section class="builder-col" aria-labelledby="builder-heading">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm);">
+          <h2 id="builder-heading" class="section-title">2. Constructor de las 5 etapas</h2>
+          <span class="label">Definición + responsable</span>
+        </div>
+
+        <nav class="stage-nav-strip" aria-label="Navegación rápida entre etapas">
+          <button type="button" class="stage-nav-btn is-active" data-nav-stage="input" onclick="focusStage('input')">
+            <span class="stage-nav-num">01</span>
+            <span class="stage-nav-name">Entrada</span>
+          </button>
+          <button type="button" class="stage-nav-btn" data-nav-stage="instructions" onclick="focusStage('instructions')">
+            <span class="stage-nav-num">02</span>
+            <span class="stage-nav-name">Instrucciones</span>
+          </button>
+          <button type="button" class="stage-nav-btn" data-nav-stage="processing" onclick="focusStage('processing')">
+            <span class="stage-nav-num">03</span>
+            <span class="stage-nav-name">Procesamiento</span>
+          </button>
+          <button type="button" class="stage-nav-btn" data-nav-stage="validation" onclick="focusStage('validation')">
+            <span class="stage-nav-num">04</span>
+            <span class="stage-nav-name">Validación</span>
+          </button>
+          <button type="button" class="stage-nav-btn" data-nav-stage="output" onclick="focusStage('output')">
+            <span class="stage-nav-num">05</span>
+            <span class="stage-nav-name">Resultado</span>
+          </button>
+        </nav>
+
+        <div id="stages-container" class="builder-col"></div>
+      </section>
+
+      <!-- RIGHT COLUMN: DIAGRAM + CONSISTENCY + SUMMARY -->
+      <aside class="preview-col preview-container" aria-label="Diagrama, validaciones y resumen">
+        <!-- A. Dynamic Flowchart -->
+        <section class="panel-box" aria-labelledby="diagram-heading">
+          <div class="panel-header">
+            <div>
+              <p class="label">Representación visual dinámica</p>
+              <h2 id="diagram-heading" class="section-title">Diagrama interconectado del flujo</h2>
+            </div>
+            <div class="legend-row" aria-label="Leyenda de responsables">
+              <span class="legend-item"><span class="legend-swatch swatch-person"></span>Persona</span>
+              <span class="legend-item"><span class="legend-swatch swatch-ai"></span>IA</span>
+              <span class="legend-item"><span class="legend-swatch swatch-mixed"></span>Mixto</span>
+            </div>
+          </div>
+
+          <div class="diagram-frame">
+            <svg
+              id="workflow-svg"
+              class="workflow-svg"
+              viewBox="0 0 760 400"
+              role="img"
+              aria-label="Diagrama de flujo de trabajo con IA en 5 etapas interconectadas"
+            ></svg>
+          </div>
+
+          <div class="dependency-strip" aria-label="Dependencias estructurales del flujo">
+            <div class="dep-item"><strong>Entrada → Procesamiento:</strong><span>provee los insumos verificados sin datos sensibles.</span></div>
+            <div class="dep-item"><strong>Instrucciones → Procesamiento:</strong><span>fija rol, reglas, límites y formato de salida.</span></div>
+            <div class="dep-item"><strong>Validación → Resultado:</strong><span>controla cifras, fuentes y criterio antes de aprobar.</span></div>
+            <div class="dep-item"><strong>Validación ↺ Ajustes:</strong><span>si algo falla, corrige instrucciones o insumos.</span></div>
+          </div>
+        </section>
+
+        <!-- B. Consistency Validations & Maturity -->
+        <section class="panel-box" aria-labelledby="validation-heading">
+          <div class="panel-header">
+            <div>
+              <p class="label">Control metodológico y de seguridad</p>
+              <h2 id="validation-heading" class="section-title">Validación de consistencia</h2>
+            </div>
+            <span id="validation-badge" class="label">Analizando...</span>
+          </div>
+
+          <div id="validation-list" class="validation-list"></div>
+
+          <div id="maturity-banner" class="maturity-banner"></div>
+        </section>
+
+        <!-- C. Technical Summary & Export -->
+        <section class="panel-box" aria-labelledby="summary-heading">
+          <div class="panel-header">
+            <div>
+              <p class="label">Documentación exportable</p>
+              <h2 id="summary-heading" class="section-title">Resumen técnico y base reutilizable</h2>
+            </div>
+          </div>
+
+          <div class="summary-tabs" role="tablist" aria-label="Formato del documento">
+            <button
+              type="button"
+              id="tab-btn-ficha"
+              class="summary-tab is-active"
+              role="tab"
+              aria-selected="true"
+              onclick="setSummaryMode('ficha')"
+            >Ficha técnica del flujo</button>
+            <button
+              type="button"
+              id="tab-btn-skill"
+              class="summary-tab"
+              role="tab"
+              aria-selected="false"
+              onclick="setSummaryMode('skill')"
+            >Base Prompt / SKILL.md</button>
+          </div>
+
+          <pre id="summary-output" class="summary-output" aria-live="polite"></pre>
+
+          <div class="action-bar">
+            <button type="button" class="btn-carbon btn-primary" onclick="copySummary()">
+              <i data-lucide="copy" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>Copiar resumen</span>
+            </button>
+            <button type="button" class="btn-carbon btn-secondary" onclick="downloadSummary()">
+              <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>Descargar .txt</span>
+            </button>
+            <button type="button" class="btn-carbon btn-ghost" onclick="printWorkflow()">
+              <i data-lucide="printer" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>Imprimir</span>
+            </button>
+            <button type="button" id="reset-btn" class="btn-carbon btn-ghost" onclick="resetWorkflow(this)">
+              <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+              <span>Reiniciar</span>
+            </button>
+            <span id="action-status" class="inline-status" hidden></span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- REFERENCE GLOSSARY & REFLECTION -->
+    <section aria-labelledby="glossary-heading">
+      <div style="border-bottom: var(--rule); padding-bottom: var(--space-sm); margin-bottom: var(--space-md);">
+        <p class="label">Marco conceptual del encuentro</p>
+        <h2 id="glossary-heading" class="section-title">De la conversación puntual al sistema reutilizable</h2>
+      </div>
+      <div class="glossary-grid">
+        <article class="glossary-card">
+          <h3>Flujo de trabajo</h3>
+          <p>Secuencia organizada de etapas con entradas, reglas, procesamiento, validación y resultado esperado. Ordena el proceso antes de automatizar.</p>
+        </article>
+        <article class="glossary-card">
+          <h3>Asistente (GPT / Gem)</h3>
+          <p>Configuración especializada con instrucciones previas y archivos de referencia para asistir una tarea repetitiva bajo supervisión.</p>
+        </article>
+        <article class="glossary-card">
+          <h3>Skill (SKILL.md)</h3>
+          <p>Procedimiento reutilizable paso a paso con nombre, descripción disparadora, reglas y controles que un agente carga solo cuando aplica.</p>
+        </article>
+        <article class="glossary-card">
+          <h3>Automatización supervisada</h3>
+          <p>Flujo con disparador, reglas y acciones automáticas (como Make, Zapier o n8n) que mantiene aprobación humana ante impactos críticos.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>WebinarIA · Encuentro Automatización — Arquitectura de trabajo con IA</span>
+      <span>Fuentes: Guía práctica de IA para mejorar tu trabajo y Manual práctico de organización de proyectos y Skills con IA.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const STAGE_META = [
+      {
+        key: 'input',
+        num: '01',
+        title: 'Información de entrada',
+        question: '¿Qué información, archivos o disparador necesita el proceso para comenzar?',
+        placeholder: 'Ejemplo: Notas de la reunión sin datos sensibles, planilla de mediciones en Excel y documento con el pedido del cliente.',
+        hints: [
+          { label: '+ Datos anonimizados', text: 'Verificar que los archivos de entrada no incluyan contraseñas ni datos confidenciales sin autorización.' },
+          { label: '+ Archivos de contexto', text: 'Adjuntar catálogo, tarifas vigentes o documento de referencia actualizado.' }
+        ]
+      },
+      {
+        key: 'instructions',
+        num: '02',
+        title: 'Instrucciones',
+        question: '¿Qué indicaciones orientan a la IA? (Rol, objetivo, contexto, límites y formato)',
+        placeholder: 'Ejemplo: Actuá como analista. Organizá por categorías fijas. Si falta algún dato, preguntá antes de inventar. Entregá en tabla.',
+        hints: [
+          { label: '+ No inventar datos', text: 'Si te falta un dato o cifra, preguntá o marcá "No informado" en vez de inventar.' },
+          { label: '+ Estructura y formato', text: 'Definir rol, objetivo, criterios de calidad y formato de salida exacto (tabla, lista o borrador).' }
+        ]
+      },
+      {
+        key: 'processing',
+        num: '03',
+        title: 'Procesamiento mediante IA',
+        question: '¿Qué trabajo concreto realiza la IA (o en conjunto con la persona) sobre los insumos?',
+        placeholder: 'Ejemplo: Extraer puntos clave, clasificar por prioridad, calcular totales preliminares o redactar un primer borrador estructurado.',
+        hints: [
+          { label: '+ Clasificar y resumir', text: 'Agrupar la información recibida según categorías definidas y extraer pendientes.' },
+          { label: '+ Generar borrador', text: 'Producir un primer documento estructurado aplicando las reglas del contexto.' }
+        ]
+      },
+      {
+        key: 'validation',
+        num: '04',
+        title: 'Validación',
+        question: '¿Qué controles se aplican antes de aceptar el resultado y quién aprueba?',
+        placeholder: 'Ejemplo: Una persona revisa cifras, fechas, responsables y tono antes de aprobar o enviar al destinatario final.',
+        hints: [
+          { label: '+ Control de cifras y fuentes', text: 'Verificar manualmente cálculos, fechas, nombres y coherencia contra los documentos originales.' },
+          { label: '+ Aprobación antes de enviar', text: 'Ningún envío externo, pago o cambio crítico se ejecuta sin aprobación humana explícita.' }
+        ]
+      },
+      {
+        key: 'output',
+        num: '05',
+        title: 'Resultado esperado',
+        question: '¿Qué entregable concreto y verificable se obtiene al finalizar el flujo?',
+        placeholder: 'Ejemplo: Tabla de acuerdos con responsables y fechas lista para compartir, o presupuesto en HTML/Excel aprobado.',
+        hints: [
+          { label: '+ Entregable accionable', text: 'Documento final en formato editable listo para archivo, envío o siguiente etapa.' },
+          { label: '+ Registro de decisiones', text: 'Guardar versión aprobada y anotar criterios aprendidos para futuras ejecuciones.' }
+        ]
+      }
+    ];
+
+    const PRESETS = [
+      {
+        id: 'presupuesto-reforma',
+        label: 'Presupuesto de obra por oficios',
+        taskName: 'Preparación de propuesta y presupuesto de reforma',
+        area: 'Estudio de reformas / Operaciones',
+        risk: 'Alto',
+        stages: {
+          input: {
+            role: 'Persona',
+            text: `Carpeta de proyecto con encargo del cliente, plano del inmueble, planilla de mediciones en Excel y carpeta de contexto (catálogo de acabados, tarifas vigentes y guía de tono).`
+          },
+          instructions: {
+            role: 'Persona',
+            text: `Rol: técnico presupuestador. Organizar capítulos por oficios (derribos, albañilería, fontanería, electricidad, pintura). Incluir suministro y colocación en una sola línea. Si falta un dato, preguntar en vez de inventar.`
+          },
+          processing: {
+            role: 'IA',
+            text: `La IA lee el manual de trabajo (agents.md), cruza mediciones con tarifas del catálogo, solicita aclaraciones pendientes y genera un borrador de presupuesto estructurado más esquema visual.`
+          },
+          validation: {
+            role: 'Mixto',
+            text: `La persona revisa partidas, unidades de medición, contenedores estimados y precios finales; corrige criterios en el chat y consolida las reglas aprendidas para futuros proyectos.`
+          },
+          output: {
+            role: 'Persona',
+            text: `Propuesta lista para el cliente: presupuesto detallado por capítulos en formato HTML y Excel, más registro de criterios actualizados en memoria o Skill reutilizable.`
+          }
+        }
+      },
+      {
+        id: 'minutas-reunion',
+        label: 'Minutas y acuerdos de reunión',
+        taskName: 'Conversión de notas de reunión en lista de acciones',
+        area: 'Coordinación y gestión de equipos',
+        risk: 'Medio',
+        stages: {
+          input: {
+            role: 'Persona',
+            text: `Notas de reunión en texto plano o borrador anonimizado, sin incluir datos personales sensibles ni información confidencial restringida.`
+          },
+          instructions: {
+            role: 'Persona',
+            text: `Organizá las notas en una tabla con cuatro columnas: tarea, responsable, fecha límite y estado. Si algún dato no figura en el texto, escribí "No informado". No inventes responsables ni fechas.`
+          },
+          processing: {
+            role: 'IA',
+            text: `La IA identifica temas tratados, extrae acuerdos explícitos, detecta acciones pendientes y construye la tabla ordenada señalando los campos marcados como "No informado".`
+          },
+          validation: {
+            role: 'Persona',
+            text: `Quien coordinó la reunión verifica que no haya omisiones, confirma los responsables reales, completa las fechas faltantes y valida prioridades.`
+          },
+          output: {
+            role: 'Mixto',
+            text: `Minuta ejecutiva y tabla de seguimiento verificada, lista para distribuir al equipo o registrar en el proyecto de trabajo.`
+          }
+        }
+      },
+      {
+        id: 'registro-solicitudes',
+        label: 'Atención y registro de solicitudes',
+        taskName: 'Clasificación y respuesta inicial a consultas recibidas',
+        area: 'Atención al cliente / Administración',
+        risk: 'Alto',
+        stages: {
+          input: {
+            role: 'Mixto',
+            text: `Formulario de consulta o correo recibido con motivo del pedido, nombre de contacto y categoría preliminar de la solicitud.`
+          },
+          instructions: {
+            role: 'Persona',
+            text: `Actuá como asistente administrativo. Clasificá la consulta por tema y prioridad. Redactá una respuesta cordial usando solo la información oficial vigente; dejá señalado qué debe confirmarse antes de enviar.`
+          },
+          processing: {
+            role: 'IA',
+            text: `La IA verifica si los campos mínimos están completos, asigna categoría y prioridad sugerida, prepara el registro estructurado y redacta un borrador de respuesta.`
+          },
+          validation: {
+            role: 'Persona',
+            text: `Un integrante del equipo revisa el destinatario, confirma datos o plazos pendientes, valida casos sensibles y aprueba manualmente el envío del correo.`
+          },
+          output: {
+            role: 'Mixto',
+            text: `Solicitud registrada correctamente en la planilla de seguimiento y respuesta cordial revisada y enviada al solicitante.`
+          }
+        }
+      },
+      {
+        id: 'continuidad-proyecto',
+        label: 'Traspaso y continuidad de proyecto',
+        taskName: 'Elaboración de informe maestro de continuidad (Handover)',
+        area: 'Gestión de proyectos con IA',
+        risk: 'Medio',
+        stages: {
+          input: {
+            role: 'Persona',
+            text: `Resúmenes operativos de conversaciones previas, lista de archivos vigentes con su versión y registro de decisiones tomadas en el proyecto.`
+          },
+          instructions: {
+            role: 'Persona',
+            text: `Actuá como analista de continuidad. Distinguí hechos comprobados de hipótesis, separá decisiones aprobadas de propuestas y conservá nombres, fechas y versiones exactas. Si un dato no aparece, indicá "No consta".`
+          },
+          processing: {
+            role: 'IA',
+            text: `La IA consolida los avances, detecta posibles contradicciones entre documentos, organiza el estado actual (completado, en curso, bloqueado) y ordena próximos pasos.`
+          },
+          validation: {
+            role: 'Persona',
+            text: `El responsable del proyecto valida el paquete de traspaso, resuelve contradicciones detectadas y confirma qué archivos adjuntar antes de cambiar de cuenta o herramienta.`
+          },
+          output: {
+            role: 'Mixto',
+            text: `Documento autónomo ESTADO_DEL_PROYECTO.md listo para cargar en otro chat, proyecto o equipo humano sin perder continuidad ni criterios.`
+          }
+        }
+      },
+      {
+        id: 'analisis-inscripciones',
+        label: 'Auditoría de planilla de inscripciones',
+        taskName: 'Análisis mensual y detección de registros incompletos',
+        area: 'Capacitación / Administración',
+        risk: 'Medio',
+        stages: {
+          input: {
+            role: 'Persona',
+            text: `Planilla de inscripciones exportada en CSV o Excel sin documentos de identidad ni claves privadas, junto con el listado de cursos habilitados.`
+          },
+          instructions: {
+            role: 'Persona',
+            text: `Analizá la planilla por curso y por mes. Indicá cantidad de inscritos, detectá filas con campos faltantes o duplicados y no asumas totales sin mostrar cómo se agruparon.`
+          },
+          processing: {
+            role: 'IA',
+            text: `La IA procesa los registros estructurados, genera una tabla comparativa por mes y curso, y lista específicamente las filas con datos incompletos o inconsistencias.`
+          },
+          validation: {
+            role: 'Persona',
+            text: `La persona contrasta los totales con la planilla original, verifica fórmulas o filtros aplicados y decide qué registros requieren contacto de seguimiento.`
+          },
+          output: {
+            role: 'Mixto',
+            text: `Informe tabular con totales verificados por curso/mes y lista de control de registros pendientes de regularización.`
+          }
+        }
+      },
+      {
+        id: 'custom-blank',
+        label: 'Tarea personalizada (desde cero)',
+        taskName: '',
+        area: '',
+        risk: 'Medio',
+        stages: {
+          input: { role: 'Persona', text: '' },
+          instructions: { role: 'Persona', text: '' },
+          processing: { role: 'IA', text: '' },
+          validation: { role: 'Persona', text: '' },
+          output: { role: 'Mixto', text: '' }
+        }
+      }
+    ];
+
+    let appState = {
+      presetId: 'presupuesto-reforma',
+      taskName: '',
+      area: '',
+      risk: 'Alto',
+      activeStage: 'input',
+      summaryMode: 'ficha',
+      stages: {
+        input: { role: 'Persona', text: '' },
+        instructions: { role: 'Persona', text: '' },
+        processing: { role: 'IA', text: '' },
+        validation: { role: 'Persona', text: '' },
+        output: { role: 'Mixto', text: '' }
+      }
+    };
+
+    let persistTimer = null;
+
+    function clonePresetToState(preset) {
+      return {
+        presetId: preset.id,
+        taskName: preset.taskName,
+        area: preset.area,
+        risk: preset.risk,
+        activeStage: 'input',
+        summaryMode: appState.summaryMode || 'ficha',
+        stages: {
+          input: { role: preset.stages.input.role, text: preset.stages.input.text },
+          instructions: { role: preset.stages.instructions.role, text: preset.stages.instructions.text },
+          processing: { role: preset.stages.processing.role, text: preset.stages.processing.text },
+          validation: { role: preset.stages.validation.role, text: preset.stages.validation.text },
+          output: { role: preset.stages.output.role, text: preset.stages.output.text }
+        }
+      };
+    }
+
+    function handleLogoFallback() {
+      const img = document.getElementById('inst-logo');
+      const fallback = document.getElementById('inst-logo-fallback');
+      if (img) img.style.display = 'none';
+      if (fallback) fallback.removeAttribute('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function truncateText(text, maxLen) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return 'Sin definir todavía…';
+      if (clean.length <= maxLen) return clean;
+      return clean.slice(0, maxLen - 1) + '…';
+    }
+
+    function getRoleColorToken(role) {
+      if (role === 'Persona') return 'var(--data-3)';
+      if (role === 'IA') return 'var(--data-1)';
+      return 'var(--data-2)';
+    }
+
+    function getRoleBgToken(role) {
+      if (role === 'Persona') return 'var(--role-person-bg)';
+      if (role === 'IA') return 'var(--role-ai-bg)';
+      return 'var(--role-mixed-bg)';
+    }
+
+    function analyzeWorkflow() {
+      const findings = [];
+      const stageIssues = {
+        input: null,
+        instructions: null,
+        processing: null,
+        validation: null,
+        output: null
+      };
+
+      let completedStages = 0;
+      const MIN_LEN = 18;
+
+      STAGE_META.forEach(function (meta) {
+        const val = (appState.stages[meta.key].text || '').trim();
+        if (val.length >= MIN_LEN) {
+          completedStages += 1;
+        } else if (val.length === 0) {
+          stageIssues[meta.key] = {
+            type: 'error',
+            msg: `Falta completar la etapa ${meta.num} (${meta.title}).`
+          };
+        } else {
+          stageIssues[meta.key] = {
+            type: 'warning',
+            msg: `Descripción demasiado breve en ${meta.title}. Agregá más detalle operativo (mínimo recomendado: ${MIN_LEN} caracteres).`
+          };
+        }
+      });
+
+      const taskNameOk = (appState.taskName || '').trim().length >= 5;
+      if (!taskNameOk) {
+        findings.push({
+          severity: 'error',
+          title: 'Nombre de tarea pendiente',
+          detail: 'Indicá un nombre concreto para identificar el proceso profesional en la ficha técnica.'
+        });
+      }
+
+      if (completedStages < 5) {
+        findings.push({
+          severity: 'error',
+          title: `Etapas incompletas (${completedStages} de 5 listas)`,
+          detail: 'Completá las 5 etapas con descripción suficiente para que el flujo sea operativo y verificable.'
+        });
+      } else {
+        findings.push({
+          severity: 'ok',
+          title: 'Estructura completa en 5 etapas',
+          detail: 'El flujo define claramente insumos, instrucciones, procesamiento, validación y resultado esperado.'
+        });
+      }
+
+      const valRole = appState.stages.validation.role;
+      if (valRole === 'IA') {
+        const isHigh = appState.risk === 'Alto' || appState.risk === 'Medio';
+        const valMsg = isHigh
+          ? 'Riesgo de control: la etapa de Validación está asignada solo a "IA" en una tarea de impacto ' + appState.risk.toLowerCase() + '. La IA puede inventar datos o cometer errores; asigná Persona o Mixto.'
+          : 'Supervisión recomendada: incluso en tareas de bajo riesgo, conviene que una persona verifique el resultado antes de utilizarlo.';
+        findings.push({
+          severity: isHigh ? 'error' : 'warn',
+          title: 'Validación sin intervención humana',
+          detail: valMsg
+        });
+        stageIssues.validation = {
+          type: isHigh ? 'error' : 'warning',
+          msg: 'Asigná "Persona" o "Mixto" para garantizar control y criterio humano.'
+        };
+      } else {
+        findings.push({
+          severity: 'ok',
+          title: `Supervisión humana garantizada (${valRole})`,
+          detail: 'La etapa de Validación conserva criterio y aprobación humana antes de utilizar el resultado.'
+        });
+      }
+
+      const procRole = appState.stages.processing.role;
+      if (procRole === 'Persona') {
+        findings.push({
+          severity: 'warn',
+          title: 'Procesamiento sin participación de IA',
+          detail: 'La etapa 03 está asignada solo a "Persona". Si querés aprovechar la IA para resumir, clasificar o generar borradores, seleccioná "IA" o "Mixto".'
+        });
+        if (!stageIssues.processing) {
+          stageIssues.processing = {
+            type: 'warning',
+            msg: 'Esta etapa figura como 100% manual. Revisá si corresponde asignar "IA" o "Mixto".'
+          };
+        }
+      }
+
+      const instrText = (appState.stages.instructions.text || '').toLowerCase();
+      const hasConstraintKeywords = /(no invent|pregunt|no consta|no informad|formato|tabla|límite|limite|criterio|revis|verific|regla|tono|rol|actuá|actua)/.test(instrText);
+      if (instrText.length >= MIN_LEN && !hasConstraintKeywords) {
+        findings.push({
+          severity: 'warn',
+          title: 'Instrucciones sin límites o formato explícito',
+          detail: 'Agregá condiciones claras en la etapa 02 (por ejemplo: qué hacer si falta un dato, restricciones y formato de salida esperado).'
+        });
+        if (!stageIssues.instructions) {
+          stageIssues.instructions = {
+            type: 'warning',
+            msg: 'Sugerencia: incluí reglas de no invención y el formato exacto de salida.'
+          };
+        }
+      } else if (instrText.length >= MIN_LEN) {
+        findings.push({
+          severity: 'ok',
+          title: 'Instrucciones con criterios y límites definidos',
+          detail: 'La etapa 02 incluye pautas concretas que orientan el procesamiento y reducen ambigüedad.'
+        });
+      }
+
+      const inputText = (appState.stages.input.text || '').toLowerCase();
+      const mentionsSensitiveCheck = /(sin datos|anonimiz|fictici|no confidencial|tarif|catálogo|catalogo|medicion|notas|planilla|archivo|documento|carpeta|formulario|correo)/.test(inputText);
+      if (inputText.length >= MIN_LEN && !mentionsSensitiveCheck) {
+        findings.push({
+          severity: 'warn',
+          title: 'Especificá el formato o resguardo de entrada',
+          detail: 'Conviene indicar qué tipo de documento entra (planilla, notas, PDF) y confirmar que no contenga datos confidenciales sin autorización.'
+        });
+      }
+
+      const errorCount = findings.filter(function (f) { return f.severity === 'error'; }).length;
+      const warnCount = findings.filter(function (f) { return f.severity === 'warn'; }).length;
+
+      let overallStatus = 'Consistente';
+      let statusTone = 'valid';
+      if (errorCount > 0) {
+        overallStatus = 'Requiere ajustes';
+        statusTone = 'error';
+      } else if (warnCount > 0) {
+        overallStatus = 'Mejorable';
+        statusTone = 'warn';
+      }
+
+      let maturityLevel = 'Nivel 1–2 · Asistencia puntual';
+      let maturityNote = 'Completá las 5 etapas y el control humano para transformar esta tarea en un procedimiento repetible.';
+      if (completedStages === 5 && errorCount === 0) {
+        if (procRole === 'IA' || procRole === 'Mixto') {
+          if (appState.stages.instructions.text.length > 60 && valRole !== 'IA') {
+            maturityLevel = 'Nivel 4 · Procedimiento estandarizable (Skill / Asistente)';
+            maturityNote = 'Este flujo ya tiene estructura suficiente para documentarse como plantilla reutilizable, GPT o archivo SKILL.md, y luego evaluar automatización supervisada.';
+          } else {
+            maturityLevel = 'Nivel 3 · Flujo estructurado';
+            maturityNote = 'Las etapas están definidas. Refiná los criterios en Instrucciones para convertirlo en una Skill reutilizable.';
+          }
+        }
+      }
+
+      return {
+        completedStages: completedStages,
+        taskNameOk: taskNameOk,
+        findings: findings,
+        stageIssues: stageIssues,
+        errorCount: errorCount,
+        warnCount: warnCount,
+        overallStatus: overallStatus,
+        statusTone: statusTone,
+        maturityLevel: maturityLevel,
+        maturityNote: maturityNote
+      };
+    }
+
+    function renderPresets() {
+      const container = document.getElementById('preset-buttons');
+      if (!container) return;
+      container.innerHTML = PRESETS.map(function (p) {
+        const selectedClass = appState.presetId === p.id ? 'is-selected' : '';
+        return `<button type="button" class="preset-btn ${selectedClass}" onclick="selectPreset('${p.id}')">${escapeHtml(p.label)}</button>`;
+      }).join('');
+
+      const tag = document.getElementById('active-preset-tag');
+      if (tag) {
+        const activePreset = PRESETS.find(function (p) { return p.id === appState.presetId; });
+        tag.textContent = activePreset && activePreset.id !== 'custom-blank'
+          ? `Ejemplo cargado: ${activePreset.label}`
+          : 'Diseño personalizado desde cero';
+      }
+    }
+
+    function renderMetaInputs(analysis) {
+      const nameEl = document.getElementById('task-name');
+      const areaEl = document.getElementById('task-area');
+      const riskEl = document.getElementById('task-risk');
+
+      if (nameEl) {
+        if (nameEl.value !== appState.taskName) nameEl.value = appState.taskName;
+        nameEl.classList.toggle('has-error', !analysis.taskNameOk);
+      }
+      if (areaEl && areaEl.value !== appState.area) {
+        areaEl.value = appState.area;
+      }
+      if (riskEl && riskEl.value !== appState.risk) {
+        riskEl.value = appState.risk;
+      }
+    }
+
+    function renderHeaderMetrics(analysis) {
+      const stagesEl = document.getElementById('metric-stages');
+      const controlEl = document.getElementById('metric-control');
+      const statusEl = document.getElementById('metric-status');
+      const statusTile = document.getElementById('metric-status-tile');
+
+      if (stagesEl) stagesEl.textContent = `${analysis.completedStages} / 5`;
+      if (controlEl) {
+        const vr = appState.stages.validation.role;
+        controlEl.textContent = vr === 'IA' ? 'Sin control' : `${vr} (Activo)`;
+      }
+      if (statusEl) statusEl.textContent = analysis.overallStatus;
+      if (statusTile) {
+        statusTile.classList.remove('is-valid', 'is-warn', 'is-error');
+        if (analysis.statusTone === 'valid') statusTile.classList.add('is-valid');
+        else if (analysis.statusTone === 'warn') statusTile.classList.add('is-warn');
+        else statusTile.classList.add('is-error');
+      }
+    }
+
+    function renderStages(analysis) {
+      const container = document.getElementById('stages-container');
+      if (!container) return;
+
+      const activeElementId = document.activeElement ? document.activeElement.id : '';
+      const selectionStart = document.activeElement && typeof document.activeElement.selectionStart === 'number'
+        ? document.activeElement.selectionStart
+        : null;
+
+      container.innerHTML = STAGE_META.map(function (meta) {
+        const st = appState.stages[meta.key];
+        const issue = analysis.stageIssues[meta.key];
+        const isActive = appState.activeStage === meta.key;
+
+        let cardClass = 'stage-card';
+        if (issue && issue.type === 'error') cardClass += ' has-issue';
+        else if (issue && issue.type === 'warning') cardClass += ' has-warning';
+        else if (isActive) cardClass += ' is-active';
+
+        const roles = ['Persona', 'IA', 'Mixto'];
+        const roleButtonsHtml = roles.map(function (r) {
+          const icon = r === 'Persona' ? 'user' : (r === 'IA' ? 'cpu' : 'users');
+          const selClass = st.role === r ? 'is-selected' : '';
+          return `<button type="button" class="role-btn ${selClass}" data-role="${r}" aria-pressed="${st.role === r}" onclick="setStageRole('${meta.key}', '${r}')">
+            <i data-lucide="${icon}" style="width:14px;height:14px;" aria-hidden="true"></i>
+            <span>${r}</span>
+          </button>`;
+        }).join('');
+
+        const hintsHtml = meta.hints.map(function (h, idx) {
+          return `<button type="button" class="hint-chip" onclick="appendStageHint('${meta.key}', ${idx})">${escapeHtml(h.label)}</button>`;
+        }).join('');
+
+        const feedbackHtml = issue
+          ? `<div class="stage-feedback ${issue.type === 'error' ? 'is-error' : 'is-warning'}">
+              <i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;margin-top:2px;" aria-hidden="true"></i>
+              <span>${escapeHtml(issue.msg)}</span>
+            </div>`
+          : '';
+
+        const textareaClass = issue && issue.type === 'error' ? 'carbon-textarea has-error' : 'carbon-textarea';
+
+        return `<article id="stage-card-${meta.key}" class="${cardClass}">
+          <div class="stage-card-head">
+            <div>
+              <div class="stage-heading-wrap">
+                <span class="stage-num-badge">${meta.num}</span>
+                <h3 class="stage-title">${escapeHtml(meta.title)}</h3>
+              </div>
+              <p class="stage-question">${escapeHtml(meta.question)}</p>
+            </div>
+            <div class="role-selector" role="group" aria-label="Responsable de ${escapeHtml(meta.title)}">
+              ${roleButtonsHtml}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="stage-text-${meta.key}">Definición operativa de la etapa</label>
+            <textarea
+              id="stage-text-${meta.key}"
+              class="${textareaClass}"
+              placeholder="${escapeHtml(meta.placeholder)}"
+              onfocus="setActiveStage('${meta.key}')"
+              oninput="updateStageText('${meta.key}', this.value)"
+            >${escapeHtml(st.text)}</textarea>
+          </div>
+
+          <div class="hint-chips" aria-label="Criterios rápidos para ${escapeHtml(meta.title)}">
+            ${hintsHtml}
+          </div>
+
+          ${feedbackHtml}
+        </article>`;
+      }).join('');
+
+      document.querySelectorAll('.stage-nav-btn').forEach(function (btn) {
+        const key = btn.getAttribute('data-nav-stage');
+        btn.classList.toggle('is-active', key === appState.activeStage);
+      });
+
+      if (activeElementId && activeElementId.indexOf('stage-text-') === 0) {
+        const restored = document.getElementById(activeElementId);
+        if (restored) {
+          restored.focus();
+          if (selectionStart !== null) {
+            try { restored.setSelectionRange(selectionStart, selectionStart); } catch (e) {}
+          }
+        }
+      }
+    }
+
+    function wrapSvgText(text, maxChars, maxLines) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return ['Sin definir'];
+      const words = clean.split(' ');
+      const lines = [];
+      let current = '';
+
+      for (let i = 0; i < words.length; i += 1) {
+        const w = words[i];
+        const candidate = current ? `${current} ${w}` : w;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = w.length > maxChars ? w.slice(0, maxChars - 1) + '…' : w;
+          if (lines.length === maxLines) break;
+        }
+      }
+      if (current && lines.length < maxLines) {
+        lines.push(current);
+      }
+      if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+        const last = lines[maxLines - 1];
+        if (last.slice(-1) !== '…') {
+          lines[maxLines - 1] = last.slice(0, Math.max(1, maxChars - 1)) + '…';
+        }
+      }
+      return lines;
+    }
+
+    function renderDiagram(analysis) {
+      const svg = document.getElementById('workflow-svg');
+      if (!svg) return;
+
+      const positions = {
+        input: { x: 20, y: 24, w: 210, h: 122 },
+        instructions: { x: 20, y: 206, w: 210, h: 122 },
+        processing: { x: 275, y: 115, w: 210, h: 122 },
+        validation: { x: 530, y: 24, w: 210, h: 122 },
+        output: { x: 530, y: 206, w: 210, h: 122 }
+      };
+
+      const defsHtml = `<defs>
+        <marker id="arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface-variant)"></path>
+        </marker>
+        <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"></path>
+        </marker>
+        <marker id="arrow-feedback" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)"></path>
+        </marker>
+      </defs>`;
+
+      const edgesHtml = `
+        <!-- Entrada -> Procesamiento -->
+        <path d="M 230 85 L 252 85 L 252 152 L 273 152" fill="none" stroke="var(--on-surface-variant)" stroke-width="1.75" marker-end="url(#arrow-solid)"></path>
+        <rect x="233" y="64" width="46" height="14" fill="var(--background)"></rect>
+        <text x="256" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">INSUMOS</text>
+
+        <!-- Instrucciones -> Procesamiento -->
+        <path d="M 230 267 L 252 267 L 252 198 L 273 198" fill="none" stroke="var(--primary)" stroke-width="1.75" marker-end="url(#arrow-primary)"></path>
+        <rect x="233" y="274" width="44" height="14" fill="var(--background)"></rect>
+        <text x="255" y="284" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--primary)">REGLAS</text>
+
+        <!-- Procesamiento -> Validación -->
+        <path d="M 485 176 L 508 176 L 508 85 L 528 85" fill="none" stroke="var(--on-surface-variant)" stroke-width="1.75" marker-end="url(#arrow-solid)"></path>
+        <rect x="486" y="64" width="48" height="14" fill="var(--background)"></rect>
+        <text x="510" y="74" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--on-surface-variant)">BORRADOR</text>
+
+        <!-- Validación -> Resultado -->
+        <path d="M 635 146 L 635 204" fill="none" stroke="var(--positive)" stroke-width="2" marker-end="url(#arrow-solid)"></path>
+        <text x="643" y="180" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--positive)">APRUEBA</text>
+
+        <!-- Feedback Loop: Validación -> Instrucciones -->
+        <path d="M 530 112 L 508 112 L 508 358 L 125 358 L 125 330" fill="none" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-feedback)"></path>
+        <rect x="236" y="347" width="232" height="20" fill="var(--background)"></rect>
+        <text x="352" y="361" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--warning)">SI REQUIERE AJUSTES ↺ CORREGIR REGLAS</text>
+      `;
+
+      const nodesHtml = STAGE_META.map(function (meta) {
+        const pos = positions[meta.key];
+        const st = appState.stages[meta.key];
+        const issue = analysis.stageIssues[meta.key];
+        const isActive = appState.activeStage === meta.key;
+
+        const roleStroke = getRoleColorToken(st.role);
+        const roleBg = getRoleBgToken(st.role);
+        const borderStroke = isActive ? 'var(--primary)' : (issue && issue.type === 'error' ? 'var(--error)' : 'var(--outline-variant)');
+        const borderWidth = isActive ? '2' : '1';
+        const statusColor = issue ? (issue.type === 'error' ? 'var(--error)' : 'var(--warning)') : 'var(--positive)';
+        const statusLabel = issue ? (issue.type === 'error' ? '!' : '!') : '✓';
+
+        const lines = wrapSvgText(st.text, 27, 2);
+        const linesSvg = lines.map(function (ln, idx) {
+          const ly = pos.y + 72 + idx * 16;
+          return `<text x="${pos.x + 12}" y="${ly}" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="var(--on-surface-variant)">${escapeHtml(ln)}</text>`;
+        }).join('');
+
+        return `<g class="svg-node" tabindex="0" role="button" aria-label="Editar etapa ${meta.num}: ${escapeHtml(meta.title)}" onclick="focusStage('${meta.key}')" onkeydown="handleSvgNodeKey(event, '${meta.key}')">
+          <rect class="svg-node-bg" x="${pos.x}" y="${pos.y}" width="${pos.w}" height="${pos.h}" fill="var(--surface-container)" stroke="${borderStroke}" stroke-width="${borderWidth}"></rect>
+          <rect x="${pos.x}" y="${pos.y}" width="4" height="${pos.h}" fill="${roleStroke}"></rect>
+          <rect x="${pos.x + 12}" y="${pos.y + 10}" width="24" height="18" fill="var(--on-surface)"></rect>
+          <text x="${pos.x + 24}" y="${pos.y + 23}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="var(--background)">${meta.num}</text>
+          <rect x="${pos.x + 42}" y="${pos.y + 10}" width="64" height="18" fill="${roleBg}"></rect>
+          <text x="${pos.x + 74}" y="${pos.y + 22.5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="var(--on-surface)">${escapeHtml(st.role.toUpperCase())}</text>
+          <circle cx="${pos.x + pos.w - 18}" cy="${pos.y + 19}" r="8" fill="${statusColor}"></circle>
+          <text x="${pos.x + pos.w - 18}" y="${pos.y + 23}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" fill="var(--on-primary)">${statusLabel}</text>
+          <text x="${pos.x + 12}" y="${pos.y + 48}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--on-surface)">${escapeHtml(meta.title)}</text>
+          ${linesSvg}
+        </g>`;
+      }).join('');
+
+      svg.innerHTML = defsHtml + edgesHtml + nodesHtml;
+    }
+
+    function renderValidations(analysis) {
+      const list = document.getElementById('validation-list');
+      const badge = document.getElementById('validation-badge');
+      const maturity = document.getElementById('maturity-banner');
+
+      if (badge) {
+        badge.textContent = `${analysis.errorCount} errores · ${analysis.warnCount} alertas`;
+      }
+
+      if (list) {
+        list.innerHTML = analysis.findings.map(function (f) {
+          const cls = f.severity === 'ok' ? 'is-ok' : (f.severity === 'warn' ? 'is-warn' : 'is-error');
+          const iconName = f.severity === 'ok' ? 'check-circle-2' : 'alert-triangle';
+          return `<div class="validation-item ${cls}">
+            <i data-lucide="${iconName}" class="val-icon ${cls}" style="width:16px;height:16px;" aria-hidden="true"></i>
+            <div>
+              <strong>${escapeHtml(f.title)}:</strong>
+              <span> ${escapeHtml(f.detail)}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      if (maturity) {
+        maturity.innerHTML = `
+          <span class="label">Proyección de madurez</span>
+          <strong>${escapeHtml(analysis.maturityLevel)}</strong>
+          <span style="font-size:0.875rem; color:var(--on-surface-variant);">${escapeHtml(analysis.maturityNote)}</span>
+        `;
+      }
+    }
+
+    function buildTechnicalSummaryText(analysis) {
+      const taskTitle = (appState.taskName || '').trim() || 'Tarea profesional sin título';
+      const taskArea = (appState.area || '').trim() || 'No especificada';
+      const today = new Date().toISOString().slice(0, 10);
+
+      const lines = [
+        '====================================================================',
+        'ARQUITECTURA DE TRABAJO CON IA — FICHA TÉCNICA DE FLUJO',
+        'WebinarIA · Encuentro Automatización',
+        '====================================================================',
+        `Fecha: ${today}`,
+        `Tarea profesional: ${taskTitle}`,
+        `Área / contexto: ${taskArea}`,
+        `Nivel de impacto / riesgo: ${appState.risk}`,
+        `Estado de consistencia: ${analysis.overallStatus} (${analysis.completedStages}/5 etapas completas)`,
+        `Madurez estimada: ${analysis.maturityLevel}`,
+        ''
+      ];
+
+      STAGE_META.forEach(function (meta) {
+        const st = appState.stages[meta.key];
+        const body = (st.text || '').trim() || '[Pendiente de definir]';
+        lines.push(`--- ${meta.num}. ${meta.title.toUpperCase()} [Responsable: ${st.role}] ---`);
+        lines.push(body);
+        lines.push('');
+      });
+
+      lines.push('--- DIAGNÓSTICO DE CONSISTENCIA Y SEGURIDAD ---');
+      analysis.findings.forEach(function (f) {
+        const tag = f.severity === 'ok' ? '[OK]' : (f.severity === 'warn' ? '[ADVERTENCIA]' : '[CRÍTICO]');
+        lines.push(`${tag} ${f.title}: ${f.detail}`);
+      });
+
+      return lines.join('\n');
+    }
+
+    function buildSkillDraftText() {
+      const rawName = (appState.taskName || 'flujo-trabajo-ia').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'flujo-trabajo-ia';
+      const inputDesc = (appState.stages.input.text || '').trim() || '[Definir archivos o datos de entrada]';
+      const instrDesc = (appState.stages.instructions.text || '').trim() || '[Definir rol, objetivo, reglas y formato]';
+      const procDesc = (appState.stages.processing.text || '').trim() || '[Definir procesamiento esperado]';
+      const valDesc = (appState.stages.validation.text || '').trim() || '[Definir controles de revisión humana]';
+      const outDesc = (appState.stages.output.text || '').trim() || '[Definir entregable final]';
+
+      return [
+        '---',
+        `name: ${rawName}`,
+        `description: Ejecuta el procedimiento "${(appState.taskName || 'Tarea profesional').trim()}" aplicando reglas de entrada, formato y validación supervisada.`,
+        '---',
+        '',
+        '# Objetivo',
+        `Estandarizar la tarea "${(appState.taskName || 'Tarea profesional').trim()}" en el ámbito de ${(appState.area || 'trabajo cotidiano').trim()}.`,
+        '',
+        `# Entradas requeridas (Responsable: ${appState.stages.input.role})`,
+        inputDesc,
+        '',
+        `# Instrucciones y límites (Responsable: ${appState.stages.instructions.role})`,
+        instrDesc,
+        '- Regla obligatoria: si falta un dato, preguntar o marcar "No informado" en vez de inventar.',
+        '- Resguardo: no procesar información confidencial sin autorización.',
+        '',
+        `# Procedimiento de ejecución (Responsable: ${appState.stages.processing.role})`,
+        procDesc,
+        '',
+        `# Criterios de validación antes de aprobar (Responsable: ${appState.stages.validation.role})`,
+        valDesc,
+        '',
+        `# Resultado esperado (Responsable: ${appState.stages.output.role})`,
+        outDesc
+      ].join('\n');
+    }
+
+    function renderSummary(analysis) {
+      const output = document.getElementById('summary-output');
+      const tabFicha = document.getElementById('tab-btn-ficha');
+      const tabSkill = document.getElementById('tab-btn-skill');
+
+      if (tabFicha) {
+        const isFicha = appState.summaryMode === 'ficha';
+        tabFicha.classList.toggle('is-active', isFicha);
+        tabFicha.setAttribute('aria-selected', String(isFicha));
+      }
+      if (tabSkill) {
+        const isSkill = appState.summaryMode === 'skill';
+        tabSkill.classList.toggle('is-active', isSkill);
+        tabSkill.setAttribute('aria-selected', String(isSkill));
+      }
+
+      if (output) {
+        output.textContent = appState.summaryMode === 'skill'
+          ? buildSkillDraftText()
+          : buildTechnicalSummaryText(analysis);
+      }
+    }
+
+    function renderAll() {
+      const analysis = analyzeWorkflow();
+      renderPresets();
+      renderMetaInputs(analysis);
+      renderHeaderMetrics(analysis);
+      renderStages(analysis);
+      renderDiagram(analysis);
+      renderValidations(analysis);
+      renderSummary(analysis);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function schedulePersist() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(function () {
+        saveAppStateNow();
+      }, 220);
+    }
+
+    async function saveAppStateNow() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore persistence errors silently in local file:// execution
+        }
+      }
+    }
+
+    function selectPreset(presetId) {
+      const preset = PRESETS.find(function (p) { return p.id === presetId; });
+      if (!preset) return;
+      appState = clonePresetToState(preset);
+      renderAll();
+      saveAppStateNow();
+      showActionStatus(`Cargado: ${preset.label}`);
+    }
+
+    function updateTaskMeta(field, value) {
+      appState[field] = value;
+      const analysis = analyzeWorkflow();
+      renderMetaInputs(analysis);
+      renderHeaderMetrics(analysis);
+      renderValidations(analysis);
+      renderSummary(analysis);
+      schedulePersist();
+    }
+
+    function setActiveStage(stageKey) {
+      if (appState.activeStage === stageKey) return;
+      appState.activeStage = stageKey;
+      const analysis = analyzeWorkflow();
+      document.querySelectorAll('.stage-nav-btn').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-nav-stage') === stageKey);
+      });
+      STAGE_META.forEach(function (meta) {
+        const card = document.getElementById(`stage-card-${meta.key}`);
+        if (!card) return;
+        const issue = analysis.stageIssues[meta.key];
+        card.classList.toggle('is-active', meta.key === stageKey && !issue);
+      });
+      renderDiagram(analysis);
+      schedulePersist();
+    }
+
+    function focusStage(stageKey) {
+      appState.activeStage = stageKey;
+      const analysis = analyzeWorkflow();
+      renderDiagram(analysis);
+      document.querySelectorAll('.stage-nav-btn').forEach(function (btn) {
+        btn.classList.toggle('is-active', btn.getAttribute('data-nav-stage') === stageKey);
+      });
+      STAGE_META.forEach(function (meta) {
+        const card = document.getElementById(`stage-card-${meta.key}`);
+        if (!card) return;
+        const issue = analysis.stageIssues[meta.key];
+        card.classList.toggle('is-active', meta.key === stageKey && !issue);
+      });
+      const target = document.getElementById(`stage-text-${stageKey}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.focus();
+      }
+      schedulePersist();
+    }
+
+    function handleSvgNodeKey(event, stageKey) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        focusStage(stageKey);
+      }
+    }
+
+    function setStageRole(stageKey, role) {
+      if (!appState.stages[stageKey]) return;
+      appState.stages[stageKey].role = role;
+      appState.activeStage = stageKey;
+      renderAll();
+      saveAppStateNow();
+    }
+
+    function updateStageText(stageKey, value) {
+      if (!appState.stages[stageKey]) return;
+      appState.stages[stageKey].text = value;
+      const analysis = analyzeWorkflow();
+      renderHeaderMetrics(analysis);
+      renderDiagram(analysis);
+      renderValidations(analysis);
+      renderSummary(analysis);
+
+      const card = document.getElementById(`stage-card-${stageKey}`);
+      const textarea = document.getElementById(`stage-text-${stageKey}`);
+      if (card) {
+        const issue = analysis.stageIssues[stageKey];
+        card.classList.remove('has-issue', 'has-warning', 'is-active');
+        if (issue && issue.type === 'error') card.classList.add('has-issue');
+        else if (issue && issue.type === 'warning') card.classList.add('has-warning');
+        else if (appState.activeStage === stageKey) card.classList.add('is-active');
+
+        const existingFb = card.querySelector('.stage-feedback');
+        if (existingFb) existingFb.remove();
+        if (issue) {
+          const fb = document.createElement('div');
+          fb.className = `stage-feedback ${issue.type === 'error' ? 'is-error' : 'is-warning'}`;
+          fb.innerHTML = `<i data-lucide="alert-triangle" style="width:15px;height:15px;flex-shrink:0;margin-top:2px;" aria-hidden="true"></i><span>${escapeHtml(issue.msg)}</span>`;
+          card.appendChild(fb);
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+        }
+      }
+      if (textarea) {
+        const issue = analysis.stageIssues[stageKey];
+        textarea.classList.toggle('has-error', Boolean(issue && issue.type === 'error'));
+      }
+      schedulePersist();
+    }
+
+    function appendStageHint(stageKey, hintIndex) {
+      const meta = STAGE_META.find(function (m) { return m.key === stageKey; });
+      if (!meta || !meta.hints[hintIndex]) return;
+      const hintText = meta.hints[hintIndex].text;
+      const current = (appState.stages[stageKey].text || '').trim();
+      if (current.indexOf(hintText) !== -1) {
+        showActionStatus('Ese criterio ya está incluido en la etapa.');
+        return;
+      }
+      appState.stages[stageKey].text = current ? `${current} ${hintText}` : hintText;
+      appState.activeStage = stageKey;
+      renderAll();
+      saveAppStateNow();
+    }
+
+    function setSummaryMode(mode) {
+      appState.summaryMode = mode;
+      renderSummary(analyzeWorkflow());
+      saveAppStateNow();
+    }
+
+    function showActionStatus(msg) {
+      const statusEl = document.getElementById('action-status');
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.removeAttribute('hidden');
+      setTimeout(function () {
+        if (statusEl.textContent === msg) {
+          statusEl.setAttribute('hidden', '');
+        }
+      }, 2800);
+    }
+
+    async function copySummary() {
+      const analysis = analyzeWorkflow();
+      const text = appState.summaryMode === 'skill'
+        ? buildSkillDraftText()
+        : buildTechnicalSummaryText(analysis);
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          showActionStatus('Resumen copiado al portapapeles.');
+          return;
+        }
+      } catch (e) {
+        // Fallback below
+      }
+
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.left = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showActionStatus('Resumen copiado al portapapeles.');
+      } catch (err) {
+        showActionStatus('Seleccioná el texto del resumen para copiarlo manualmente.');
+      }
+      document.body.removeChild(helper);
+    }
+
+    function downloadSummary() {
+      const analysis = analyzeWorkflow();
+      const isSkill = appState.summaryMode === 'skill';
+      const content = isSkill ? buildSkillDraftText() : buildTechnicalSummaryText(analysis);
+      const slug = (appState.taskName || 'flujo-ia').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'flujo-ia';
+      const filename = isSkill ? `${slug}-SKILL.txt` : `${slug}-ficha-flujo.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+        showActionStatus(`Descargando ${filename}…`);
+        return;
+      }
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showActionStatus(`Archivo ${filename} generado.`);
+    }
+
+    function printWorkflow() {
+      window.print();
+    }
+
+    function resetWorkflow(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.innerHTML = '<i data-lucide="alert-triangle" style="width:16px;height:16px;" aria-hidden="true"></i><span>Confirmar reinicio</span>';
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.innerHTML = '<i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i><span>Reiniciar</span>';
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+              window.lucide.createIcons();
+            }
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-danger-armed');
+      btn.innerHTML = '<i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i><span>Reiniciar</span>';
+
+      const blankPreset = PRESETS.find(function (p) { return p.id === 'custom-blank'; });
+      appState = clonePresetToState(blankPreset);
+      renderAll();
+      saveAppStateNow();
+      showActionStatus('Constructor reiniciado en blanco.');
+    }
+
+    async function initApp() {
+      const logoImg = document.getElementById('inst-logo');
+      if (logoImg && logoImg.complete && logoImg.naturalWidth === 0) {
+        handleLogoFallback();
+      }
+
+      appState = clonePresetToState(PRESETS[0]);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.stages && saved.stages.input) {
+            appState = saved;
+          }
+        } catch (err) {
+          // Proceed with default reference preset
+        }
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
