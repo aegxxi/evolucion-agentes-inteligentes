@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Constructor de prompts reutilizables — WebinarIA · Automatización</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #002d9c;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --on-positive-container: #0e6027;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --on-warning-container: #684e00;
+      --error-container: #fff1f1;
+      --on-error-container: #a2191f;
+      --focus: var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout */
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Institutional Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .brand-logo-box {
+      width: 52px;
+      height: 52px;
+      background: var(--on-surface);
+      color: var(--background);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: var(--rounded);
+    }
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .brand-title strong { font-weight: 600; }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--positive {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .tag--warning {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .tag--error {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .header-lede {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+    }
+
+    /* Stage Stepper */
+    .stepper-nav {
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .step-tab {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-right: var(--rule);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      min-height: 68px;
+    }
+    .step-tab:last-child { border-right: 0; }
+    .step-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .step-tab.is-active {
+      background: var(--background);
+      color: var(--on-surface);
+      border-bottom: var(--indicator);
+    }
+    .step-tab-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .step-tab.is-active .step-tab-num {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .step-tab-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: inherit;
+    }
+
+    /* Progress strip */
+    .progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+    }
+    .progress-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+    .metric-inline {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .metric-val {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .save-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Main stage container */
+    .stage-panel {
+      display: none;
+      gap: var(--space-lg);
+    }
+    .stage-panel.is-active {
+      display: grid;
+    }
+
+    .stage-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .stage-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .stage-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .stage-desc {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Asymmetric 2-column workspace for Stages 2 & 3 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Flat Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer--ruled {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Comparison grid (Stage 1 & Stage 4) */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .compare-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .compare-card--bad {
+      border-top: 3px solid var(--error);
+    }
+    .compare-card--good {
+      border-top: 3px solid var(--tertiary);
+    }
+    .compare-card--template {
+      border-top: 3px solid var(--primary);
+    }
+
+    /* 3-pillar anatomy strip */
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .anatomy-item {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .anatomy-item--var { border-left-color: var(--data-2); }
+    .anatomy-item--val { border-left-color: var(--tertiary); }
+
+    /* Preset selector bar */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons (Carbon square, 40px-48px) */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn--secondary {
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn--danger {
+      background: transparent;
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .btn--danger:hover:not(:disabled) {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .btn--danger.is-armed {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn--sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+
+    /* Form Controls */
+    .blocks-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .block-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--outline-variant);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .block-card.is-filled {
+      border-left-color: var(--primary);
+    }
+    .block-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .block-label {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .block-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--on-surface);
+      color: var(--background);
+      padding: 2px 6px;
+    }
+    .block-guide {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .block-example {
+      background: var(--background);
+      border-left: 2px solid var(--outline);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      display: block;
+    }
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .input-control, .textarea-control, .select-control {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .input-control, .select-control {
+      min-height: 44px;
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+    .textarea-control {
+      min-height: 88px;
+      resize: vertical;
+    }
+    .input-control:focus, .textarea-control:focus, .select-control:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 0;
+    }
+
+    /* Monospace Prompt Display & Variable Highlighting */
+    .prompt-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+    }
+    .prompt-box--surface {
+      background: var(--surface-container);
+    }
+    .var-token {
+      display: inline;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: var(--rounded);
+    }
+    .val-token {
+      display: inline;
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: var(--rounded);
+    }
+    .var-missing {
+      display: inline;
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+      font-weight: 600;
+      padding: 1px 4px;
+    }
+
+    /* Sticky live preview inside workspace */
+    .preview-pane {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border-top: 2px solid var(--primary);
+    }
+    .preview-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .preview-pane-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Variable chips */
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .chip-btn {
+      appearance: none;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 4px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Variable Inventory Table / List */
+    .var-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .var-item {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .var-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .var-name-mono {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 2px 8px;
+    }
+
+    /* Notifications / Callouts */
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .notice--success { border-left-color: var(--positive); background: var(--positive-container); color: var(--on-positive-container); }
+    .notice--warning { border-left-color: var(--warning); background: var(--warning-container); color: var(--on-warning-container); }
+    .notice--error { border-left-color: var(--error); background: var(--error-container); color: var(--on-error-container); }
+
+    /* Inline Form Row (aligned on bottom edge) */
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .inline-row > .field-group {
+      flex: 1 1 180px;
+    }
+
+    /* Summary Table (Stage 5) */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .data-table tr:nth-child(even) td {
+      background: var(--surface-container-low);
+    }
+
+    /* Stage Footer Navigation */
+    .stage-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Export Actions Grid */
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* App Footer */
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .anatomy-grid { grid-template-columns: 1fr; }
+      .stepper-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-sm); gap: var(--space-md); }
+      .stepper-nav { grid-template-columns: 1fr; }
+      .step-tab { border-right: 0; border-bottom: var(--rule); min-height: 52px; padding: var(--space-sm) var(--space-md); }
+      .export-actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .preset-bar .btn { width: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <div class="brand-logo-box" title="Logotipo institucional AG · WebinarIA">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="2"/>
+              <path d="M9 26L14.5 10H17.5L23 26H20.1L18.8 22H13.2L11.9 26H9ZM14 19.6H18L16 13.4L14 19.6Z" fill="currentColor"/>
+              <path d="M23.5 18C23.5 13.3 26.2 10 30 10V12.6C27.8 12.6 26.3 14.7 26.3 18C26.3 21.3 27.7 23.4 29.8 23.4V20.2H27.8V17.8H32.2V25.8H30.2L29.9 24.5C29 25.5 27.9 26.1 26.6 26.1C24.5 26.1 23.5 22.8 23.5 18Z" fill="var(--primary)"/>
+            </svg>
+          </div>
+          <div>
+            <p class="brand-kicker">WebinarIA · Encuentro AUTOMATIZACIÓN</p>
+            <h1 class="brand-title">Constructor de <strong>prompts reutilizables</strong></h1>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="tag">Sin código</span>
+          <span class="tag tag--neutral">5 etapas guiadas</span>
+          <span class="tag tag--positive">Variables {etiqueta}</span>
+        </div>
+      </div>
+      <p class="header-lede">
+        Transformá instrucciones improvisadas de chat en plantillas estructuradas de seis bloques con variables entre llaves <code>{variable}</code>. Conservá tus reglas permanentes y cambiá únicamente los datos de cada situación.
+      </p>
+    </header>
+
+    <!-- 5-STAGE STEPPER -->
+    <nav class="stepper-nav" aria-label="Etapas del constructor">
+      <button type="button" class="step-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+        <span class="step-tab-num">Etapa 01 <span id="badge-stage-1">Inicio</span></span>
+        <span class="step-tab-title">Vago vs. Estructurado</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-stage-2" onclick="goToStage(2)">
+        <span class="step-tab-num">Etapa 02 <span id="badge-stage-2">0/6</span></span>
+        <span class="step-tab-title">Los 6 bloques</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-stage-3" onclick="goToStage(3)">
+        <span class="step-tab-num">Etapa 03 <span id="badge-stage-3">0 vars</span></span>
+        <span class="step-tab-title">Variables {etiqueta}</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-stage-4" onclick="goToStage(4)">
+        <span class="step-tab-num">Etapa 04 <span id="badge-stage-4">Prueba</span></span>
+        <span class="step-tab-title">Simulador en vivo</span>
+      </button>
+      <button type="button" class="step-tab" id="tab-stage-5" onclick="goToStage(5)">
+        <span class="step-tab-num">Etapa 05 <span id="badge-stage-5">Salida</span></span>
+        <span class="step-tab-title">Exportar y usar</span>
+      </button>
+    </nav>
+
+    <!-- LIVE STATUS STRIP -->
+    <div class="progress-strip" role="status" aria-live="polite">
+      <div class="progress-metrics">
+        <div class="metric-inline">
+          <span class="metric-label">Bloques completos:</span>
+          <span class="metric-val" id="stat-blocks">0 / 6</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-label">Variables detectadas:</span>
+          <span class="metric-val" id="stat-vars">0</span>
+        </div>
+        <div class="metric-inline">
+          <span class="metric-label">Datos de prueba:</span>
+          <span class="metric-val" id="stat-tested">0 / 0</span>
+        </div>
+      </div>
+      <div class="save-status" id="save-status-text">
+        <i data-lucide="check-circle-2" width="14" height="14" aria-hidden="true"></i>
+        <span>Listo para trabajar</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         ETAPA 1: EJEMPLO DE TRANSFORMACIÓN VAGO VS. ESTRUCTURADO
+         ========================================================= -->
+    <section id="stage-1" class="stage-panel is-active" aria-labelledby="title-stage-1">
+      <div class="stage-header">
+        <div>
+          <p class="stage-kicker">Etapa 01 · Fundamento práctico</p>
+          <h2 class="stage-title" id="title-stage-1">Por qué una plantilla supera al pedido improvisado</h2>
+          <p class="stage-desc">
+            Explicarle todo desde cero a la IA en cada pestaña nueva genera respuestas genéricas y exige corregir una y otra vez. Una plantilla separa lo que <strong>siempre se mantiene igual</strong> de los <strong>datos que cambian</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 3-part anatomy -->
+      <div class="anatomy-grid">
+        <div class="anatomy-item">
+          <span class="tag">A. Instrucciones permanentes</span>
+          <strong>Cómo debe trabajar la IA</strong>
+          <p class="field-hint">Definen el rol, el método paso a paso, las reglas de verificación y el formato de salida. Se escriben una sola vez.</p>
+        </div>
+        <div class="anatomy-item anatomy-item--var">
+          <span class="tag tag--neutral">B. Variables {etiqueta}</span>
+          <strong>Qué información puede variar</strong>
+          <p class="field-hint">Marcadores entre llaves, como <code>{periodo}</code> o <code>{destinatario}</code>, que señalan exactamente dónde irá un dato nuevo.</p>
+        </div>
+        <div class="anatomy-item anatomy-item--val">
+          <span class="tag tag--positive">C. Valores concretos</span>
+          <strong>Los datos de cada uso real</strong>
+          <p class="field-hint">El contenido específico que completás al usar la plantilla hoy (por ejemplo, «últimos 6 meses» o «equipo directivo»).</p>
+        </div>
+      </div>
+
+      <!-- Interactive Case Switcher -->
+      <div class="layer">
+        <div class="block-header">
+          <div>
+            <strong>Explorá 3 transformaciones reales de trabajo cotidiano</strong>
+            <p class="field-hint">Elegí un caso para comparar el pedido vago original frente a su plantilla parametrizada.</p>
+          </div>
+          <div class="preset-bar" role="group" aria-label="Casos de ejemplo">
+            <button type="button" class="btn btn--sm btn--primary" id="case-btn-0" onclick="selectIntroCase(0)">1. Informe de ventas</button>
+            <button type="button" class="btn btn--sm btn--ghost" id="case-btn-1" onclick="selectIntroCase(1)">2. Responder correo</button>
+            <button type="button" class="btn btn--sm btn--ghost" id="case-btn-2" onclick="selectIntroCase(2)">3. Minuta de reunión</button>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card compare-card--bad">
+            <div class="block-header">
+              <span class="tag tag--error">Instrucción improvisada (vaga)</span>
+              <span class="metric-label">Sin estructura</span>
+            </div>
+            <div class="prompt-box" id="intro-vague-box"></div>
+            <div>
+              <strong class="field-label">Qué falla al pedirlo así:</strong>
+              <p class="field-hint" id="intro-vague-why"></p>
+            </div>
+          </div>
+
+          <div class="compare-card compare-card--good">
+            <div class="block-header">
+              <span class="tag tag--positive">Plantilla estructurada y reutilizable</span>
+              <span class="metric-label" id="intro-var-count">5 variables</span>
+            </div>
+            <div class="prompt-box" id="intro-structured-box"></div>
+            <div>
+              <strong class="field-label">Qué ganás con esta plantilla:</strong>
+              <p class="field-hint" id="intro-structured-why"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-row">
+          <button type="button" class="btn btn--secondary" onclick="loadIntroCaseIntoBuilder()">
+            <i data-lucide="arrow-down-to-line" width="16" height="16" aria-hidden="true"></i>
+            Cargar este caso en el constructor para editarlo
+          </button>
+          <button type="button" class="btn btn--primary" onclick="goToStage(2)">
+            Ir a construir mi propia plantilla (Etapa 2)
+            <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 2: FORMULARIO INTERACTIVO DE LOS 6 BLOQUES
+         ========================================================= -->
+    <section id="stage-2" class="stage-panel" aria-labelledby="title-stage-2">
+      <div class="stage-header">
+        <div>
+          <p class="stage-kicker">Etapa 02 · Estructura base</p>
+          <h2 class="stage-title" id="title-stage-2">Construí los 6 bloques de tu instrucción</h2>
+          <p class="stage-desc">
+            Completá cada bloque pensando en el procedimiento que querés repetir. Si un dato cambia cada vez que usás la plantilla, dejalo anotado o escribí una etiqueta entre llaves como <code>{tema}</code>.
+          </p>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="btn btn--sm btn--ghost" onclick="loadPreset(0)">Cargar ejemplo: Informe</button>
+          <button type="button" class="btn btn--sm btn--ghost" onclick="loadPreset(1)">Cargar ejemplo: Correo</button>
+          <button type="button" class="btn btn--sm btn--ghost" onclick="loadPreset(2)">Cargar ejemplo: Minuta</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left column: 6 blocks form -->
+        <div class="blocks-stack">
+          <!-- Block 1: Rol -->
+          <div class="block-card" id="card-block-rol">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">01</span> Rol (Quién debe actuar)
+              </span>
+              <span class="tag tag--neutral" id="status-rol">Pendiente</span>
+            </div>
+            <p class="block-guide">Definí qué función, especialidad o perfil debe asumir la IA para responder con el criterio adecuado.</p>
+            <div class="field-group">
+              <label for="input-rol" class="field-label">¿Qué papel o especialidad le asignás a la IA?</label>
+              <textarea id="input-rol" class="textarea-control" rows="2" oninput="handleBlockInput('rol', this.value)" placeholder="Ej.: Actuá como {especialidad_rol} con enfoque práctico y lenguaje claro."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> Actuá como analista comercial especializado en reportes ejecutivos.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('rol')">Usar ejemplo</button>
+            </div>
+          </div>
+
+          <!-- Block 2: Objetivo -->
+          <div class="block-card" id="card-block-objetivo">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">02</span> Objetivo (Qué debe conseguir)
+              </span>
+              <span class="tag tag--neutral" id="status-objetivo">Pendiente</span>
+            </div>
+            <p class="block-guide">Indicá el propósito concreto del encargo y qué resultado final esperás obtener.</p>
+            <div class="field-group">
+              <label for="input-objetivo" class="field-label">¿Qué resultado específico querés lograr?</label>
+              <textarea id="input-objetivo" class="textarea-control" rows="2" oninput="handleBlockInput('objetivo', this.value)" placeholder="Ej.: Generar un análisis claro sobre {tema} para facilitar la toma de decisiones."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> Sintetizar los resultados de {area_o_proyecto} durante {periodo}.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('objetivo')">Usar ejemplo</button>
+            </div>
+          </div>
+
+          <!-- Block 3: Contexto -->
+          <div class="block-card" id="card-block-contexto">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">03</span> Contexto (Qué necesita saber)
+              </span>
+              <span class="tag tag--neutral" id="status-contexto">Pendiente</span>
+            </div>
+            <p class="block-guide">Explicá para quién es el resultado, en qué situación se usará y qué información o fuente se aporta.</p>
+            <div class="field-group">
+              <label for="input-contexto" class="field-label">¿Para quién está dirigido y con qué datos trabajará?</label>
+              <textarea id="input-contexto" class="textarea-control" rows="3" oninput="handleBlockInput('contexto', this.value)" placeholder="Ej.: El documento está dirigido a {audiencia}. Trabajá exclusivamente con esta información: {datos_fuente}."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> Destinatario: {audiencia}. Fuente de datos: {datos_fuente}.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('contexto')">Usar ejemplo</button>
+            </div>
+          </div>
+
+          <!-- Block 4: Tarea / Instrucciones -->
+          <div class="block-card" id="card-block-tarea">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">04</span> Tarea e instrucciones (Qué debe hacer)
+              </span>
+              <span class="tag tag--neutral" id="status-tarea">Pendiente</span>
+            </div>
+            <p class="block-guide">Detallá los pasos concretos que la IA debe seguir en orden, igual que una receta reutilizable.</p>
+            <div class="field-group">
+              <label for="input-tarea" class="field-label">¿Qué pasos concretos tiene que ejecutar?</label>
+              <textarea id="input-tarea" class="textarea-control" rows="3" oninput="handleBlockInput('tarea', this.value)" placeholder="Ej.: 1) Identificá los puntos clave. 2) Compará variaciones en {criterio_analisis}. 3) Proponé próximos pasos."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> 1. Extraé hallazgos clave. 2. Detectá desvíos en {criterio}. 3. Sugerí 3 acciones.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('tarea')">Usar ejemplo</button>
+            </div>
+          </div>
+
+          <!-- Block 5: Criterios de calidad -->
+          <div class="block-card" id="card-block-criterios">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">05</span> Criterios de calidad (Condiciones y límites)
+              </span>
+              <span class="tag tag--neutral" id="status-criterios">Pendiente</span>
+            </div>
+            <p class="block-guide">Establecé las reglas inquebrantables: tono, extensión, qué evitar y cómo actuar si falta un dato.</p>
+            <div class="field-group">
+              <label for="input-criterios" class="field-label">¿Qué condiciones debe respetar sin excepciones?</label>
+              <textarea id="input-criterios" class="textarea-control" rows="3" oninput="handleBlockInput('criterios', this.value)" placeholder="Ej.: Usá tono {tono}. No inventes cifras ni fechas; si falta un dato, preguntame o indicá 'No informado'."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> Tono {tono}. Si falta información, preguntá antes de inventar.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('criterios')">Usar ejemplo</button>
+            </div>
+          </div>
+
+          <!-- Block 6: Formato de salida -->
+          <div class="block-card" id="card-block-formato">
+            <div class="block-header">
+              <span class="block-label">
+                <span class="block-num">06</span> Formato de salida (Cómo responder)
+              </span>
+              <span class="tag tag--neutral" id="status-formato">Pendiente</span>
+            </div>
+            <p class="block-guide">Indicá la estructura visual exacta de la respuesta: tabla, correo, lista numerada, informe breve o secciones fijas.</p>
+            <div class="field-group">
+              <label for="input-formato" class="field-label">¿Cómo querés que organice y entregue el resultado?</label>
+              <textarea id="input-formato" class="textarea-control" rows="2" oninput="handleBlockInput('formato', this.value)" placeholder="Ej.: Entregá el resultado en {formato_salida} con un máximo de {extension}."></textarea>
+            </div>
+            <div class="block-example">
+              <span><strong>Ejemplo:</strong> Tabla comparativa seguida de 5 conclusiones breves en viñetas.</span>
+              <button type="button" class="chip-btn" onclick="fillBlockExample('formato')">Usar ejemplo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Live Preview -->
+        <aside class="preview-pane" aria-label="Vista previa en vivo de la plantilla">
+          <div class="preview-pane-head">
+            <h3 class="preview-pane-title">Vista previa en vivo</h3>
+            <span class="tag" id="preview-var-badge">0 variables</span>
+          </div>
+          <p class="field-hint">
+            A medida que completás los bloques, tu plantilla se ensambla automáticamente. Las etiquetas <code>{entre_llaves}</code> aparecen resaltadas en azul.
+          </p>
+          <div class="prompt-box" id="stage2-live-preview"></div>
+          <div id="stage2-validation-msg" class="notice">
+            <i data-lucide="info" width="16" height="16" aria-hidden="true"></i>
+            <span>Completá al menos 3 bloques para avanzar hacia la parametrización de variables.</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn--ghost" onclick="goToStage(1)">
+          <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          Volver a Etapa 1
+        </button>
+        <button type="button" class="btn btn--primary" onclick="goToStage(3)">
+          Continuar a Variables {etiqueta} (Etapa 3)
+          <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 3: EDITOR DE VARIABLES REUTILIZABLES {etiqueta}
+         ========================================================= -->
+    <section id="stage-3" class="stage-panel" aria-labelledby="title-stage-3">
+      <div class="stage-header">
+        <div>
+          <p class="stage-kicker">Etapa 03 · Parametrización</p>
+          <h2 class="stage-title" id="title-stage-3">Editá e insertá tus variables reutilizables <code>{etiqueta}</code></h2>
+          <p class="stage-desc">
+            Las llaves <code>{...}</code> indican el lugar exacto donde irá un dato variable en cada uso. El texto entre llaves no es el dato final: es una etiqueta que representa qué debe completarse allí.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pedagogical syntax rules -->
+      <div class="notice">
+        <i data-lucide="brackets" width="18" height="18" aria-hidden="true"></i>
+        <div>
+          <strong>Regla simple para nombrar variables:</strong> escribí nombres claros en minúsculas y unidos por guiones bajos, por ejemplo <code>{nombre_cliente}</code>, <code>{periodo}</code> o <code>{datos_reunion}</code>. Evitá espacios o dejar llaves abiertas sin cerrar.
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left column: Variable injector + variable catalog -->
+        <div class="blocks-stack">
+          <!-- Tool 1: Insert variable into any block -->
+          <div class="layer">
+            <div class="block-header">
+              <strong>1. Insertar una nueva variable en un bloque</strong>
+              <span class="tag tag--neutral">Generador {etiqueta}</span>
+            </div>
+            <div class="inline-row">
+              <div class="field-group">
+                <label for="var-target-block" class="field-label">Bloque de destino</label>
+                <select id="var-target-block" class="select-control">
+                  <option value="rol">01. Rol</option>
+                  <option value="objetivo">02. Objetivo</option>
+                  <option value="contexto" selected>03. Contexto</option>
+                  <option value="tarea">04. Tarea e instrucciones</option>
+                  <option value="criterios">05. Criterios de calidad</option>
+                  <option value="formato">06. Formato de salida</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="var-new-name" class="field-label">Nombre de la etiqueta</label>
+                <input type="text" id="var-new-name" class="input-control" placeholder="ej. publico_objetivo" oninput="previewSanitizedVarName(this.value)">
+              </div>
+              <button type="button" class="btn btn--primary" onclick="insertCustomVariable()">
+                <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+                Insertar <span id="var-preview-chip">{etiqueta}</span>
+              </button>
+            </div>
+            <div id="var-insert-feedback" class="field-hint">
+              Elegí un bloque y escribí el nombre de la variable; se agregará automáticamente entre llaves.
+            </div>
+
+            <div>
+              <span class="field-label">Sugerencias rápidas (clic para insertar en el bloque elegido):</span>
+              <div class="chips-row" style="margin-top: var(--space-xs);">
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('tema')">+ {tema}</button>
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('audiencia')">+ {audiencia}</button>
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('periodo')">+ {periodo}</button>
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('tono')">+ {tono}</button>
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('datos_fuente')">+ {datos_fuente}</button>
+                <button type="button" class="chip-btn" onclick="insertQuickVariable('extension_maxima')">+ {extension_maxima}</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tool 2: Direct text editor for selected block -->
+          <div class="layer">
+            <div class="block-header">
+              <strong>2. Ajustar el texto del bloque seleccionado</strong>
+              <span class="field-hint">Reemplazá cualquier dato fijo por su <code>{variable}</code></span>
+            </div>
+            <div class="field-group">
+              <label for="stage3-block-selector" class="field-label">Bloque a editar directamente</label>
+              <select id="stage3-block-selector" class="select-control" onchange="syncStage3BlockEditor()">
+                <option value="rol">01. Rol</option>
+                <option value="objetivo">02. Objetivo</option>
+                <option value="contexto" selected>03. Contexto</option>
+                <option value="tarea">04. Tarea e instrucciones</option>
+                <option value="criterios">05. Criterios de calidad</option>
+                <option value="formato">06. Formato de salida</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="stage3-block-textarea" class="field-label">Contenido actual del bloque (editable)</label>
+              <textarea id="stage3-block-textarea" class="textarea-control" rows="3" oninput="handleStage3BlockEdit(this.value)"></textarea>
+            </div>
+          </div>
+
+          <!-- Tool 3: Detected Variables Inventory -->
+          <div class="layer">
+            <div class="block-header">
+              <strong>3. Variables detectadas en tu plantilla</strong>
+              <span class="tag" id="stage3-var-count-tag">0 detectadas</span>
+            </div>
+            <p class="field-hint">
+              Documentá brevemente qué dato debe completarse en cada etiqueta. Esta explicación se incluirá al exportar tu plantilla.
+            </p>
+            <div id="stage3-syntax-alerts"></div>
+            <div class="var-list" id="stage3-var-inventory"></div>
+          </div>
+        </div>
+
+        <!-- Right column: Highlighted Template Structure -->
+        <aside class="preview-pane" aria-label="Plantilla parametrizada actual">
+          <div class="preview-pane-head">
+            <h3 class="preview-pane-title">Plantilla parametrizada</h3>
+            <span class="tag tag--positive">Estructura fija + {variables}</span>
+          </div>
+          <p class="field-hint">
+            Comprobá visualmente que las <strong>instrucciones permanentes</strong> queden claras y que los datos cambiantes estén marcados como <code>{etiqueta}</code>.
+          </p>
+          <div class="prompt-box" id="stage3-live-preview"></div>
+        </aside>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn--ghost" onclick="goToStage(2)">
+          <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          Volver a los 6 bloques
+        </button>
+        <button type="button" class="btn btn--primary" onclick="goToStage(4)">
+          Probar en el Simulador (Etapa 4)
+          <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 4: SIMULADOR DE PRUEBA (PLANTILLA VS. EJEMPLO)
+         ========================================================= -->
+    <section id="stage-4" class="stage-panel" aria-labelledby="title-stage-4">
+      <div class="stage-header">
+        <div>
+          <p class="stage-kicker">Etapa 04 · Verificación práctica</p>
+          <h2 class="stage-title" id="title-stage-4">Simulador: comprobá cómo se reutiliza tu plantilla</h2>
+          <p class="stage-desc">
+            Completá las variables con valores de prueba reales y observá a la derecha cómo cambia el prompt final sin tocar una sola línea de tus instrucciones permanentes.
+          </p>
+        </div>
+        <div class="preset-bar">
+          <button type="button" class="btn btn--sm btn--secondary" onclick="fillSampleTestValues()">
+            <i data-lucide="sparkles" width="15" height="15" aria-hidden="true"></i>
+            Autocompletar datos de prueba
+          </button>
+          <button type="button" class="btn btn--sm btn--ghost" onclick="clearTestValues()">
+            Limpiar valores de prueba
+          </button>
+        </div>
+      </div>
+
+      <!-- Inputs for variable test values -->
+      <div class="layer">
+        <div class="block-header">
+          <strong>Valores de prueba para esta ejecución</strong>
+          <span class="tag" id="sim-completion-tag">0 / 0 completadas</span>
+        </div>
+        <div id="sim-inputs-container" class="blocks-stack"></div>
+      </div>
+
+      <!-- Side by Side: Template vs Completed Example -->
+      <div class="compare-grid">
+        <div class="compare-card compare-card--template">
+          <div class="block-header">
+            <span class="tag">A. Plantilla reutilizable</span>
+            <span class="metric-label">Con {variables}</span>
+          </div>
+          <p class="field-hint">Esta es tu receta maestra. Guardala y no la reescribas cada vez.</p>
+          <div class="prompt-box" id="sim-template-output"></div>
+        </div>
+
+        <div class="compare-card compare-card--good">
+          <div class="block-header">
+            <span class="tag tag--positive">B. Ejemplo completado en vivo</span>
+            <span class="metric-label">Listo para enviar a la IA</span>
+          </div>
+          <p class="field-hint">Las instrucciones permanentes se conservan; solo cambiaron los valores resaltados en verde.</p>
+          <div class="prompt-box" id="sim-completed-output"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn--ghost" onclick="goToStage(3)">
+          <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          Ajustar variables
+        </button>
+        <button type="button" class="btn btn--primary" onclick="goToStage(5)">
+          Ir al Panel de Exportación (Etapa 5)
+          <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ETAPA 5: PANEL DE EXPORTACIÓN
+         ========================================================= -->
+    <section id="stage-5" class="stage-panel" aria-labelledby="title-stage-5">
+      <div class="stage-header">
+        <div>
+          <p class="stage-kicker">Etapa 05 · Entrega y reutilización</p>
+          <h2 class="stage-title" id="title-stage-5">Exportá tu plantilla y guardala para tus tareas</h2>
+          <p class="stage-desc">
+            Nombrá tu plantilla, revisá la ficha de variables y elegí copiarla al portapapeles o descargarla en un archivo <code>.txt</code> autónomo.
+          </p>
+        </div>
+      </div>
+
+      <!-- Metadata inputs -->
+      <div class="layer">
+        <div class="compare-grid">
+          <div class="field-group">
+            <label for="export-template-name" class="field-label">Nombre de la plantilla</label>
+            <input type="text" id="export-template-name" class="input-control" oninput="handleMetaInput('templateName', this.value)" placeholder="Ej.: Plantilla — Informe mensual de ventas">
+          </div>
+          <div class="field-group">
+            <label for="export-template-goal" class="field-label">¿Para qué situación laboral sirve?</label>
+            <input type="text" id="export-template-goal" class="input-control" oninput="handleMetaInput('templateGoal', this.value)" placeholder="Ej.: Estandarizar reportes periódicos a partir de planillas.">
+          </div>
+        </div>
+
+        <!-- Export Action Buttons -->
+        <div class="export-actions">
+          <button type="button" class="btn btn--primary" onclick="copyTemplateText()">
+            <i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>
+            Copiar plantilla
+          </button>
+          <button type="button" class="btn btn--secondary" onclick="copyExampleText()">
+            <i data-lucide="clipboard-check" width="16" height="16" aria-hidden="true"></i>
+            Copiar ejemplo completado
+          </button>
+          <button type="button" class="btn btn--ghost" onclick="downloadTemplateTxt()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            Descargar .txt
+          </button>
+          <button type="button" class="btn btn--danger" id="btn-reset-builder" onclick="resetBuilder(this)">
+            <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            Reiniciar constructor
+          </button>
+        </div>
+
+        <div id="export-feedback" class="notice hidden" role="status" aria-live="polite">
+          <i data-lucide="check" width="16" height="16" aria-hidden="true"></i>
+          <span id="export-feedback-text"></span>
+        </div>
+      </div>
+
+      <!-- Final Dossier Preview -->
+      <div class="layer--ruled">
+        <div class="block-header">
+          <strong id="export-summary-title">Ficha de plantilla reutilizable</strong>
+          <span class="tag" id="export-summary-badge">0 variables</span>
+        </div>
+        <p class="field-hint" id="export-summary-goal"></p>
+
+        <div class="field-group">
+          <span class="field-label">Variables identificadas y guía de uso</span>
+          <div id="export-vars-table-wrap"></div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="field-group">
+            <span class="field-label">Plantilla parametrizada completa</span>
+            <div class="prompt-box prompt-box--surface" id="export-template-preview"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Ejemplo de utilización con valores concretos</span>
+            <div class="prompt-box prompt-box--surface" id="export-example-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn--ghost" onclick="goToStage(4)">
+          <i data-lucide="arrow-left" width="16" height="16" aria-hidden="true"></i>
+          Volver al Simulador
+        </button>
+        <button type="button" class="btn btn--secondary" onclick="goToStage(1)">
+          Ir al inicio (Etapa 1)
+        </button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>WebinarIA · Encuentro AUTOMATIZACIÓN — Material didáctico práctico</span>
+      <span>Basado en la Guía de IA para mejorar tu trabajo y el Manual práctico de organización de proyectos y Skills con IA</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================
+    // DATA: PRESETS & EXAMPLES GROUNDED IN WEBINAR SOURCES
+    // =========================================================
+    const PRESETS = [
+      {
+        id: `ventas`,
+        title: `Plantilla — Análisis e informe de ventas`,
+        goal: `Estandarizar reportes comerciales periódicos a partir de datos reales sin inventar cifras.`,
+        vague: `Ayudame a preparar un informe sobre las ventas.`,
+        vagueWhy: `No indica qué período analizar, para quién es el informe, qué métricas importan ni prohíbe inventar cifras. La IA devolverá un texto genérico que tendrás que rehacer.`,
+        structuredWhy: `Fija el rol de analista, exige no inventar datos, obliga a señalar información faltante y separa en variables lo único que cambia cada mes: el período, la audiencia y los datos fuente.`,
+        blocks: {
+          rol: `Actuá como analista comercial especializado en reportes ejecutivos claros.`,
+          objetivo: `Elaborar un informe conciso sobre el desempeño de {linea_producto} durante {periodo}.`,
+          contexto: `El informe está dirigido a {audiencia}. Trabajá exclusivamente con los siguientes datos verificados: {datos_ventas}.`,
+          tarea: `1. Identificá la evolución mensual de ingresos y unidades.\n2. Señalá los productos o segmentos con mayor y menor variación.\n3. Proponé 3 próximos pasos accionables.`,
+          criterios: `Mantené un tono {tono}. No inventes cifras, fechas ni causas que no surjan de los datos; si falta un dato clave, indicá "Dato faltante a confirmar".`,
+          formato: `Presentá una tabla comparativa inicial seguida de cinco conclusiones breves en viñetas y un apartado final de próximos pasos.`
+        },
+        varDescriptions: {
+          linea_producto: `Categoría, servicio o línea de productos analizada`,
+          periodo: `Rango de fechas o meses cubiertos por el reporte`,
+          audiencia: `Persona o equipo que leerá el informe`,
+          datos_ventas: `Resumen numérico o tabla pegada con las ventas reales`,
+          tono: `Estilo de redacción deseado (ej. ejecutivo y directo)`
+        },
+        sampleValues: {
+          linea_producto: `Cursos de capacitación laboral`,
+          periodo: `últimos 6 meses (junio a noviembre)`,
+          audiencia: `la coordinación académica`,
+          datos_ventas: `Junio: 42 inscripciones ($12.600) | Julio: 38 ($11.400) | Agosto: 55 ($16.500) | Septiembre: 61 ($18.300) | Octubre: 49 ($14.700) | Noviembre: 70 ($21.000). Nota: falta el detalle de bajas de octubre.`,
+          tono: `ejecutivo, objetivo y claro`
+        }
+      },
+      {
+        id: `correo`,
+        title: `Plantilla — Respuesta cordial a consultas`,
+        goal: `Responder correos o mensajes frecuentes respetando políticas reales y evitando promesas inventadas.`,
+        vague: `Respondé este mail de un cliente.`,
+        vagueWhy: `Al no conocer tu tono, tus horarios ni qué información falta confirmar, el asistente suele inventar plazos, precios o saludos robóticos poco naturales.`,
+        structuredWhy: `Conserva la regla de oro de tu operación ("si falta un dato, indicalo antes de responder") y parametriza solo el mensaje recibido, los datos confirmados y el tono.`,
+        blocks: {
+          rol: `Actuá como asistente de atención y comunicación institucional.`,
+          objetivo: `Redactar una respuesta clara y resolutiva para {nombre_contacto} sobre {motivo_consulta}.`,
+          contexto: `Mensaje recibido:\n"{mensaje_recibido}"\n\nInformación oficial confirmada disponible para responder: {datos_confirmados}.`,
+          tarea: `1. Agradecé el contacto de manera natural.\n2. Respondé únicamente usando la información oficial confirmada.\n3. Indicá al final qué dato debo verificar manualmente antes de enviar el correo.`,
+          criterios: `Usá un tono {tono}. Prohibido inventar horarios, tarifas o condiciones no incluidas. Evitá frases vacías o artificiales.`,
+          formato: `Entregá asunto sugerido, cuerpo breve en tres párrafos cortos y una nota final de "Datos a confirmar antes de enviar".`
+        },
+        varDescriptions: {
+          nombre_contacto: `Nombre de la persona o cliente que escribió`,
+          motivo_consulta: `Tema principal del mensaje recibido`,
+          mensaje_recibido: `Texto literal del correo o consulta del cliente`,
+          datos_confirmados: `Horarios, precios o condiciones reales aplicables`,
+          tono: `Nivel de formalidad y cercanía deseado`
+        },
+        sampleValues: {
+          nombre_contacto: `Laura Méndez`,
+          motivo_consulta: `inicio e inscripción del próximo seminario`,
+          mensaje_recibido: `Hola, quería saber cuándo arranca el taller de automatización sin código y si necesito saber programar para anotarme.`,
+          datos_confirmados: `Inicio: jueves 17 de diciembre a las 18:30 h (modalidad virtual). No requiere conocimientos previos de programación. Arancel: pendiente de confirmar si aplica beca municipal.`,
+          tono: `cordial, cercano y profesional`
+        }
+      },
+      {
+        id: `minuta`,
+        title: `Plantilla — Minuta y lista de acciones de reunión`,
+        goal: `Convertir notas sueltas de una reunión en acuerdos verificables con responsables y fechas.`,
+        vague: `Resumí estas notas de la reunión.`,
+        vagueWhy: `Un resumen narrativo mezcla comentarios con decisiones y no deja claro quién hace qué ni para cuándo, obligándote a releer todo.`,
+        structuredWhy: `Estandariza la salida en tabla de 4 columnas fijas y prohíbe deducir responsables o fechas inexistentes en las notas.`,
+        blocks: {
+          rol: `Actuá como coordinador de proyectos enfocado en trazabilidad y seguimiento operativo.`,
+          objetivo: `Transformar las notas de la reunión "{nombre_reunion}" en un registro accionable de acuerdos y tareas.`,
+          contexto: `Participantes previstos: {participantes}.\nNotas sin procesar:\n{notas_reunion}`,
+          tarea: `1. Separá las decisiones aprobadas de las ideas que quedaron en debate.\n2. Extraé cada tarea concreta con su responsable y fecha límite.\n3. Listá las dudas o bloqueos abiertos.`,
+          criterios: `No inventes responsables, fechas ni compromisos que no figuren en las notas. Si un dato no aparece, escribí literalmente "No informado".`,
+          formato: `Entregá: 1) Resumen en 4 líneas, 2) Tabla con columnas [Tarea | Responsable | Fecha | Estado] y 3) Lista de preguntas pendientes.`
+        },
+        varDescriptions: {
+          nombre_reunion: `Título o motivo de la reunión`,
+          participantes: `Nombres o áreas que asistieron`,
+          notas_reunion: `Apuntes crudos o transcripción breve de la reunión`,
+        },
+        sampleValues: {
+          nombre_reunion: `Planificación WebinarIA Automatización`,
+          participantes: `Moreliz, Andrés y Sandra`,
+          notas_reunion: `Se aprobó lanzar el constructor de prompts el jueves. Andrés revisa la descarga en TXT antes del martes 15. Sandra arma la guía de tres prácticas para el seminario (fecha a definir). Quedó pendiente confirmar el enlace de inscripción con Moreliz.`
+        }
+      }
+    ];
+
+    const BLOCK_KEYS = [`rol`, `objetivo`, `contexto`, `tarea`, `criterios`, `formato`];
+    const BLOCK_LABELS = {
+      rol: `ROL`,
+      objetivo: `OBJETIVO`,
+      contexto: `CONTEXTO`,
+      tarea: `TAREA E INSTRUCCIONES`,
+      criterios: `CRITERIOS DE CALIDAD`,
+      formato: `FORMATO DE SALIDA`
+    };
+    const QUICK_SUGGESTIONS = {
+      tema: `Tema o asunto específico de la tarea`,
+      audiencia: `Destinatario o público lector del resultado`,
+      periodo: `Período de tiempo o fecha de corte aplicable`,
+      tono: `Estilo y registro de comunicación esperado`,
+      datos_fuente: `Texto, notas o cifras reales sobre las que trabajará la IA`,
+      extension_maxima: `Límite máximo de palabras, párrafos o páginas`
+    };
+
+    // =========================================================
+    // APPLICATION STATE
+    // =========================================================
+    let appState = {
+      currentStage: 1,
+      introCaseIdx: 0,
+      templateName: PRESETS[0].title,
+      templateGoal: PRESETS[0].goal,
+      blocks: { ...PRESETS[0].blocks },
+      varDescriptions: { ...PRESETS[0].varDescriptions },
+      testValues: { ...PRESETS[0].sampleValues }
+    };
+
+    let saveDebounceTimer = null;
+
+    // =========================================================
+    // UTILITY FUNCTIONS
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function sanitizeVarName(raw) {
+      return String(raw || ``)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``)
+        .replace(/[^a-z0-9_]+/g, `_`)
+        .replace(/^_+|_+$/g, ``)
+        .slice(0, 40);
+    }
+
+    function extractVariablesFromBlocks(blocksObj) {
+      const seen = new Map();
+      BLOCK_KEYS.forEach((key) => {
+        const text = blocksObj[key] || ``;
+        const regex = /\{([a-zA-Z0-9_\u00C0-\u024F-]+)\}/g;
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          const name = match[1];
+          if (!seen.has(name)) {
+            seen.set(name, { name, count: 0, blocks: [] });
+          }
+          const entry = seen.get(name);
+          entry.count += 1;
+          if (!entry.blocks.includes(key)) {
+            entry.blocks.push(key);
+          }
+        }
+      });
+      return Array.from(seen.values());
+    }
+
+    function detectSyntaxIssues(blocksObj) {
+      const issues = [];
+      BLOCK_KEYS.forEach((key) => {
+        const text = blocksObj[key] || ``;
+        // Detect braces with spaces inside like {mi variable}
+        const spaced = text.match(/\{[^}\n]*\s+[^}\n]*\}/g);
+        if (spaced) {
+          issues.push(`En <strong>${BLOCK_LABELS[key]}</strong> hay etiquetas con espacios (<code>${escapeHtml(spaced[0])}</code>). Conviene unir las palabras con guion bajo.`);
+        }
+        // Detect unbalanced braces
+        const opens = (text.match(/\{/g) || []).length;
+        const closes = (text.match(/\}/g) || []).length;
+        if (opens !== closes) {
+          issues.push(`En <strong>${BLOCK_LABELS[key]}</strong> hay llaves sin cerrar o sin abrir (<code>{</code> vs <code>}</code>).`);
+        }
+      });
+      return issues;
+    }
+
+    function buildPlainTemplateText(blocksObj) {
+      const parts = [];
+      BLOCK_KEYS.forEach((key) => {
+        const val = (blocksObj[key] || ``).trim();
+        if (val) {
+          parts.push(`[${BLOCK_LABELS[key]}]\n${val}`);
+        }
+      });
+      if (parts.length === 0) {
+        return `Completá los bloques en la Etapa 2 para generar tu plantilla reutilizable.`;
+      }
+      return parts.join(`\n\n`);
+    }
+
+    function renderHighlightedTemplateHtml(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/\{([a-zA-Z0-9_\u00C0-\u024F-]+)\}/g, `<span class="var-token">{$1}</span>`);
+    }
+
+    function buildCompletedText(blocksObj, valuesMap, forHtml) {
+      const parts = [];
+      BLOCK_KEYS.forEach((key) => {
+        const raw = (blocksObj[key] || ``).trim();
+        if (!raw) return;
+        let processed = forHtml ? escapeHtml(raw) : raw;
+        processed = processed.replace(/\{([a-zA-Z0-9_\u00C0-\u024F-]+)\}/g, (full, varName) => {
+          const userVal = (valuesMap[varName] || ``).trim();
+          if (userVal) {
+            return forHtml
+              ? `<span class="val-token">${escapeHtml(userVal)}</span>`
+              : userVal;
+          }
+          return forHtml
+            ? `<span class="var-missing">[Pendiente: ${escapeHtml(varName)}]</span>`
+            : `[Pendiente: ${varName}]`;
+        });
+        parts.push(`[${BLOCK_LABELS[key]}]\n${processed}`);
+      });
+      if (parts.length === 0) {
+        return forHtml
+          ? `<span class="field-hint">Aún no hay contenido en los bloques de la plantilla.</span>`
+          : `Aún no hay contenido en los bloques de la plantilla.`;
+      }
+      return parts.join(`\n\n`);
+    }
+
+    // =========================================================
+    // STATE PERSISTENCE (notebookAppApi)
+    // =========================================================
+    async function persistState(statusLabel) {
+      const statusEl = document.getElementById(`save-status-text`);
+      if (statusEl && statusLabel) {
+        statusEl.innerHTML = `<i data-lucide="check-circle-2" width="14" height="14" aria-hidden="true"></i><span>${escapeHtml(statusLabel)}</span>`;
+        refreshLucideIcons();
+      }
+      if (window.notebookAppApi && window.notebookAppApi.setAppState) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Safe fallback if running outside sandbox host
+        }
+      }
+    }
+
+    function schedulePersist(label) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        persistState(label || `Cambios guardados`);
+      }, 250);
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object` && saved.blocks) {
+            appState = {
+              currentStage: Number(saved.currentStage) || 1,
+              introCaseIdx: Number(saved.introCaseIdx) || 0,
+              templateName: saved.templateName || ``,
+              templateGoal: saved.templateGoal || ``,
+              blocks: { ...saved.blocks },
+              varDescriptions: { ...(saved.varDescriptions || {}) },
+              testValues: { ...(saved.testValues || {}) }
+            };
+          }
+        } catch (err) {
+          // Keep default starter state
+        }
+      }
+    }
+
+    // =========================================================
+    // NAVIGATION & GLOBAL RENDER
+    // =========================================================
+    function goToStage(stageNum) {
+      const target = Math.max(1, Math.min(5, Number(stageNum) || 1));
+      appState.currentStage = target;
+
+      for (let i = 1; i <= 5; i += 1) {
+        const panel = document.getElementById(`stage-${i}`);
+        const tab = document.getElementById(`tab-stage-${i}`);
+        if (panel) panel.classList.toggle(`is-active`, i === target);
+        if (tab) tab.classList.toggle(`is-active`, i === target);
+      }
+
+      renderAll();
+      schedulePersist(`Etapa ${target} activa`);
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function refreshLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAll() {
+      const vars = extractVariablesFromBlocks(appState.blocks);
+      const filledCount = BLOCK_KEYS.filter((k) => (appState.blocks[k] || ``).trim().length > 0).length;
+      const testedCount = vars.filter((v) => (appState.testValues[v.name] || ``).trim().length > 0).length;
+
+      // Top metrics & stepper badges
+      const statBlocks = document.getElementById(`stat-blocks`);
+      const statVars = document.getElementById(`stat-vars`);
+      const statTested = document.getElementById(`stat-tested`);
+      if (statBlocks) statBlocks.textContent = `${filledCount} / 6`;
+      if (statVars) statVars.textContent = `${vars.length}`;
+      if (statTested) statTested.textContent = `${testedCount} / ${vars.length}`;
+
+      const badge2 = document.getElementById(`badge-stage-2`);
+      const badge3 = document.getElementById(`badge-stage-3`);
+      if (badge2) badge2.textContent = `${filledCount}/6`;
+      if (badge3) badge3.textContent = `${vars.length} vars`;
+
+      renderIntroCase();
+      renderStage2(vars, filledCount);
+      renderStage3(vars);
+      renderStage4(vars, testedCount);
+      renderStage5(vars);
+      refreshLucideIcons();
+    }
+
+    // =========================================================
+    // STAGE 1: VAGO VS ESTRUCTURADO
+    // =========================================================
+    function selectIntroCase(idx) {
+      appState.introCaseIdx = idx;
+      renderIntroCase();
+      schedulePersist(`Ejemplo seleccionado`);
+    }
+
+    function renderIntroCase() {
+      const idx = Math.max(0, Math.min(PRESETS.length - 1, appState.introCaseIdx || 0));
+      const item = PRESETS[idx];
+
+      PRESETS.forEach((_, i) => {
+        const btn = document.getElementById(`case-btn-${i}`);
+        if (btn) {
+          btn.classList.toggle(`btn--primary`, i === idx);
+          btn.classList.toggle(`btn--ghost`, i !== idx);
+        }
+      });
+
+      const vagueBox = document.getElementById(`intro-vague-box`);
+      const vagueWhy = document.getElementById(`intro-vague-why`);
+      const structBox = document.getElementById(`intro-structured-box`);
+      const structWhy = document.getElementById(`intro-structured-why`);
+      const varCount = document.getElementById(`intro-var-count`);
+
+      if (vagueBox) vagueBox.textContent = `«${item.vague}»`;
+      if (vagueWhy) vagueWhy.textContent = item.vagueWhy;
+      if (structBox) structBox.innerHTML = renderHighlightedTemplateHtml(buildPlainTemplateText(item.blocks));
+      if (structWhy) structWhy.textContent = item.structuredWhy;
+      if (varCount) {
+        const count = extractVariablesFromBlocks(item.blocks).length;
+        varCount.textContent = `${count} variables`;
+      }
+    }
+
+    function loadIntroCaseIntoBuilder() {
+      loadPreset(appState.introCaseIdx || 0);
+      goToStage(2);
+    }
+
+    // =========================================================
+    // STAGE 2: 6 BLOCKS FORM
+    // =========================================================
+    function loadPreset(idx) {
+      const preset = PRESETS[idx] || PRESETS[0];
+      appState.templateName = preset.title;
+      appState.templateGoal = preset.goal;
+      appState.blocks = { ...preset.blocks };
+      appState.varDescriptions = { ...preset.varDescriptions };
+      appState.testValues = { ...preset.sampleValues };
+
+      syncBlockInputsFromState();
+      syncStage3BlockEditor();
+      renderAll();
+      schedulePersist(`Ejemplo cargado`);
+    }
+
+    function syncBlockInputsFromState() {
+      BLOCK_KEYS.forEach((key) => {
+        const el = document.getElementById(`input-${key}`);
+        if (el && el.value !== (appState.blocks[key] || ``)) {
+          el.value = appState.blocks[key] || ``;
+        }
+      });
+      const nameEl = document.getElementById(`export-template-name`);
+      const goalEl = document.getElementById(`export-template-goal`);
+      if (nameEl) nameEl.value = appState.templateName || ``;
+      if (goalEl) goalEl.value = appState.templateGoal || ``;
+    }
+
+    function handleBlockInput(key, value) {
+      appState.blocks[key] = value;
+      syncStage3BlockEditor();
+      renderAll();
+      schedulePersist(`Bloque ${key} actualizado`);
+    }
+
+    function fillBlockExample(key) {
+      const preset = PRESETS[appState.introCaseIdx || 0] || PRESETS[0];
+      appState.blocks[key] = preset.blocks[key];
+      if (!appState.varDescriptions) appState.varDescriptions = {};
+      Object.assign(appState.varDescriptions, preset.varDescriptions);
+      syncBlockInputsFromState();
+      syncStage3BlockEditor();
+      renderAll();
+      schedulePersist(`Ejemplo aplicado al bloque`);
+    }
+
+    function renderStage2(vars, filledCount) {
+      syncBlockInputsFromState();
+
+      BLOCK_KEYS.forEach((key) => {
+        const hasText = (appState.blocks[key] || ``).trim().length > 0;
+        const card = document.getElementById(`card-block-${key}`);
+        const status = document.getElementById(`status-${key}`);
+        if (card) card.classList.toggle(`is-filled`, hasText);
+        if (status) {
+          status.textContent = hasText ? `Completo` : `Pendiente`;
+          status.className = hasText ? `tag tag--positive` : `tag tag--neutral`;
+        }
+      });
+
+      const preview = document.getElementById(`stage2-live-preview`);
+      const badge = document.getElementById(`preview-var-badge`);
+      const msg = document.getElementById(`stage2-validation-msg`);
+
+      if (preview) {
+        preview.innerHTML = renderHighlightedTemplateHtml(buildPlainTemplateText(appState.blocks));
+      }
+      if (badge) {
+        badge.textContent = `${vars.length} ${vars.length === 1 ? `variable` : `variables`}`;
+      }
+      if (msg) {
+        if (filledCount === 6 && vars.length > 0) {
+          msg.className = `notice notice--success`;
+          msg.innerHTML = `<i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i><span>¡Excelente! Completaste los 6 bloques y ya detectamos ${vars.length} variables reutilizables.</span>`;
+        } else if (filledCount >= 3) {
+          msg.className = `notice`;
+          msg.innerHTML = `<i data-lucide="info" width="16" height="16" aria-hidden="true"></i><span>Llevás ${filledCount} de 6 bloques completos. Podés pasar a la Etapa 3 para parametrizar tus variables.</span>`;
+        } else {
+          msg.className = `notice notice--warning`;
+          msg.innerHTML = `<i data-lucide="alert-circle" width="16" height="16" aria-hidden="true"></i><span>Completá al menos 3 bloques para darle estructura clara a tu instrucción.</span>`;
+        }
+      }
+    }
+
+    // =========================================================
+    // STAGE 3: VARIABLE EDITOR {etiqueta}
+    // =========================================================
+    function previewSanitizedVarName(raw) {
+      const clean = sanitizeVarName(raw) || `etiqueta`;
+      const chip = document.getElementById(`var-preview-chip`);
+      if (chip) chip.textContent = `{${clean}}`;
+    }
+
+    function insertVariableIntoBlock(blockKey, cleanName, description) {
+      const token = `{${cleanName}}`;
+      const current = (appState.blocks[blockKey] || ``).trim();
+      appState.blocks[blockKey] = current ? `${current} ${token}` : token;
+
+      if (description && !appState.varDescriptions[cleanName]) {
+        appState.varDescriptions[cleanName] = description;
+      }
+
+      syncBlockInputsFromState();
+      syncStage3BlockEditor();
+      renderAll();
+      schedulePersist(`Variable ${token} insertada`);
+    }
+
+    function insertCustomVariable() {
+      const targetEl = document.getElementById(`var-target-block`);
+      const nameEl = document.getElementById(`var-new-name`);
+      const feedbackEl = document.getElementById(`var-insert-feedback`);
+      if (!targetEl || !nameEl) return;
+
+      const clean = sanitizeVarName(nameEl.value);
+      if (!clean) {
+        if (feedbackEl) {
+          feedbackEl.textContent = `Escribí un nombre válido usando letras o números (por ejemplo: nombre_cliente).`;
+          feedbackEl.style.color = `var(--error)`;
+        }
+        return;
+      }
+
+      const blockKey = targetEl.value || `contexto`;
+      insertVariableIntoBlock(blockKey, clean, ``);
+      nameEl.value = ``;
+      previewSanitizedVarName(``);
+
+      if (feedbackEl) {
+        feedbackEl.textContent = `Se insertó {${clean}} al final del bloque ${BLOCK_LABELS[blockKey]}. Podés moverlo dentro del texto de abajo.`;
+        feedbackEl.style.color = `var(--positive)`;
+      }
+    }
+
+    function insertQuickVariable(varName) {
+      const targetEl = document.getElementById(`var-target-block`);
+      const blockKey = targetEl ? targetEl.value : `contexto`;
+      const feedbackEl = document.getElementById(`var-insert-feedback`);
+      insertVariableIntoBlock(blockKey, varName, QUICK_SUGGESTIONS[varName] || ``);
+      if (feedbackEl) {
+        feedbackEl.textContent = `Variable rápida {${varName}} agregada en ${BLOCK_LABELS[blockKey]}.`;
+        feedbackEl.style.color = `var(--positive)`;
+      }
+    }
+
+    function syncStage3BlockEditor() {
+      const sel = document.getElementById(`stage3-block-selector`);
+      const ta = document.getElementById(`stage3-block-textarea`);
+      if (!sel || !ta) return;
+      const key = sel.value || `contexto`;
+      ta.value = appState.blocks[key] || ``;
+    }
+
+    function handleStage3BlockEdit(val) {
+      const sel = document.getElementById(`stage3-block-selector`);
+      if (!sel) return;
+      const key = sel.value || `contexto`;
+      appState.blocks[key] = val;
+      syncBlockInputsFromState();
+      renderAll();
+      schedulePersist(`Bloque editado`);
+    }
+
+    function handleVarDescriptionChange(el) {
+      const varName = el.getAttribute(`data-varname`);
+      if (!varName) return;
+      appState.varDescriptions[varName] = el.value;
+      renderStage5(extractVariablesFromBlocks(appState.blocks));
+      schedulePersist(`Descripción de variable guardada`);
+    }
+
+    function renderStage3(vars) {
+      const preview = document.getElementById(`stage3-live-preview`);
+      if (preview) {
+        preview.innerHTML = renderHighlightedTemplateHtml(buildPlainTemplateText(appState.blocks));
+      }
+
+      const countTag = document.getElementById(`stage3-var-count-tag`);
+      if (countTag) {
+        countTag.textContent = `${vars.length} ${vars.length === 1 ? `detectada` : `detectadas`}`;
+        countTag.className = vars.length > 0 ? `tag tag--positive` : `tag tag--warning`;
+      }
+
+      // Syntax alerts
+      const alertsWrap = document.getElementById(`stage3-syntax-alerts`);
+      if (alertsWrap) {
+        const issues = detectSyntaxIssues(appState.blocks);
+        if (issues.length > 0) {
+          alertsWrap.innerHTML = issues.map((iss) => `
+            <div class="notice notice--error" style="margin-bottom: var(--space-xs);">
+              <i data-lucide="alert-triangle" width="16" height="16" aria-hidden="true"></i>
+              <span>${iss}</span>
+            </div>
+          `).join(``);
+        } else {
+          alertsWrap.innerHTML = ``;
+        }
+      }
+
+      // Inventory list
+      const inv = document.getElementById(`stage3-var-inventory`);
+      if (!inv) return;
+
+      if (vars.length === 0) {
+        inv.innerHTML = `
+          <div class="notice notice--warning">
+            <i data-lucide="alert-circle" width="18" height="18" aria-hidden="true"></i>
+            <div>
+              <strong>Todavía no hay variables en tu plantilla.</strong><br>
+              Sin etiquetas <code>{entre_llaves}</code>, tu prompt sirve solo para un único caso. Insertá al menos una variable arriba (por ejemplo <code>{tema}</code> o <code>{datos_fuente}</code>).
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      inv.innerHTML = vars.map((v) => {
+        const descVal = appState.varDescriptions[v.name] || ``;
+        const blockNames = v.blocks.map((b) => BLOCK_LABELS[b]).join(`, `);
+        return `
+          <div class="var-item">
+            <div class="var-item-top">
+              <span class="var-name-mono">{${escapeHtml(v.name)}}</span>
+              <span class="metric-label">Usada ${v.count} ${v.count === 1 ? `vez` : `veces`} · En: ${escapeHtml(blockNames)}</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="desc-${escapeHtml(v.name)}">¿Qué dato debe completarse en {${escapeHtml(v.name)}}?</label>
+              <input
+                type="text"
+                id="desc-${escapeHtml(v.name)}"
+                class="input-control"
+                data-varname="${escapeHtml(v.name)}"
+                value="${escapeHtml(descVal)}"
+                oninput="handleVarDescriptionChange(this)"
+                placeholder="Ej.: Pegá aquí la información o parámetro variable para cada uso"
+              >
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================
+    // STAGE 4: SIMULATOR (TEMPLATE VS COMPLETED EXAMPLE)
+    // =========================================================
+    function handleTestValueInput(el) {
+      const varName = el.getAttribute(`data-varname`);
+      if (!varName) return;
+      appState.testValues[varName] = el.value;
+      updateSimulatorOutputsOnly();
+      schedulePersist(`Valor de prueba actualizado`);
+    }
+
+    function updateSimulatorOutputsOnly() {
+      const vars = extractVariablesFromBlocks(appState.blocks);
+      const testedCount = vars.filter((v) => (appState.testValues[v.name] || ``).trim().length > 0).length;
+
+      const simTag = document.getElementById(`sim-completion-tag`);
+      if (simTag) {
+        simTag.textContent = `${testedCount} / ${vars.length} completadas`;
+        simTag.className = (vars.length > 0 && testedCount === vars.length) ? `tag tag--positive` : `tag`;
+      }
+
+      const statTested = document.getElementById(`stat-tested`);
+      if (statTested) statTested.textContent = `${testedCount} / ${vars.length}`;
+
+      const tmplOut = document.getElementById(`sim-template-output`);
+      const compOut = document.getElementById(`sim-completed-output`);
+      if (tmplOut) {
+        tmplOut.innerHTML = renderHighlightedTemplateHtml(buildPlainTemplateText(appState.blocks));
+      }
+      if (compOut) {
+        compOut.innerHTML = buildCompletedText(appState.blocks, appState.testValues, true);
+      }
+    }
+
+    function fillSampleTestValues() {
+      const vars = extractVariablesFromBlocks(appState.blocks);
+      const preset = PRESETS[appState.introCaseIdx || 0] || PRESETS[0];
+      vars.forEach((v) => {
+        if (preset.sampleValues[v.name]) {
+          appState.testValues[v.name] = preset.sampleValues[v.name];
+        } else if (!(appState.testValues[v.name] || ``).trim()) {
+          appState.testValues[v.name] = `Valor de ejemplo para ${v.name.replace(/_/g, ` `)}`;
+        }
+      });
+      renderAll();
+      schedulePersist(`Datos de prueba cargados`);
+    }
+
+    function clearTestValues() {
+      appState.testValues = {};
+      renderAll();
+      schedulePersist(`Valores de prueba limpiados`);
+    }
+
+    function renderStage4(vars, testedCount) {
+      const container = document.getElementById(`sim-inputs-container`);
+      if (!container) return;
+
+      if (vars.length === 0) {
+        container.innerHTML = `
+          <div class="notice notice--warning">
+            <i data-lucide="alert-circle" width="18" height="18" aria-hidden="true"></i>
+            <div>
+              No se detectaron variables <code>{etiqueta}</code> en tu plantilla. Volvé a la Etapa 3 para agregar al menos una variable y probar cómo se completa dinámicamente.
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = vars.map((v) => {
+          const val = appState.testValues[v.name] || ``;
+          const desc = appState.varDescriptions[v.name] || `Completá con un dato concreto de prueba.`;
+          return `
+            <div class="var-item">
+              <div class="var-item-top">
+                <label class="var-name-mono" for="sim-in-${escapeHtml(v.name)}">{${escapeHtml(v.name)}}</label>
+                <span class="field-hint">${escapeHtml(desc)}</span>
+              </div>
+              <textarea
+                id="sim-in-${escapeHtml(v.name)}"
+                class="textarea-control"
+                rows="2"
+                data-varname="${escapeHtml(v.name)}"
+                oninput="handleTestValueInput(this)"
+                placeholder="Escribí un valor concreto de prueba para {${escapeHtml(v.name)}}..."
+              >${escapeHtml(val)}</textarea>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      updateSimulatorOutputsOnly();
+    }
+
+    // =========================================================
+    // STAGE 5: EXPORT & RESET
+    // =========================================================
+    function handleMetaInput(field, value) {
+      appState[field] = value;
+      renderStage5(extractVariablesFromBlocks(appState.blocks));
+      schedulePersist(`Metadatos actualizados`);
+    }
+
+    function renderStage5(vars) {
+      const nameEl = document.getElementById(`export-template-name`);
+      const goalEl = document.getElementById(`export-template-goal`);
+      if (nameEl && nameEl.value !== (appState.templateName || ``)) nameEl.value = appState.templateName || ``;
+      if (goalEl && goalEl.value !== (appState.templateGoal || ``)) goalEl.value = appState.templateGoal || ``;
+
+      const sumTitle = document.getElementById(`export-summary-title`);
+      const sumBadge = document.getElementById(`export-summary-badge`);
+      const sumGoal = document.getElementById(`export-summary-goal`);
+      if (sumTitle) sumTitle.textContent = (appState.templateName || ``).trim() || `Plantilla reutilizable sin título`;
+      if (sumBadge) sumBadge.textContent = `${vars.length} ${vars.length === 1 ? `variable` : `variables`}`;
+      if (sumGoal) sumGoal.textContent = (appState.templateGoal || ``).trim() || `Objetivo no especificado.`;
+
+      const tableWrap = document.getElementById(`export-vars-table-wrap`);
+      if (tableWrap) {
+        if (vars.length === 0) {
+          tableWrap.innerHTML = `<p class="field-hint">No hay variables parametrizadas registradas.</p>`;
+        } else {
+          const rows = vars.map((v) => `
+            <tr>
+              <td><code>{${escapeHtml(v.name)}}</code></td>
+              <td>${escapeHtml(appState.varDescriptions[v.name] || `Sin descripción`)}</td>
+              <td>${escapeHtml(appState.testValues[v.name] || `—`)}</td>
+            </tr>
+          `).join(``);
+          tableWrap.innerHTML = `
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Qué completar</th>
+                  <th>Valor de prueba</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          `;
+        }
+      }
+
+      const tmplPrev = document.getElementById(`export-template-preview`);
+      const exPrev = document.getElementById(`export-example-preview`);
+      if (tmplPrev) tmplPrev.innerHTML = renderHighlightedTemplateHtml(buildPlainTemplateText(appState.blocks));
+      if (exPrev) exPrev.innerHTML = buildCompletedText(appState.blocks, appState.testValues, true);
+    }
+
+    function showExportFeedback(message, typeClass) {
+      const box = document.getElementById(`export-feedback`);
+      const txt = document.getElementById(`export-feedback-text`);
+      if (!box || !txt) return;
+      box.className = `notice ${typeClass || `notice--success`}`;
+      txt.textContent = message;
+    }
+
+    async function copyToClipboardSafe(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showExportFeedback(successMsg, `notice--success`);
+          return;
+        }
+      } catch (err) {
+        // Fallback below
+      }
+      const temp = document.createElement(`textarea`);
+      temp.value = text;
+      temp.setAttribute(`readonly`, ``);
+      temp.style.position = `fixed`;
+      temp.style.left = `-9999px`;
+      document.body.appendChild(temp);
+      temp.select();
+      let copied = false;
+      try {
+        copied = document.execCommand(`copy`);
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(temp);
+      if (copied) {
+        showExportFeedback(successMsg, `notice--success`);
+      } else {
+        showExportFeedback(`No se pudo copiar automáticamente; seleccioná el texto manualmente.`, `notice--warning`);
+      }
+    }
+
+    function copyTemplateText() {
+      const txt = buildPlainTemplateText(appState.blocks);
+      copyToClipboardSafe(txt, `Plantilla reutilizable copiada al portapapeles.`);
+    }
+
+    function copyExampleText() {
+      const txt = buildCompletedText(appState.blocks, appState.testValues, false);
+      copyToClipboardSafe(txt, `Ejemplo completado copiado al portapapeles.`);
+    }
+
+    function downloadTemplateTxt() {
+      const vars = extractVariablesFromBlocks(appState.blocks);
+      const title = (appState.templateName || ``).trim() || `Plantilla reutilizable`;
+      const goal = (appState.templateGoal || ``).trim() || `No especificado`;
+
+      const varLines = vars.length > 0
+        ? vars.map((v) => `- {${v.name}}: ${appState.varDescriptions[v.name] || `Sin descripción`} (Ejemplo: ${appState.testValues[v.name] || `N/A`})`).join(`\n`)
+        : `- Sin variables definidas`;
+
+      const fileContent = [
+        `============================================================`,
+        `WEBINARIA · ENCUENTRO AUTOMATIZACIÓN`,
+        `CONSTRUCTOR DE PROMPTS REUTILIZABLES`,
+        `============================================================`,
+        ``,
+        `NOMBRE DE LA PLANTILLA: ${title}`,
+        `OBJETIVO: ${goal}`,
+        ``,
+        `------------------------------------------------------------`,
+        `1. PLANTILLA PARAMETRIZADA (CON VARIABLES)`,
+        `------------------------------------------------------------`,
+        buildPlainTemplateText(appState.blocks),
+        ``,
+        `------------------------------------------------------------`,
+        `2. GUÍA DE VARIABLES ({etiqueta})`,
+        `------------------------------------------------------------`,
+        varLines,
+        ``,
+        `------------------------------------------------------------`,
+        `3. EJEMPLO COMPLETADO CON VALORES DE PRUEBA`,
+        `------------------------------------------------------------`,
+        buildCompletedText(appState.blocks, appState.testValues, false),
+        ``
+      ].join(`\n`);
+
+      const slug = sanitizeVarName(title) || `plantilla_prompt`;
+      const filename = `${slug}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: fileContent,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showExportFeedback(`Archivo "${filename}" descargado correctamente.`, `notice--success`);
+        return;
+      }
+
+      const blob = new Blob([fileContent], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showExportFeedback(`Archivo "${filename}" descargado correctamente.`, `notice--success`);
+    }
+
+    function resetBuilder(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.innerHTML = `<i data-lucide="alert-triangle" width="16" height="16" aria-hidden="true"></i> Clic nuevamente para confirmar reinicio`;
+        refreshLucideIcons();
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`is-armed`);
+            btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> Reiniciar constructor`;
+            refreshLucideIcons();
+          }
+        }, 4500);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.innerHTML = `<i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i> Reiniciar constructor`;
+
+      appState = {
+        currentStage: 2,
+        introCaseIdx: 0,
+        templateName: ``,
+        templateGoal: ``,
+        blocks: { rol: ``, objetivo: ``, contexto: ``, tarea: ``, criterios: ``, formato: `` },
+        varDescriptions: {},
+        testValues: {}
+      };
+
+      syncBlockInputsFromState();
+      syncStage3BlockEditor();
+      goToStage(2);
+      persistState(`Constructor reiniciado en blanco`);
+    }
+
+    // =========================================================
+    // BOOTSTRAP
+    // =========================================================
+    async function initApp() {
+      await loadSavedState();
+      syncBlockInputsFromState();
+      syncStage3BlockEditor();
+      goToStage(appState.currentStage || 1);
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
