@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Laboratorio: Detecta qué cambió en una página web — WebinarIA</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-hover: #0353e9;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic states */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #8a6200;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --purple-accent: #6929c4;
+      --purple-bg: #f6f2ff;
+      --teal-accent: #005d5d;
+      --teal-bg: #d9fbfb;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Focus */
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--rule);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      max-width: 72ch;
+    }
+
+    .brand-badge-frame {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      background-color: var(--surface-container);
+      border: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+    }
+
+    .brand-badge-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .meta-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .lead-copy {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-weight: 400;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-danger-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-danger-armed:hover:not(:disabled) {
+      background-color: var(--on-surface);
+      border-color: var(--on-surface);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Stepper / Stage Tabs */
+    .stepper-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      background-color: var(--background);
+    }
+
+    .step-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      min-height: 44px;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .step-tab:hover {
+      background-color: var(--surface-container);
+    }
+
+    .step-tab.is-active {
+      border-bottom: var(--indicator);
+      background-color: var(--surface-container);
+    }
+
+    .step-tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: var(--space-xs);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+    }
+    .step-tab.is-active .step-num {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .step-title {
+      font-weight: 400;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .step-tab.is-active .step-title {
+      font-weight: 600;
+    }
+
+    /* Tags & Status Pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .tag-blue {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-green {
+      background-color: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-amber {
+      background-color: var(--warning-bg);
+      color: var(--warning);
+    }
+    .tag-red {
+      background-color: var(--error-bg);
+      color: var(--error);
+    }
+    .tag-purple {
+      background-color: var(--purple-bg);
+      color: var(--purple-accent);
+    }
+    .tag-teal {
+      background-color: var(--teal-bg);
+      color: var(--teal-accent);
+    }
+
+    /* KPI Summary Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inline Notice Banner */
+    .inline-notice {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .inline-notice.is-positive { border-left-color: var(--positive); }
+    .inline-notice.is-warning { border-left-color: var(--warning); }
+    .inline-notice.is-error { border-left-color: var(--error); }
+
+    .inline-notice-text {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Stage Panels */
+    .stage-panel {
+      display: grid;
+      gap: var(--space-lg);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--headline-size);
+      margin: 0;
+      line-height: 1.2;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .section-desc {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    /* Form Controls (Carbon) */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+    }
+
+    .seg-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-right: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn:hover { background-color: var(--surface-container); }
+    .seg-btn.is-selected {
+      background-color: var(--on-surface);
+      color: var(--background);
+      font-weight: 600;
+    }
+
+    .carbon-select,
+    .carbon-input {
+      height: 40px;
+      background-color: var(--surface-container-high);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      border-radius: 0;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-select:focus-visible,
+    .carbon-input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 40px;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      user-select: none;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Stage 1: Portal Mock Comparison */
+    .portal-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .portal-compare-grid.single-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .portal-frame {
+      border: var(--rule);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .portal-chrome {
+      background-color: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .portal-url {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .portal-body {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .portal-site-banner {
+      background-color: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .portal-site-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+
+    .tender-card {
+      border: var(--rule);
+      padding: var(--space-md);
+      background-color: var(--background);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .tender-card.is-unchanged {
+      background-color: var(--surface-container);
+      opacity: 0.85;
+    }
+
+    .tender-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+
+    .tender-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .tender-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+
+    .delta-slot {
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      background-color: transparent;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .delta-slot:hover {
+      background-color: var(--surface-container);
+    }
+
+    .delta-slot.is-highlighted.delta-removed {
+      background-color: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+    }
+
+    .delta-slot.is-highlighted.delta-added {
+      background-color: var(--primary-container);
+      border-left: 3px solid var(--primary);
+    }
+
+    .delta-slot.is-highlighted.delta-critical {
+      background-color: var(--error-bg);
+      border-left: 3px solid var(--error);
+    }
+
+    .delta-slot.is-selected-slot {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .delta-slot.is-dimmed {
+      opacity: 0.4;
+    }
+
+    .delta-slot-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .delta-slot-value {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .delta-inspector {
+      background-color: var(--surface-container);
+      border-top: 2px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .inspector-box {
+      background-color: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    /* Stage 2: Interactive 7 Changes Identification */
+    .changes-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .change-item {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .change-item.status-correct { border-left-color: var(--positive); }
+    .change-item.status-review { border-left-color: var(--warning); }
+
+    .change-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .change-diff-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .diff-cell {
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--rule);
+    }
+
+    .change-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .feedback-strip {
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--rule);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    /* Stage 3: Agent Rule Configurator */
+    .config-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .config-section-block {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .carbon-range {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .category-rules-table {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .category-rule-row {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .skill-preview-card {
+      background-color: var(--surface-container);
+      border-top: var(--indicator);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .skill-code-block {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Stage 4: Simulation Results */
+    .results-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .result-group-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .alert-card {
+      background-color: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .alert-card.action-urgente { border-left-color: var(--error); }
+    .alert-card.action-humana { border-left-color: var(--purple-accent); }
+    .alert-card.action-resumido { border-left-color: var(--primary); }
+    .alert-card.action-ignorado { border-left-color: var(--outline); }
+
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container & Mobile Responsiveness */
+    @media (max-width: 900px) {
+      .portal-compare-grid,
+      .config-layout,
+      .results-columns {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stepper-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stepper-nav,
+      .kpi-strip,
+      .inspector-grid,
+      .change-diff-pair,
+      .change-controls,
+      .category-rule-row {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .header-actions .btn,
+      .presets-row .btn,
+      .stage-footer .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="lab-header">
+      <div class="brand-lockup">
+        <div class="brand-badge-frame" aria-label="Insignia WebinarIA AG">
+          <svg class="brand-badge-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Insignia neutra AG WebinarIA">
+            <rect x="2" y="2" width="60" height="60" fill="var(--on-surface)" />
+            <rect x="2" y="54" width="60" height="8" fill="var(--primary)" />
+            <text x="32" y="34" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-weight="600" font-size="22" letter-spacing="1">AG</text>
+            <text x="32" y="47" text-anchor="middle" fill="var(--primary-container)" font-family="var(--font-label)" font-weight="500" font-size="8" letter-spacing="1.5">WEBINARIA</text>
+          </svg>
+        </div>
+        <div>
+          <p class="meta-line">WebinarIA · Encuentro: Creación de Agentes</p>
+          <h1 class="headline"><strong>Laboratorio:</strong> Detecta qué cambió en una página web</h1>
+          <p class="lead-copy">
+            Simulá paso a paso cómo un agente de monitoreo sin programación compara capturas de un portal, distingue señales críticas de ruido operativo y decide qué notificar.
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-modify-config-top" class="btn btn-secondary btn-sm" onclick="goToStage(3)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Modificar configuración
+        </button>
+        <button type="button" id="btn-reset-lab" class="btn btn-ghost btn-sm" onclick="handleResetLab(this)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          Reiniciar laboratorio
+        </button>
+      </div>
+    </header>
+
+    <!-- STEPPER NAVIGATION -->
+    <nav class="stepper-nav" aria-label="Etapas del laboratorio">
+      <button type="button" id="tab-stage-1" class="step-tab is-active" onclick="goToStage(1)">
+        <span class="step-tab-top">
+          <span class="step-num">ETAPA 01</span>
+          <span id="badge-stage-1" class="tag tag-blue">Activa</span>
+        </span>
+        <span class="step-title">Observá las dos versiones</span>
+      </button>
+
+      <button type="button" id="tab-stage-2" class="step-tab" onclick="goToStage(2)">
+        <span class="step-tab-top">
+          <span class="step-num">ETAPA 02</span>
+          <span id="badge-stage-2" class="tag">0/7</span>
+        </span>
+        <span class="step-title">Identificá qué cambió</span>
+      </button>
+
+      <button type="button" id="tab-stage-3" class="step-tab" onclick="goToStage(3)">
+        <span class="step-tab-top">
+          <span class="step-num">ETAPA 03</span>
+          <span id="badge-stage-3" class="tag">5/5 reglas</span>
+        </span>
+        <span class="step-title">Configurá tu agente</span>
+      </button>
+
+      <button type="button" id="tab-stage-4" class="step-tab" onclick="goToStage(4)">
+        <span class="step-tab-top">
+          <span class="step-num">ETAPA 04</span>
+          <span id="badge-stage-4" class="tag">Pendiente</span>
+        </span>
+        <span class="step-title">Ejecutá la simulación</span>
+      </button>
+    </nav>
+
+    <!-- STATUS BANNER (inline notifications without alert/confirm) -->
+    <div id="lab-feedback-banner" class="inline-notice is-hidden" role="status" aria-live="polite">
+      <p id="lab-feedback-text" class="inline-notice-text"></p>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="hideFeedbackBanner()">Cerrar</button>
+    </div>
+
+    <!-- KPI SUMMARY STRIP -->
+    <section class="kpi-strip" aria-label="Resumen del laboratorio">
+      <div class="kpi-tile key-tile">
+        <span class="label-mono">Cambios en portal</span>
+        <span class="kpi-value">7 deltas</span>
+        <span class="kpi-sub">Entre 01/Mayo y 15/Mayo</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label-mono">Identificados (Etapa 2)</span>
+        <span id="kpi-classified" class="kpi-value">0 / 7</span>
+        <span id="kpi-classified-sub" class="kpi-sub">Clasificación pendiente</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label-mono">Categorías vigiladas</span>
+        <span id="kpi-watched" class="kpi-value">5 / 5</span>
+        <span id="kpi-threshold-sub" class="kpi-sub">Umbral precios: ≥ 10%</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label-mono">Última simulación</span>
+        <span id="kpi-sim-status" class="kpi-value">Sin ejecutar</span>
+        <span id="kpi-sim-sub" class="kpi-sub">Configurá reglas y simulá</span>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         ETAPA 1: OBSERVÁ LAS DOS VERSIONES
+    ======================================================= -->
+    <section id="panel-stage-1" class="stage-panel" aria-labelledby="heading-stage-1">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Etapa 01 · Inspección visual de capturas</span>
+          <h2 id="heading-stage-1" class="section-title"><strong>Portal de Licitaciones &amp; Compras Pyme:</strong> 01/Mayo vs. 15/Mayo</h2>
+          <p class="section-desc">
+            Alterná la vista de las dos capturas simuladas, activá el resaltador de diferencias y hacé clic en cualquier dato resaltado para inspeccionar qué varió entre ambas fechas.
+          </p>
+        </div>
+      </div>
+
+      <!-- Toolbar Etapa 1 -->
+      <div class="toolbar-row">
+        <div class="control-group">
+          <span class="control-label">Modo de vista</span>
+          <div class="segmented-group" role="group" aria-label="Alternador de vista">
+            <button type="button" id="btn-view-split" class="seg-btn is-selected" onclick="setCompareView('split')">Lado a lado</button>
+            <button type="button" id="btn-view-before" class="seg-btn" onclick="setCompareView('before')">Solo 01/Mayo</button>
+            <button type="button" id="btn-view-after" class="seg-btn" onclick="setCompareView('after')">Solo 15/Mayo</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="select-delta-filter">Filtrar resaltado por categoría</label>
+          <select id="select-delta-filter" class="carbon-select" onchange="setDeltaFilter(this.value)">
+            <option value="all">Todas las categorías (7 cambios)</option>
+            <option value="precios">Precios (2 cambios)</option>
+            <option value="fechas">Fechas (1 cambio)</option>
+            <option value="disponibilidad">Disponibilidad (1 cambio)</option>
+            <option value="requisitos">Requisitos (1 cambio)</option>
+            <option value="publicaciones">Publicaciones (2 cambios)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Resaltador visual</span>
+          <label class="checkbox-row" for="toggle-highlight-deltas">
+            <input type="checkbox" id="toggle-highlight-deltas" checked onchange="toggleDeltaHighlights(this.checked)">
+            <span>Resaltar deltas (01/May → 15/May)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Portal Dual View -->
+      <div id="portal-compare-grid" class="portal-compare-grid">
+        <!-- Snapshot 01/Mayo -->
+        <article id="snapshot-may-01" class="portal-frame" aria-label="Captura del 01 de Mayo">
+          <div class="portal-chrome">
+            <span class="portal-url">portal-pyme.ejemplo/licitaciones · Captura base</span>
+            <span class="tag">01/Mayo · 09:00 hs</span>
+          </div>
+          <div class="portal-body" id="portal-body-before"></div>
+        </article>
+
+        <!-- Snapshot 15/Mayo -->
+        <article id="snapshot-may-15" class="portal-frame" aria-label="Captura del 15 de Mayo">
+          <div class="portal-chrome">
+            <span class="portal-url">portal-pyme.ejemplo/licitaciones · Captura actual</span>
+            <span class="tag tag-blue">15/Mayo · 09:00 hs</span>
+          </div>
+          <div class="portal-body" id="portal-body-after"></div>
+        </article>
+      </div>
+
+      <!-- Inspector Contextual -->
+      <div id="stage1-inspector" class="delta-inspector" aria-live="polite">
+        <div class="section-head">
+          <div>
+            <span class="label-mono">Inspector de variación seleccionada</span>
+            <h3 id="inspector-title" class="section-title" style="font-size: var(--subhead-size);">Seleccioná cualquier campo resaltado del portal</h3>
+          </div>
+          <span id="inspector-cat-badge" class="tag">Sin selección</span>
+        </div>
+        <div id="inspector-body" class="inspector-grid">
+          <div class="inspector-box">
+            <span class="label-mono">Versión 01/Mayo (Antes)</span>
+            <p id="inspector-before" style="margin: var(--space-xs) 0 0 0;">Hacé clic en un bloque del portal para ver el valor original.</p>
+          </div>
+          <div class="inspector-box">
+            <span class="label-mono">Versión 15/Mayo (Después)</span>
+            <p id="inspector-after" style="margin: var(--space-xs) 0 0 0;">Compararemos la diferencia exacta y su relevancia operativa.</p>
+          </div>
+        </div>
+        <p id="inspector-note" style="margin: 0; color: var(--on-surface-variant); font-size: 0.875rem;">
+          Nota: El portal también incluye información estable (como la licitación cerrada #LIC-195 y el reglamento general) que un buen agente debe ignorar al comparar versiones.
+        </p>
+      </div>
+
+      <div class="stage-footer">
+        <span class="label-mono">Paso 1 de 4 · Observación comparativa</span>
+        <button type="button" class="btn btn-primary" onclick="goToStage(2)">
+          Continuar a Etapa 2: Identificá qué cambió
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         ETAPA 2: IDENTIFICÁ QUÉ CAMBIÓ
+    ======================================================= -->
+    <section id="panel-stage-2" class="stage-panel is-hidden" aria-labelledby="heading-stage-2">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Etapa 02 · Clasificación de los 7 cambios detectados</span>
+          <h2 id="heading-stage-2" class="section-title"><strong>Identificá qué cambió</strong> según categoría e impacto</h2>
+          <p class="section-desc">
+            Antes de programar reglas en un agente, necesitás entrenar tu criterio: asigná la categoría y el nivel de impacto operativo a cada uno de los 7 deltas detectados en el portal.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="control-group">
+          <label class="control-label" for="select-stage2-filter">Filtrar lista</label>
+          <select id="select-stage2-filter" class="carbon-select" onchange="renderStage2List()">
+            <option value="all">Todos los cambios (7)</option>
+            <option value="pending">Pendientes de clasificar</option>
+            <option value="alto">Impacto real: Alto</option>
+            <option value="medio">Impacto real: Medio</option>
+            <option value="bajo">Impacto real: Bajo</option>
+          </select>
+        </div>
+
+        <div class="presets-row">
+          <button type="button" id="btn-autofill-stage2" class="btn btn-secondary btn-sm" onclick="autofillStage2()">
+            Completar con criterio experto
+          </button>
+          <button type="button" id="btn-clear-stage2" class="btn btn-ghost btn-sm" onclick="clearStage2()">
+            Limpiar respuestas
+          </button>
+        </div>
+      </div>
+
+      <div id="stage2-progress-banner" class="inline-notice">
+        <p id="stage2-progress-text" class="inline-notice-text">
+          Clasificaste <strong>0 de 7</strong> cambios. Elegí la categoría y el impacto de cada cambio para validar tu criterio antes de configurar el agente.
+        </p>
+      </div>
+
+      <div id="changes-list-container" class="changes-list"></div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-ghost" onclick="goToStage(1)">
+          ← Volver a Etapa 1
+        </button>
+        <button type="button" class="btn btn-primary" onclick="goToStage(3)">
+          Continuar a Etapa 3: Configurá tu agente
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         ETAPA 3: CONFIGURÁ TU AGENTE DE MONITOREO
+    ======================================================= -->
+    <section id="panel-stage-3" class="stage-panel is-hidden" aria-labelledby="heading-stage-3">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Etapa 03 · Reglas de decisión, umbrales y supervisión humana</span>
+          <h2 id="heading-stage-3" class="section-title"><strong>Configurá tu agente</strong> de monitoreo web</h2>
+          <p class="section-desc">
+            Definí qué categorías debe vigilar el agente, cuál es su umbral de relevancia para descartar ruido y qué acción ejecutar en cada caso.
+          </p>
+        </div>
+      </div>
+
+      <div class="config-layout">
+        <!-- Columna izquierda: Reglas -->
+        <div style="display: grid; gap: var(--space-md);">
+          <!-- Presets -->
+          <div class="config-section-block">
+            <div>
+              <span class="label-mono">Perfiles de prueba rápidos</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                Podés partir de una estrategia predefinida o ajustar cada regla manualmente abajo.
+              </p>
+            </div>
+            <div class="presets-row">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('balanced')">Equilibrado (Recomendado)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyPreset('critical')">Solo Críticos (Cero Ruido)</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="applyPreset('noisy')">Vigilancia Total (Saturación)</button>
+            </div>
+          </div>
+
+          <!-- Umbrales y Frecuencia -->
+          <div class="config-section-block">
+            <span class="label-mono">1. Umbrales de relevancia y cadencia</span>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--space-md);">
+              <div class="control-group">
+                <label class="control-label" for="select-min-impact">Umbral mínimo de impacto</label>
+                <select id="select-min-impact" class="carbon-select" onchange="updateGlobalRule('minImpact', this.value)">
+                  <option value="alto">Solo impacto Alto</option>
+                  <option value="medio">Impacto Medio y Alto</option>
+                  <option value="bajo">Todos (Bajo, Medio y Alto)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="select-frequency">Frecuencia de ejecución</label>
+                <select id="select-frequency" class="carbon-select" onchange="updateGlobalRule('frequency', this.value)">
+                  <option value="Cada 1 hora">Cada 1 hora (tiempo casi real)</option>
+                  <option value="Diaria (08:00 hs)">Diaria (08:00 hs)</option>
+                  <option value="Semanal (Lunes)">Semanal (Lunes)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="slider-price-threshold">Umbral de variación en precios (%) para no ignorar</label>
+              <div class="slider-pair">
+                <input type="range" id="slider-price-threshold" class="carbon-range" min="0" max="30" step="1" value="10" oninput="syncPriceThresholdFromSlider(this.value)">
+                <input type="number" id="input-price-threshold" class="carbon-input" min="0" max="30" step="1" value="10" aria-label="Porcentaje umbral de precios" oninput="syncPriceThresholdFromNumber(this.value)">
+              </div>
+              <span style="font-size: 0.8125rem; color: var(--on-surface-variant);">
+                Los ajustes de precio inferiores a este porcentaje se filtran como ruido administrativo (ej.: +4,2% en costo de pliego).
+              </span>
+            </div>
+
+            <label class="checkbox-row" for="check-human-gate">
+              <input type="checkbox" id="check-human-gate" checked onchange="updateGlobalRule('humanGate', this.checked)">
+              <span>Forzar <strong>Revisión Humana</strong> ante requisitos nuevos o adelantos críticos de fecha (la IA no decide sola).</span>
+            </label>
+          </div>
+
+          <!-- Matriz por categoría -->
+          <div class="config-section-block">
+            <div>
+              <span class="label-mono">2. Categorías vigiladas y acción a tomar</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                Activá cada categoría y elegí cómo debe actuar el agente cuando detecte un cambio que supere los umbrales.
+              </p>
+            </div>
+            <div id="category-rules-container" class="category-rules-table"></div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Vista previa de Skill / Instrucciones -->
+        <aside class="skill-preview-card" aria-label="Especificación del agente en tiempo real">
+          <span class="label-mono">Vista previa · Ficha SKILL.md</span>
+          <h3 class="section-title" style="font-size: var(--subhead-size);">Regla operativa del agente</h3>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            Así se traducen tus elecciones a una habilidad reutilizable (<em>Skill</em>) legible por cualquier plataforma de IA:
+          </p>
+          <pre id="skill-preview-code" class="skill-code-block"></pre>
+        </aside>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-ghost" onclick="goToStage(2)">
+          ← Volver a Etapa 2
+        </button>
+        <button type="button" id="btn-run-simulation-from-3" class="btn btn-primary" onclick="runMonitoringSimulation(true)">
+          Simular Monitoreo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         ETAPA 4: EJECUTÁ LA SIMULACIÓN
+    ======================================================= -->
+    <section id="panel-stage-4" class="stage-panel is-hidden" aria-labelledby="heading-stage-4">
+      <div class="section-head">
+        <div>
+          <span class="label-mono">Etapa 04 · Ejecución y evaluación del agente</span>
+          <h2 id="heading-stage-4" class="section-title"><strong>Resultado del monitoreo</strong> según tus reglas</h2>
+          <p class="section-desc">
+            Ejecutá la simulación para evaluar cómo responde tu agente frente a los 7 cambios reales del portal, qué alertas emite y qué señales podrían quedar ocultas.
+          </p>
+        </div>
+
+        <div class="presets-row">
+          <button type="button" id="btn-run-simulation" class="btn btn-primary" onclick="runMonitoringSimulation(false)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Simular Monitoreo
+          </button>
+          <button type="button" id="btn-modify-config" class="btn btn-secondary" onclick="goToStage(3)">
+            Modificar configuración
+          </button>
+          <button type="button" id="btn-export-report" class="btn btn-ghost" onclick="exportSimulationReport()" disabled>
+            Descargar reporte (.txt)
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="sim-empty-state" class="config-section-block">
+        <span class="label-mono">Simulación pendiente</span>
+        <h3 class="section-title" style="font-size: var(--subhead-size);">Todavía no ejecutaste el agente</h3>
+        <p style="margin: 0; max-width: 60ch; color: var(--on-surface-variant);">
+          Presioná el botón <strong>«Simular Monitoreo»</strong> para aplicar tus reglas de la Etapa 3 sobre la captura del 15/Mayo y generar el tablero de alertas, descartes y justificación pedagógica.
+        </p>
+      </div>
+
+      <!-- Results Dashboard -->
+      <div id="sim-results-panel" class="is-hidden" style="display: grid; gap: var(--space-lg);">
+        <div class="kpi-strip">
+          <div class="kpi-tile key-tile">
+            <span class="label-mono">Cambios evaluados</span>
+            <span id="res-kpi-total" class="kpi-value">7</span>
+            <span class="kpi-sub">Deltas detectados en captura</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label-mono">Alertas notificadas</span>
+            <span id="res-kpi-notified" class="kpi-value">0</span>
+            <span id="res-kpi-notified-breakdown" class="kpi-sub">0 urgentes · 0 humanas · 0 resumen</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label-mono">Cambios ignorados</span>
+            <span id="res-kpi-ignored" class="kpi-value">0</span>
+            <span class="kpi-sub">Filtrados por reglas o umbrales</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label-mono">Cobertura crítica</span>
+            <span id="res-kpi-coverage" class="kpi-value">0 / 3</span>
+            <span id="res-kpi-coverage-sub" class="kpi-sub">Cambios de impacto Alto cubiertos</span>
+          </div>
+        </div>
+
+        <!-- Justificación Pedagógica -->
+        <div id="sim-pedagogy-box" class="inline-notice" role="region" aria-label="Justificación pedagógica">
+          <div style="display: grid; gap: var(--space-xs); width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+              <span class="label-mono">Justificación pedagógica del diseño de tu agente</span>
+              <span id="sim-verdict-badge" class="tag">Evaluación</span>
+            </div>
+            <p id="sim-pedagogy-summary" style="margin: 0; font-weight: 600;"></p>
+            <ul id="sim-pedagogy-bullets" style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg); display: grid; gap: var(--space-xs); font-size: 0.9375rem;"></ul>
+          </div>
+        </div>
+
+        <!-- Tablero Alertas vs Ignorados -->
+        <div class="results-columns">
+          <div class="result-group-card">
+            <div class="section-head" style="padding-bottom: var(--space-xs);">
+              <div>
+                <span class="label-mono">Bandeja de salida del agente</span>
+                <h3 class="section-title" style="font-size: var(--subhead-size);">Alertas y acciones notificadas</h3>
+              </div>
+              <span id="res-count-notified-pill" class="tag tag-blue">0</span>
+            </div>
+            <div id="sim-notified-list" style="display: grid; gap: var(--space-sm);"></div>
+          </div>
+
+          <div class="result-group-card">
+            <div class="section-head" style="padding-bottom: var(--space-xs);">
+              <div>
+                <span class="label-mono">Filtro anti-ruido / exclusiones</span>
+                <h3 class="section-title" style="font-size: var(--subhead-size);">Cambios ignorados</h3>
+              </div>
+              <span id="res-count-ignored-pill" class="tag">0</span>
+            </div>
+            <div id="sim-ignored-list" style="display: grid; gap: var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <button type="button" class="btn btn-ghost" onclick="goToStage(3)">
+          ← Modificar configuración (Etapa 3)
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="handleResetLab(this)">
+          Reiniciar laboratorio
+        </button>
+      </div>
+    </section>
+
+    <!-- SOURCE ATTRIBUTION FOOTER -->
+    <footer class="source-footer">
+      <span>Proyecto WebinarIA · Encuentro: Creación de Agentes (simulador didáctico sin conexión externa ni Scraping real).</span>
+      <span>Fuentes: Materiales de capacitación WebinarIA — Organización de proyectos, arquitectura de Skills y agentes sin programación.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DOMAIN DATA: Portal ficticio & 7 cambios detectados (01/Mayo -> 15/Mayo)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: `precios`, label: `Precios` },
+      { id: `fechas`, label: `Fechas` },
+      { id: `disponibilidad`, label: `Disponibilidad` },
+      { id: `requisitos`, label: `Requisitos` },
+      { id: `publicaciones`, label: `Publicaciones` }
+    ];
+
+    const IMPACTS = [
+      { id: `alto`, label: `Alto` },
+      { id: `medio`, label: `Medio` },
+      { id: `bajo`, label: `Bajo` }
+    ];
+
+    const ACTIONS = [
+      { id: `urgente`, label: `Alerta Urgente` },
+      { id: `humana`, label: `Revisión Humana` },
+      { id: `resumido`, label: `Reporte Resumido` },
+      { id: `ignorar`, label: `Ignorar` }
+    ];
+
+    const CHANGES_DATA = [
+      {
+        id: `c1`,
+        num: `01`,
+        tenderCode: `LIC-204`,
+        title: `Equipamiento Informático y Licencias de Oficina (Lote B)`,
+        fieldLabel: `Presupuesto oficial de referencia`,
+        beforeText: `$4.850.000 ARS`,
+        afterText: `$5.920.000 ARS`,
+        deltaBadge: `+22,1%`,
+        priceDeltaPct: 22.1,
+        correctCategory: `precios`,
+        correctImpact: `alto`,
+        isCriticalDateOrReq: false,
+        rationale: `El presupuesto oficial subió un 22,1% (+$1.070.000 ARS), superando cualquier umbral menor de ajuste y modificando la viabilidad económica de la oferta.`,
+        recommendedTeamAction: `Recalcular planilla de costos y margen comercial antes de cotizar.`
+      },
+      {
+        id: `c2`,
+        num: `02`,
+        tenderCode: `LIC-204`,
+        title: `Equipamiento Informático y Licencias de Oficina (Lote B)`,
+        fieldLabel: `Fecha límite de presentación de ofertas`,
+        beforeText: `28 de Mayo, 14:00 hs`,
+        afterText: `19 de Mayo, 11:00 hs`,
+        deltaBadge: `-9 días`,
+        priceDeltaPct: null,
+        correctCategory: `fechas`,
+        correctImpact: `alto`,
+        isCriticalDateOrReq: true,
+        rationale: `El cierre se adelantó 9 días corridos. Sin aviso urgente ni validación de agenda, la empresa corre riesgo directo de quedar fuera de término.`,
+        recommendedTeamAction: `Reprogramar entrega interna y confirmar llegada al nuevo cierre (19/Mayo).`
+      },
+      {
+        id: `c3`,
+        num: `03`,
+        tenderCode: `LIC-204`,
+        title: `Equipamiento Informático y Licencias de Oficina (Lote B)`,
+        fieldLabel: `Requisitos documentales habilitantes`,
+        beforeText: `Inscripción en Registro Pyme vigente y constancia fiscal.`,
+        afterText: `Inscripción en Registro Pyme vigente, constancia fiscal y Certificado ISO/IEC 27001 o equivalente.`,
+        deltaBadge: `+1 requisito excluyente`,
+        priceDeltaPct: null,
+        correctCategory: `requisitos`,
+        correctImpact: `alto`,
+        isCriticalDateOrReq: true,
+        rationale: `Se incorporó una certificación técnica excluyente (ISO/IEC 27001). Requiere verificación humana obligatoria para confirmar cumplimiento legal y técnico.`,
+        recommendedTeamAction: `Validar con el área técnica/legal si la certificación vigente aplica al pliego.`
+      },
+      {
+        id: `c4`,
+        num: `04`,
+        tenderCode: `LIC-211`,
+        title: `Servicio de Mantenimiento Eléctrico Preventivo (Sede Norte)`,
+        fieldLabel: `Disponibilidad de visitas técnicas obligatorias`,
+        beforeText: `Abierta · 6 cupos disponibles`,
+        afterText: `Últimos 2 cupos disponibles`,
+        deltaBadge: `-4 cupos`,
+        priceDeltaPct: null,
+        correctCategory: `disponibilidad`,
+        correctImpact: `medio`,
+        isCriticalDateOrReq: false,
+        rationale: `La disponibilidad de visita técnica (condición previa para ofertar) bajó a 2 lugares; no exige alarma inmediata en segundos, pero sí acción rápida en el día.`,
+        recommendedTeamAction: `Reservar turno de inspección técnica antes de que se completen los 2 cupos.`
+      },
+      {
+        id: `c5`,
+        num: `05`,
+        tenderCode: `LIC-219`,
+        title: `Provisión de Insumos de Impresión y Papelería Corporativa`,
+        fieldLabel: `Nueva convocatoria publicada en el listado`,
+        beforeText: `(No figuraba en el portal al 01/Mayo)`,
+        afterText: `NUEVO: #LIC-219 · Presupuesto: $1.350.000 ARS · Cierre: 04/Junio`,
+        deltaBadge: `Nueva publicación`,
+        priceDeltaPct: null,
+        correctCategory: `publicaciones`,
+        correctImpact: `medio`,
+        isCriticalDateOrReq: false,
+        rationale: `Apareció una nueva licitación alineada con el rubro Pyme con plazo amplio (04/Junio). Ideal para consolidar en el reporte resumido semanal o diario.`,
+        recommendedTeamAction: `Evaluar interés comercial y cargar #LIC-219 en la cartera de oportunidades.`
+      },
+      {
+        id: `c6`,
+        num: `06`,
+        tenderCode: `LIC-198`,
+        title: `Servicios de Mensajería Urbana y Paquetería`,
+        fieldLabel: `Arancel administrativo de descarga de pliego`,
+        beforeText: `Costo de pliego: $12.000 ARS`,
+        afterText: `Costo de pliego: $12.500 ARS`,
+        deltaBadge: `+4,2%`,
+        priceDeltaPct: 4.2,
+        correctCategory: `precios`,
+        correctImpact: `bajo`,
+        isCriticalDateOrReq: false,
+        rationale: `Es un cambio de precio (+4,2% / $500 ARS) sobre un arancel administrativo menor. Por debajo del umbral de relevancia, representa ruido operativo.`,
+        recommendedTeamAction: `Registrar sin interrumpir al equipo; no altera la rentabilidad del contrato.`
+      },
+      {
+        id: `c7`,
+        num: `07`,
+        tenderCode: `AVISO-WEB`,
+        title: `Bloque Institucional · Mesa de Ayuda del Portal`,
+        fieldLabel: `Horario de atención telefónica`,
+        beforeText: `Lunes a Viernes de 09:00 a 17:00 hs.`,
+        afterText: `Lunes a Viernes de 09:00 a 16:30 hs (horario de invierno).`,
+        deltaBadge: `-30 min soporte`,
+        priceDeltaPct: null,
+        correctCategory: `publicaciones`,
+        correctImpact: `bajo`,
+        isCriticalDateOrReq: false,
+        rationale: `Publicación informativa menor sobre horario de soporte del sitio. No modifica precios, plazos ni condiciones de ninguna licitación.`,
+        recommendedTeamAction: `Descartar automáticamente como ruido de interfaz web.`
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE (persisted via window.notebookAppApi, zero localStorage)
+    // =========================================================================
+    function createDefaultState() {
+      return {
+        currentStage: 1,
+        compareView: `split`,
+        highlightDeltas: true,
+        deltaFilter: `all`,
+        selectedDeltaId: `c1`,
+        classifications: {
+          c1: { category: ``, impact: `` },
+          c2: { category: ``, impact: `` },
+          c3: { category: ``, impact: `` },
+          c4: { category: ``, impact: `` },
+          c5: { category: ``, impact: `` },
+          c6: { category: ``, impact: `` },
+          c7: { category: ``, impact: `` }
+        },
+        agentConfig: {
+          minImpact: `medio`,
+          priceThresholdPct: 10,
+          frequency: `Diaria (08:00 hs)`,
+          humanGate: true,
+          categories: {
+            precios: { enabled: true, action: `urgente` },
+            fechas: { enabled: true, action: `urgente` },
+            disponibilidad: { enabled: true, action: `resumido` },
+            requisitos: { enabled: true, action: `humana` },
+            publicaciones: { enabled: true, action: `resumido` }
+          }
+        },
+        lastSimulation: null
+      };
+    }
+
+    let appState = createDefaultState();
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (_err) {
+        // Non-blocking fallback when running standalone locally
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL ACTIONS
+    // =========================================================================
+    function goToStage(stageNum) {
+      appState.currentStage = stageNum;
+      renderAll();
+      persistState();
+      const panel = document.getElementById(`panel-stage-` + stageNum);
+      if (panel) {
+        panel.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function showFeedbackBanner(text, tone) {
+      const banner = document.getElementById(`lab-feedback-banner`);
+      const textEl = document.getElementById(`lab-feedback-text`);
+      if (!banner || !textEl) return;
+      banner.classList.remove(`is-hidden`, `is-positive`, `is-warning`, `is-error`);
+      if (tone === `positive`) banner.classList.add(`is-positive`);
+      if (tone === `warning`) banner.classList.add(`is-warning`);
+      if (tone === `error`) banner.classList.add(`is-error`);
+      textEl.textContent = text;
+    }
+
+    function hideFeedbackBanner() {
+      const banner = document.getElementById(`lab-feedback-banner`);
+      if (banner) banner.classList.add(`is-hidden`);
+    }
+
+    function handleResetLab(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.dataset.originalHtml = btn.innerHTML;
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `¿Confirmar reinicio?`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+
+      appState = createDefaultState();
+      renderAll();
+      persistState();
+      showFeedbackBanner(`Laboratorio reiniciado a sus valores iniciales. Ya podés comenzar un nuevo recorrido desde la Etapa 1.`, `positive`);
+    }
+
+    // =========================================================================
+    // ETAPA 1: PORTAL SNAPSHOTS & DELTA INSPECTOR
+    // =========================================================================
+    function setCompareView(mode) {
+      appState.compareView = mode;
+      renderStage1();
+      persistState();
+    }
+
+    function toggleDeltaHighlights(checked) {
+      appState.highlightDeltas = Boolean(checked);
+      renderStage1();
+      persistState();
+    }
+
+    function setDeltaFilter(val) {
+      appState.deltaFilter = val;
+      renderStage1();
+      persistState();
+    }
+
+    function selectDelta(deltaId) {
+      appState.selectedDeltaId = deltaId;
+      renderStage1();
+      persistState();
+    }
+
+    function slotClass(changeObj, side) {
+      const hl = appState.highlightDeltas;
+      const filterMatch = appState.deltaFilter === `all` || appState.deltaFilter === changeObj.correctCategory;
+      const isSelected = appState.selectedDeltaId === changeObj.id;
+      const classes = [`delta-slot`];
+
+      if (hl && filterMatch) {
+        classes.push(`is-highlighted`);
+        if (side === `before`) {
+          classes.push(`delta-removed`);
+        } else {
+          classes.push(changeObj.correctImpact === `alto` ? `delta-critical` : `delta-added`);
+        }
+      } else if (hl && !filterMatch) {
+        classes.push(`is-dimmed`);
+      }
+
+      if (isSelected) {
+        classes.push(`is-selected-slot`);
+      }
+      return classes.join(` `);
+    }
+
+    function buildPortalHtml(side) {
+      const c1 = CHANGES_DATA[0];
+      const c2 = CHANGES_DATA[1];
+      const c3 = CHANGES_DATA[2];
+      const c4 = CHANGES_DATA[3];
+      const c5 = CHANGES_DATA[4];
+      const c6 = CHANGES_DATA[5];
+      const c7 = CHANGES_DATA[6];
+
+      const catLabel = function(catId) {
+        const found = CATEGORIES.find(function(c) { return c.id === catId; });
+        return found ? found.label : catId;
+      };
+
+      const renderSlot = function(c) {
+        const textVal = side === `before` ? c.beforeText : c.afterText;
+        const badgeHtml = (appState.highlightDeltas && (appState.deltaFilter === `all` || appState.deltaFilter === c.correctCategory))
+          ? `<span class="tag ${side === `after` && c.correctImpact === `alto` ? `tag-red` : (side === `after` ? `tag-blue` : `tag-amber`)}">${side === `before` ? `Base` : c.deltaBadge}</span>`
+          : ``;
+
+        return `
+          <button type="button" class="${slotClass(c, side)}" data-delta-id="${c.id}" onclick="selectDelta('${c.id}')">
+            <span class="delta-slot-label">
+              <span>${c.fieldLabel} · [${catLabel(c.correctCategory)}]</span>
+              ${badgeHtml}
+            </span>
+            <span class="delta-slot-value">${textVal}</span>
+          </button>
+        `;
+      };
+
+      return `
+        <div class="portal-site-banner">
+          <p class="portal-site-name">Portal de Licitaciones &amp; Compras Pyme</p>
+          <span class="label-mono">${side === `before` ? `01/Mayo · Estado inicial` : `15/Mayo · Actualizado`}</span>
+        </div>
+
+        <!-- Licitación #LIC-204 (3 cambios críticos) -->
+        <div class="tender-card">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#${c1.tenderCode} · Tecnología</span>
+              <h3 class="tender-title">${c1.title}</h3>
+            </div>
+            <span class="tag tag-green">Vigente</span>
+          </div>
+          ${renderSlot(c1)}
+          ${renderSlot(c2)}
+          ${renderSlot(c3)}
+        </div>
+
+        <!-- Licitación #LIC-211 (Disponibilidad) -->
+        <div class="tender-card">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#${c4.tenderCode} · Infraestructura</span>
+              <h3 class="tender-title">${c4.title}</h3>
+            </div>
+            <span class="tag tag-green">Vigente</span>
+          </div>
+          ${renderSlot(c4)}
+        </div>
+
+        <!-- Licitación #LIC-219 (Nueva publicación) -->
+        <div class="tender-card">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#${c5.tenderCode} · Suministros</span>
+              <h3 class="tender-title">${side === `before` ? `Espacio de nuevas convocatorias` : c5.title}</h3>
+            </div>
+            <span class="tag ${side === `before` ? `` : `tag-blue`}">${side === `before` ? `Sin novedad` : `Nuevo llamado`}</span>
+          </div>
+          ${renderSlot(c5)}
+        </div>
+
+        <!-- Licitación #LIC-198 (Precio menor / ruido) -->
+        <div class="tender-card">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#${c6.tenderCode} · Logística</span>
+              <h3 class="tender-title">${c6.title}</h3>
+            </div>
+            <span class="tag">En curso</span>
+          </div>
+          ${renderSlot(c6)}
+        </div>
+
+        <!-- Elemento estable sin cambios (línea base) -->
+        <div class="tender-card is-unchanged">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#LIC-195 · Sin cambios desde 01/Mayo</span>
+              <h3 class="tender-title">Limpieza Integral de Oficinas Centrales</h3>
+            </div>
+            <span class="tag">Cerrada / Sin cambios</span>
+          </div>
+          <p style="margin: 0; font-size: 0.8125rem; color: var(--on-surface-variant);">
+            Reglamento General de Compras Pyme v2.4 · Sin modificaciones en fechas, tarifas ni pliegos.
+          </p>
+        </div>
+
+        <!-- Aviso institucional menor -->
+        <div class="tender-card">
+          <div class="tender-header">
+            <div>
+              <span class="tender-code">#${c7.tenderCode} · Pie institucional</span>
+              <h3 class="tender-title">${c7.title}</h3>
+            </div>
+            <span class="tag">Informativo</span>
+          </div>
+          ${renderSlot(c7)}
+        </div>
+      `;
+    }
+
+    function renderStage1() {
+      const grid = document.getElementById(`portal-compare-grid`);
+      const snapBefore = document.getElementById(`snapshot-may-01`);
+      const snapAfter = document.getElementById(`snapshot-may-15`);
+      const bodyBefore = document.getElementById(`portal-body-before`);
+      const bodyAfter = document.getElementById(`portal-body-after`);
+
+      const btnSplit = document.getElementById(`btn-view-split`);
+      const btnBefore = document.getElementById(`btn-view-before`);
+      const btnAfter = document.getElementById(`btn-view-after`);
+      const toggleHL = document.getElementById(`toggle-highlight-deltas`);
+      const filterEl = document.getElementById(`select-delta-filter`);
+
+      if (btnSplit) btnSplit.classList.toggle(`is-selected`, appState.compareView === `split`);
+      if (btnBefore) btnBefore.classList.toggle(`is-selected`, appState.compareView === `before`);
+      if (btnAfter) btnAfter.classList.toggle(`is-selected`, appState.compareView === `after`);
+      if (toggleHL) toggleHL.checked = appState.highlightDeltas;
+      if (filterEl) filterEl.value = appState.deltaFilter;
+
+      if (grid && snapBefore && snapAfter) {
+        if (appState.compareView === `split`) {
+          grid.classList.remove(`single-col`);
+          snapBefore.classList.remove(`is-hidden`);
+          snapAfter.classList.remove(`is-hidden`);
+        } else if (appState.compareView === `before`) {
+          grid.classList.add(`single-col`);
+          snapBefore.classList.remove(`is-hidden`);
+          snapAfter.classList.add(`is-hidden`);
+        } else {
+          grid.classList.add(`single-col`);
+          snapBefore.classList.add(`is-hidden`);
+          snapAfter.classList.remove(`is-hidden`);
+        }
+      }
+
+      if (bodyBefore) bodyBefore.innerHTML = buildPortalHtml(`before`);
+      if (bodyAfter) bodyAfter.innerHTML = buildPortalHtml(`after`);
+
+      // Update Inspector
+      const selected = CHANGES_DATA.find(function(c) { return c.id === appState.selectedDeltaId; }) || CHANGES_DATA[0];
+      const inspTitle = document.getElementById(`inspector-title`);
+      const inspBadge = document.getElementById(`inspector-cat-badge`);
+      const inspBefore = document.getElementById(`inspector-before`);
+      const inspAfter = document.getElementById(`inspector-after`);
+      const inspNote = document.getElementById(`inspector-note`);
+
+      const catObj = CATEGORIES.find(function(cat) { return cat.id === selected.correctCategory; });
+      if (inspTitle) inspTitle.textContent = `Delta #${selected.num} · ${selected.tenderCode}: ${selected.fieldLabel}`;
+      if (inspBadge) {
+        inspBadge.textContent = `${catObj ? catObj.label : ``} · ${selected.deltaBadge}`;
+        inspBadge.className = `tag ${selected.correctImpact === `alto` ? `tag-red` : (selected.correctImpact === `medio` ? `tag-blue` : ``)}`;
+      }
+      if (inspBefore) inspBefore.textContent = selected.beforeText;
+      if (inspAfter) inspAfter.textContent = selected.afterText;
+      if (inspNote) inspNote.textContent = selected.rationale;
+    }
+
+    // =========================================================================
+    // ETAPA 2: IDENTIFICÁ QUÉ CAMBIÓ (7 CAMBIOS)
+    // =========================================================================
+    function updateClassification(changeId, field, value) {
+      if (!appState.classifications[changeId]) {
+        appState.classifications[changeId] = { category: ``, impact: `` };
+      }
+      appState.classifications[changeId][field] = value;
+      renderStage2List();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function autofillStage2() {
+      CHANGES_DATA.forEach(function(c) {
+        appState.classifications[c.id] = {
+          category: c.correctCategory,
+          impact: c.correctImpact
+        };
+      });
+      renderStage2List();
+      updateHeaderAndKpis();
+      persistState();
+      showFeedbackBanner(`Se completaron los 7 cambios con la clasificación sugerida. Revisá la justificación de cada uno antes de pasar a la Etapa 3.`, `positive`);
+    }
+
+    function clearStage2() {
+      CHANGES_DATA.forEach(function(c) {
+        appState.classifications[c.id] = { category: ``, impact: `` };
+      });
+      renderStage2List();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function renderStage2List() {
+      const container = document.getElementById(`changes-list-container`);
+      const filterEl = document.getElementById(`select-stage2-filter`);
+      const filterVal = filterEl ? filterEl.value : `all`;
+      if (!container) return;
+
+      let completedCount = 0;
+      let exactCount = 0;
+      CHANGES_DATA.forEach(function(c) {
+        const cls = appState.classifications[c.id] || { category: ``, impact: `` };
+        if (cls.category && cls.impact) {
+          completedCount += 1;
+          if (cls.category === c.correctCategory && cls.impact === c.correctImpact) {
+            exactCount += 1;
+          }
+        }
+      });
+
+      const progText = document.getElementById(`stage2-progress-text`);
+      if (progText) {
+        progText.innerHTML = `Clasificaste <strong>${completedCount} de 7</strong> cambios (${exactCount} coinciden con el criterio experto). Elegí categoría e impacto para entrenar el criterio antes de configurar el agente.`;
+      }
+
+      const filtered = CHANGES_DATA.filter(function(c) {
+        const cls = appState.classifications[c.id] || { category: ``, impact: `` };
+        if (filterVal === `pending`) return !(cls.category && cls.impact);
+        if (filterVal === `alto` || filterVal === `medio` || filterVal === `bajo`) {
+          return c.correctImpact === filterVal;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="config-section-block">
+            <span class="label-mono">Sin resultados para este filtro</span>
+            <p style="margin: 0; color: var(--on-surface-variant);">Todos los cambios ya fueron clasificados. Cambiá el filtro a "Todos los cambios (7)" para revisarlos.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(function(c) {
+        const cls = appState.classifications[c.id] || { category: ``, impact: `` };
+        const hasBoth = Boolean(cls.category && cls.impact);
+        const isExact = hasBoth && cls.category === c.correctCategory && cls.impact === c.correctImpact;
+
+        let statusClass = ``;
+        let statusTag = `<span class="tag">Pendiente</span>`;
+        if (hasBoth && isExact) {
+          statusClass = `status-correct`;
+          statusTag = `<span class="tag tag-green">Criterio validado</span>`;
+        } else if (hasBoth && !isExact) {
+          statusClass = `status-review`;
+          statusTag = `<span class="tag tag-amber">Revisar criterio</span>`;
+        }
+
+        const catOptions = [`<option value="">Seleccionar categoría…</option>`].concat(
+          CATEGORIES.map(function(cat) {
+            return `<option value="${cat.id}" ${cls.category === cat.id ? `selected` : ``}>${cat.label}</option>`;
+          })
+        ).join(``);
+
+        const impOptions = [`<option value="">Seleccionar impacto…</option>`].concat(
+          IMPACTS.map(function(imp) {
+            return `<option value="${imp.id}" ${cls.impact === imp.id ? `selected` : ``}>${imp.label}</option>`;
+          })
+        ).join(``);
+
+        const expectedCatLabel = (CATEGORIES.find(function(x) { return x.id === c.correctCategory; }) || {}).label || ``;
+        const expectedImpLabel = (IMPACTS.find(function(x) { return x.id === c.correctImpact; }) || {}).label || ``;
+
+        let feedbackHtml = ``;
+        if (hasBoth) {
+          feedbackHtml = `
+            <div class="feedback-strip">
+              <span class="tag ${isExact ? `tag-green` : `tag-amber`}">${isExact ? `Correcto` : `Sugerencia: ${expectedCatLabel} · Impacto ${expectedImpLabel}`}</span>
+              <span>${c.rationale}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="change-item ${statusClass}">
+            <div class="change-item-top">
+              <div>
+                <span class="label-mono">Cambio #${c.num} · ${c.tenderCode} · ${c.fieldLabel}</span>
+                <h3 style="margin: var(--space-xs) 0 0 0; font-size: var(--subhead-size); font-weight: 600;">${c.title}</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); align-items: center;">
+                <span class="tag tag-blue">${c.deltaBadge}</span>
+                ${statusTag}
+              </div>
+            </div>
+
+            <div class="change-diff-pair">
+              <div class="diff-cell">
+                <span class="label-mono">01/Mayo (Antes)</span>
+                <div style="margin-top: var(--space-xs);">${c.beforeText}</div>
+              </div>
+              <div class="diff-cell">
+                <span class="label-mono">15/Mayo (Después)</span>
+                <div style="margin-top: var(--space-xs); font-weight: 600;">${c.afterText}</div>
+              </div>
+            </div>
+
+            <div class="change-controls">
+              <div class="control-group">
+                <label class="control-label" for="sel-cat-${c.id}">Categoría del cambio</label>
+                <select id="sel-cat-${c.id}" class="carbon-select" onchange="updateClassification('${c.id}', 'category', this.value)">
+                  ${catOptions}
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="sel-imp-${c.id}">Nivel de impacto</label>
+                <select id="sel-imp-${c.id}" class="carbon-select" onchange="updateClassification('${c.id}', 'impact', this.value)">
+                  ${impOptions}
+                </select>
+              </div>
+              <div class="control-group">
+                <span class="control-label">Acción operativa esperada</span>
+                <span style="font-size: 0.875rem; color: var(--on-surface-variant); padding: var(--space-xs) 0;">${c.recommendedTeamAction}</span>
+              </div>
+            </div>
+
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // ETAPA 3: CONFIGURADOR DEL AGENTE DE MONITOREO
+    // =========================================================================
+    function applyPreset(presetKey) {
+      if (presetKey === `balanced`) {
+        appState.agentConfig = {
+          minImpact: `medio`,
+          priceThresholdPct: 10,
+          frequency: `Diaria (08:00 hs)`,
+          humanGate: true,
+          categories: {
+            precios: { enabled: true, action: `urgente` },
+            fechas: { enabled: true, action: `urgente` },
+            disponibilidad: { enabled: true, action: `resumido` },
+            requisitos: { enabled: true, action: `humana` },
+            publicaciones: { enabled: true, action: `resumido` }
+          }
+        };
+        showFeedbackBanner(`Perfil «Equilibrado» aplicado: filtra ruido menor (<10% precios e impacto Bajo) y escala requisitos críticos a Revisión Humana.`, `positive`);
+      } else if (presetKey === `critical`) {
+        appState.agentConfig = {
+          minImpact: `alto`,
+          priceThresholdPct: 15,
+          frequency: `Cada 1 hora`,
+          humanGate: true,
+          categories: {
+            precios: { enabled: true, action: `urgente` },
+            fechas: { enabled: true, action: `urgente` },
+            disponibilidad: { enabled: false, action: `ignorar` },
+            requisitos: { enabled: true, action: `humana` },
+            publicaciones: { enabled: false, action: `ignorar` }
+          }
+        };
+        showFeedbackBanner(`Perfil «Solo Críticos» aplicado: cero ruido, pero atención porque no vigilará nuevas publicaciones ni cupos medios.`, `warning`);
+      } else if (presetKey === `noisy`) {
+        appState.agentConfig = {
+          minImpact: `bajo`,
+          priceThresholdPct: 0,
+          frequency: `Cada 1 hora`,
+          humanGate: false,
+          categories: {
+            precios: { enabled: true, action: `urgente` },
+            fechas: { enabled: true, action: `urgente` },
+            disponibilidad: { enabled: true, action: `urgente` },
+            requisitos: { enabled: true, action: `urgente` },
+            publicaciones: { enabled: true, action: `urgente` }
+          }
+        };
+        showFeedbackBanner(`Perfil «Vigilancia Total» aplicado: ejecutá la simulación para observar el efecto de la fatiga de alertas sin umbrales.`, `warning`);
+      }
+
+      renderStage3();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function updateGlobalRule(key, value) {
+      appState.agentConfig[key] = value;
+      renderStage3();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function syncPriceThresholdFromSlider(val) {
+      const clamped = Math.max(0, Math.min(30, Number(val) || 0));
+      appState.agentConfig.priceThresholdPct = clamped;
+      const numEl = document.getElementById(`input-price-threshold`);
+      if (numEl) numEl.value = clamped;
+      renderSkillPreview();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function syncPriceThresholdFromNumber(val) {
+      const clamped = Math.max(0, Math.min(30, Number(val) || 0));
+      appState.agentConfig.priceThresholdPct = clamped;
+      const sliderEl = document.getElementById(`slider-price-threshold`);
+      if (sliderEl) sliderEl.value = clamped;
+      renderSkillPreview();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function updateCategoryRule(catId, field, value) {
+      if (!appState.agentConfig.categories[catId]) return;
+      appState.agentConfig.categories[catId][field] = value;
+      renderStage3();
+      updateHeaderAndKpis();
+      persistState();
+    }
+
+    function renderSkillPreview() {
+      const pre = document.getElementById(`skill-preview-code`);
+      if (!pre) return;
+      const cfg = appState.agentConfig;
+      const watchedLines = CATEGORIES.map(function(cat) {
+        const rule = cfg.categories[cat.id];
+        const actObj = ACTIONS.find(function(a) { return a.id === rule.action; });
+        const actText = actObj ? actObj.label : rule.action;
+        return `- ${cat.label}: ${rule.enabled ? `VIGILAR -> ${actText}` : `DESACTIVADA (Ignorar)`}`;
+      }).join(`\n`);
+
+      const impactMap = {
+        alto: `Solo impacto Alto`,
+        medio: `Impacto Medio y Alto`,
+        bajo: `Todos (Bajo, Medio y Alto)`
+      };
+
+      pre.textContent =
+`---
+name: monitor-licitaciones-pyme
+description: Compara capturas del Portal Pyme, detecta deltas y notifica según umbrales. Activar cada: ${cfg.frequency}.
+---
+# Umbrales y Control
+- Relevancia mínima: ${impactMap[cfg.minImpact] || cfg.minImpact}
+- Variación mínima en precios: >= ${cfg.priceThresholdPct}%
+- Revisión humana obligatoria (requisitos/fechas): ${cfg.humanGate ? `SÍ` : `NO`}
+
+# Reglas por categoría
+${watchedLines}
+
+# Regla de seguridad
+Si falta un dato o hay duda en requisitos, no asumir cumplimiento: derivar a verificación humana.`;
+    }
+
+    function renderStage3() {
+      const cfg = appState.agentConfig;
+      const minImpEl = document.getElementById(`select-min-impact`);
+      const freqEl = document.getElementById(`select-frequency`);
+      const sliderEl = document.getElementById(`slider-price-threshold`);
+      const numEl = document.getElementById(`input-price-threshold`);
+      const gateEl = document.getElementById(`check-human-gate`);
+
+      if (minImpEl) minImpEl.value = cfg.minImpact;
+      if (freqEl) freqEl.value = cfg.frequency;
+      if (sliderEl) sliderEl.value = cfg.priceThresholdPct;
+      if (numEl) numEl.value = cfg.priceThresholdPct;
+      if (gateEl) gateEl.checked = cfg.humanGate;
+
+      const container = document.getElementById(`category-rules-container`);
+      if (container) {
+        container.innerHTML = CATEGORIES.map(function(cat) {
+          const rule = cfg.categories[cat.id];
+          const countForCat = CHANGES_DATA.filter(function(c) { return c.correctCategory === cat.id; }).length;
+          const actionOpts = ACTIONS.map(function(a) {
+            return `<option value="${a.id}" ${rule.action === a.id ? `selected` : ``}>${a.label}</option>`;
+          }).join(``);
+
+          return `
+            <div class="category-rule-row">
+              <label class="checkbox-row" for="chk-watch-${cat.id}">
+                <input type="checkbox" id="chk-watch-${cat.id}" ${rule.enabled ? `checked` : ``} onchange="updateCategoryRule('${cat.id}', 'enabled', this.checked)">
+                <span><strong>${cat.label}</strong> <span class="label-mono">(${countForCat} en captura)</span></span>
+              </label>
+
+              <div class="control-group">
+                <label class="control-label" for="sel-act-${cat.id}">Acción ante delta</label>
+                <select id="sel-act-${cat.id}" class="carbon-select" ${rule.enabled ? `` : `disabled`} onchange="updateCategoryRule('${cat.id}', 'action', this.value)">
+                  ${actionOpts}
+                </select>
+              </div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      renderSkillPreview();
+    }
+
+    // =========================================================================
+    // ETAPA 4: EJECUCIÓN DE SIMULACIÓN & JUSTIFICACIÓN PEDAGÓGICA
+    // =========================================================================
+    function evaluateChangeAgainstRules(change, cfg) {
+      const catRule = cfg.categories[change.correctCategory];
+      const impactRank = { bajo: 1, medio: 2, alto: 3 };
+      const minRank = impactRank[cfg.minImpact] || 2;
+      const changeRank = impactRank[change.correctImpact] || 1;
+
+      if (!catRule || !catRule.enabled) {
+        return {
+          notified: false,
+          action: `ignorar`,
+          reason: `La categoría «${(CATEGORIES.find(function(x) { return x.id === change.correctCategory; }) || {}).label}» no está marcada para vigilancia.`
+        };
+      }
+
+      if (catRule.action === `ignorar`) {
+        return {
+          notified: false,
+          action: `ignorar`,
+          reason: `La acción configurada para esta categoría es «Ignorar».`
+        };
+      }
+
+      if (changeRank < minRank) {
+        return {
+          notified: false,
+          action: `ignorar`,
+          reason: `Impacto «${change.correctImpact}» está por debajo del umbral mínimo configurado («${cfg.minImpact}»).`
+        };
+      }
+
+      if (change.correctCategory === `precios` && change.priceDeltaPct !== null && change.priceDeltaPct < cfg.priceThresholdPct) {
+        return {
+          notified: false,
+          action: `ignorar`,
+          reason: `Variación de precio (+${change.priceDeltaPct}%) inferior al umbral configurado (${cfg.priceThresholdPct}%). Filtrado como ruido.`
+        };
+      }
+
+      let finalAction = catRule.action;
+      let triggerNote = `Regla de categoría + supera umbral de relevancia.`;
+
+      if (cfg.humanGate && change.isCriticalDateOrReq && finalAction !== `urgente`) {
+        finalAction = `humana`;
+        triggerNote = `Regla de control humano activada: requisito nuevo o cambio crítico de fecha requiere validación humana.`;
+      } else if (cfg.humanGate && change.correctCategory === `requisitos` && finalAction === `urgente`) {
+        finalAction = `humana`;
+        triggerNote = `Escalado a Revisión Humana por regla de control sobre requisitos excluyentes.`;
+      }
+
+      return {
+        notified: true,
+        action: finalAction,
+        reason: triggerNote
+      };
+    }
+
+    function runMonitoringSimulation(navigateToStage4) {
+      const cfg = appState.agentConfig;
+      const notified = [];
+      const ignored = [];
+
+      CHANGES_DATA.forEach(function(change) {
+        const outcome = evaluateChangeAgainstRules(change, cfg);
+        const record = {
+          change: change,
+          action: outcome.action,
+          reason: outcome.reason
+        };
+        if (outcome.notified) {
+          notified.push(record);
+        } else {
+          ignored.push(record);
+        }
+      });
+
+      const urgentCount = notified.filter(function(r) { return r.action === `urgente`; }).length;
+      const humanCount = notified.filter(function(r) { return r.action === `humana`; }).length;
+      const summaryCount = notified.filter(function(r) { return r.action === `resumido`; }).length;
+
+      const missedCritical = ignored.filter(function(r) { return r.change.correctImpact === `alto`; });
+      const missedMedium = ignored.filter(function(r) { return r.change.correctImpact === `medio`; });
+      const leakedNoise = notified.filter(function(r) { return r.change.correctImpact === `bajo`; });
+      const urgentOveruse = notified.filter(function(r) { return r.action === `urgente` && r.change.correctImpact !== `alto`; });
+
+      const bullets = [];
+      let verdict = `Óptimo`;
+      let verdictTone = `positive`;
+      let summary = `Equilibrio señal/ruido logrado: tu agente capturó los cambios clave y filtró el ruido operativo.`;
+
+      if (missedCritical.length > 0) {
+        verdict = `Riesgo Crítico`;
+        verdictTone = `error`;
+        summary = `Cuidado: tu configuración dejó pasar ${missedCritical.length} cambio(s) de impacto ALTO sin notificar.`;
+        missedCritical.forEach(function(m) {
+          bullets.push(`Punto ciego en #${m.change.num} (${m.change.tenderCode} · ${m.change.fieldLabel}): ${m.reason} En la práctica, esto puede hacer perder la licitación.`);
+        });
+      }
+
+      if (leakedNoise.length > 0) {
+        if (verdictTone === `positive`) {
+          verdict = `Con ruido operativo`;
+          verdictTone = `warning`;
+          summary = `Tu agente protegió lo crítico, pero emitió ${leakedNoise.length} alerta(s) por cambios menores de bajo valor.`;
+        }
+        leakedNoise.forEach(function(l) {
+          bullets.push(`Ruido detectado en #${l.change.num} (${l.change.fieldLabel}): subí el umbral de relevancia a «Medio» o el umbral de precios al menos al 10% para evitar interrupciones.`);
+        });
+      }
+
+      if (urgentOveruse.length > 0) {
+        if (verdictTone === `positive`) {
+          verdict = `Saturación de urgencias`;
+          verdictTone = `warning`;
+          summary = `Emitiste demasiadas «Alertas Urgentes» para eventos de impacto Medio o Bajo; esto genera fatiga de alertas en el equipo.`;
+        }
+        bullets.push(`Sugerencia de canal: reservá «Alerta Urgente» para precios altos o cierres inminentes, y usá «Reporte Resumido» para novedades (#LIC-219) o cupos (#LIC-211).`);
+      }
+
+      if (missedCritical.length === 0 && missedMedium.length > 0) {
+        bullets.push(`Oportunidades omitidas (${missedMedium.length}): cambios medios como ${missedMedium.map(function(x) { return `#` + x.change.tenderCode; }).join(`, `)} quedaron fuera por tu filtro estricto. Considerá incluir impacto Medio en «Reporte Resumido».`);
+      }
+
+      if (missedCritical.length === 0 && leakedNoise.length === 0 && urgentOveruse.length === 0) {
+        bullets.push(`Cobertura total de riesgos altos: presupuesto #LIC-204 (+22,1%), adelantamiento de cierre (-9 días) y requisito ISO 27001 fueron detectados a tiempo.`);
+        bullets.push(`Higiene informativa: los cambios de bajo impacto (#LIC-198 +4,2% y horario de soporte) fueron filtrados automáticamente.`);
+        if (cfg.humanGate) {
+          bullets.push(`Supervisión humana activa: la IA no aprobó sola el cumplimiento del nuevo requisito ISO 27001, derivándolo a Revisión Humana.`);
+        }
+      }
+
+      appState.lastSimulation = {
+        timestamp: new Date().toLocaleTimeString(`es-AR`, { hour: `2-digit`, minute: `2-digit` }),
+        notified: notified,
+        ignored: ignored,
+        counts: {
+          urgent: urgentCount,
+          human: humanCount,
+          summary: summaryCount,
+          criticalCovered: 3 - missedCritical.length
+        },
+        pedagogy: {
+          verdict: verdict,
+          tone: verdictTone,
+          summary: summary,
+          bullets: bullets
+        }
+      };
+
+      if (navigateToStage4) {
+        appState.currentStage = 4;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function renderStage4() {
+      const emptyEl = document.getElementById(`sim-empty-state`);
+      const resultsEl = document.getElementById(`sim-results-panel`);
+      const exportBtn = document.getElementById(`btn-export-report`);
+      const sim = appState.lastSimulation;
+
+      if (!sim) {
+        if (emptyEl) emptyEl.classList.remove(`is-hidden`);
+        if (resultsEl) resultsEl.classList.add(`is-hidden`);
+        if (exportBtn) exportBtn.disabled = true;
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add(`is-hidden`);
+      if (resultsEl) resultsEl.classList.remove(`is-hidden`);
+      if (exportBtn) exportBtn.disabled = false;
+
+      const kpiNotified = document.getElementById(`res-kpi-notified`);
+      const kpiBreakdown = document.getElementById(`res-kpi-notified-breakdown`);
+      const kpiIgnored = document.getElementById(`res-kpi-ignored`);
+      const kpiCoverage = document.getElementById(`res-kpi-coverage`);
+      const kpiCoverageSub = document.getElementById(`res-kpi-coverage-sub`);
+
+      if (kpiNotified) kpiNotified.textContent = String(sim.notified.length);
+      if (kpiBreakdown) {
+        kpiBreakdown.textContent = `${sim.counts.urgent} urgentes · ${sim.counts.human} humanas · ${sim.counts.summary} resumen`;
+      }
+      if (kpiIgnored) kpiIgnored.textContent = String(sim.ignored.length);
+      if (kpiCoverage) kpiCoverage.textContent = `${sim.counts.criticalCovered} / 3`;
+      if (kpiCoverageSub) {
+        kpiCoverageSub.textContent = sim.counts.criticalCovered === 3
+          ? `Todos los cambios críticos detectados`
+          : `Faltan ${3 - sim.counts.criticalCovered} cambios críticos`;
+      }
+
+      // Pedagogy box
+      const pedBox = document.getElementById(`sim-pedagogy-box`);
+      const verdictBadge = document.getElementById(`sim-verdict-badge`);
+      const pedSummary = document.getElementById(`sim-pedagogy-summary`);
+      const pedBullets = document.getElementById(`sim-pedagogy-bullets`);
+
+      if (pedBox) {
+        pedBox.classList.remove(`is-positive`, `is-warning`, `is-error`);
+        pedBox.classList.add(`is-` + sim.pedagogy.tone);
+      }
+      if (verdictBadge) {
+        verdictBadge.textContent = sim.pedagogy.verdict;
+        verdictBadge.className = `tag ${sim.pedagogy.tone === `positive` ? `tag-green` : (sim.pedagogy.tone === `error` ? `tag-red` : `tag-amber`)}`;
+      }
+      if (pedSummary) pedSummary.textContent = sim.pedagogy.summary;
+      if (pedBullets) {
+        pedBullets.innerHTML = sim.pedagogy.bullets.map(function(b) {
+          return `<li>${b}</li>`;
+        }).join(``);
+      }
+
+      // Notified list
+      const notifiedPill = document.getElementById(`res-count-notified-pill`);
+      const notifiedList = document.getElementById(`sim-notified-list`);
+      if (notifiedPill) notifiedPill.textContent = String(sim.notified.length);
+      if (notifiedList) {
+        if (sim.notified.length === 0) {
+          notifiedList.innerHTML = `<p style="margin: 0; color: var(--on-surface-variant);">El agente no emitió ninguna alerta con las reglas actuales.</p>`;
+        } else {
+          notifiedList.innerHTML = sim.notified.map(function(item) {
+            const c = item.change;
+            const actionLabel = (ACTIONS.find(function(a) { return a.id === item.action; }) || {}).label || item.action;
+            const actionCss = item.action === `urgente` ? `action-urgente` : (item.action === `humana` ? `action-humana` : `action-resumido`);
+            const tagCss = item.action === `urgente` ? `tag-red` : (item.action === `humana` ? `tag-purple` : `tag-blue`);
+            const catLabel = (CATEGORIES.find(function(x) { return x.id === c.correctCategory; }) || {}).label || ``;
+
+            return `
+              <div class="alert-card ${actionCss}">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs);">
+                  <span class="label-mono">#${c.num} · ${c.tenderCode} · ${catLabel}</span>
+                  <span class="tag ${tagCss}">${actionLabel}</span>
+                </div>
+                <strong style="font-size: 0.9375rem;">${c.fieldLabel} (${c.deltaBadge})</strong>
+                <div style="font-size: 0.875rem;">
+                  <span style="color: var(--on-surface-variant);">${c.beforeText}</span> → <strong>${c.afterText}</strong>
+                </div>
+                <div style="font-size: 0.8125rem; color: var(--on-surface-variant); border-top: var(--rule); padding-top: var(--space-xs); margin-top: var(--space-xs);">
+                  <strong>Motivo:</strong> ${item.reason}<br>
+                  <strong>Próximo paso:</strong> ${c.recommendedTeamAction}
+                </div>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+
+      // Ignored list
+      const ignoredPill = document.getElementById(`res-count-ignored-pill`);
+      const ignoredList = document.getElementById(`sim-ignored-list`);
+      if (ignoredPill) ignoredPill.textContent = String(sim.ignored.length);
+      if (ignoredList) {
+        if (sim.ignored.length === 0) {
+          ignoredList.innerHTML = `<p style="margin: 0; color: var(--on-surface-variant);">Ningún cambio fue filtrado: el agente notificó los 7 deltas detectados.</p>`;
+        } else {
+          ignoredList.innerHTML = sim.ignored.map(function(item) {
+            const c = item.change;
+            const catLabel = (CATEGORIES.find(function(x) { return x.id === c.correctCategory; }) || {}).label || ``;
+            const isCriticalMiss = c.correctImpact === `alto`;
+            return `
+              <div class="alert-card action-ignorado">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-xs);">
+                  <span class="label-mono">#${c.num} · ${c.tenderCode} · ${catLabel}</span>
+                  <span class="tag ${isCriticalMiss ? `tag-red` : ``}">${isCriticalMiss ? `Riesgo omitido (Alto)` : `Filtrado (${c.correctImpact})`}</span>
+                </div>
+                <strong style="font-size: 0.9375rem;">${c.fieldLabel} (${c.deltaBadge})</strong>
+                <div style="font-size: 0.8125rem; color: var(--on-surface-variant);">
+                  <strong>Descartado por:</strong> ${item.reason}
+                </div>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+    }
+
+    function exportSimulationReport() {
+      const sim = appState.lastSimulation;
+      if (!sim) return;
+
+      const lines = [
+        `LABORATORIO WEBINARIA — REPORTE DE SIMULACIÓN DE AGENTE DE MONITOREO`,
+        `Portal analizado: Portal de Licitaciones & Compras Pyme (01/Mayo vs. 15/Mayo)`,
+        `Veredicto pedagógico: ${sim.pedagogy.verdict}`,
+        `Resumen: ${sim.pedagogy.summary}`,
+        ``,
+        `--- REGLAS CONFIGURADAS ---`,
+        `Umbral mínimo de impacto: ${appState.agentConfig.minImpact}`,
+        `Umbral mínimo variación precios: ${appState.agentConfig.priceThresholdPct}%`,
+        `Frecuencia: ${appState.agentConfig.frequency}`,
+        `Control humano obligatorio (requisitos/fechas): ${appState.agentConfig.humanGate ? `Sí` : `No`}`,
+        ``,
+        `--- ALERTAS NOTIFICADAS (${sim.notified.length}) ---`
+      ];
+
+      sim.notified.forEach(function(n) {
+        lines.push(`* [#${n.change.num} ${n.change.tenderCode}] ${n.change.fieldLabel} (${n.change.deltaBadge}) -> Acción: ${n.action.toUpperCase()} | Motivo: ${n.reason}`);
+      });
+
+      lines.push(``);
+      lines.push(`--- CAMBIOS IGNORADOS (${sim.ignored.length}) ---`);
+      sim.ignored.forEach(function(ig) {
+        lines.push(`* [#${ig.change.num} ${ig.change.tenderCode}] ${ig.change.fieldLabel} (${ig.change.deltaBadge}) -> Motivo: ${ig.reason}`);
+      });
+
+      lines.push(``);
+      lines.push(`--- JUSTIFICACIÓN PEDAGÓGICA ---`);
+      sim.pedagogy.bullets.forEach(function(b) {
+        lines.push(`- ${b}`);
+      });
+
+      const content = lines.join(`\n`);
+      const filename = `reporte-simulacion-agente-webinaria.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      showFeedbackBanner(`Reporte «${filename}» generado y descargado correctamente.`, `positive`);
+    }
+
+    // =========================================================================
+    // HEADER, STEPPER & KPI SYNC
+    // =========================================================================
+    function updateHeaderAndKpis() {
+      // Tabs & Panels
+      for (let i = 1; i <= 4; i++) {
+        const tab = document.getElementById(`tab-stage-` + i);
+        const panel = document.getElementById(`panel-stage-` + i);
+        if (tab) tab.classList.toggle(`is-active`, appState.currentStage === i);
+        if (panel) panel.classList.toggle(`is-hidden`, appState.currentStage !== i);
+      }
+
+      // Stage 2 count
+      let classifiedCount = 0;
+      CHANGES_DATA.forEach(function(c) {
+        const cls = appState.classifications[c.id];
+        if (cls && cls.category && cls.impact) classifiedCount += 1;
+      });
+
+      const kpiCls = document.getElementById(`kpi-classified`);
+      const kpiClsSub = document.getElementById(`kpi-classified-sub`);
+      const badge2 = document.getElementById(`badge-stage-2`);
+      if (kpiCls) kpiCls.textContent = `${classifiedCount} / 7`;
+      if (kpiClsSub) {
+        kpiClsSub.textContent = classifiedCount === 7 ? `Todos los deltas clasificados` : `Faltan ${7 - classifiedCount} por clasificar`;
+      }
+      if (badge2) {
+        badge2.textContent = `${classifiedCount}/7`;
+        badge2.className = `tag ${classifiedCount === 7 ? `tag-green` : ``}`;
+      }
+
+      // Stage 3 watched count
+      const watchedCount = CATEGORIES.filter(function(cat) {
+        return appState.agentConfig.categories[cat.id] && appState.agentConfig.categories[cat.id].enabled;
+      }).length;
+      const kpiWatched = document.getElementById(`kpi-watched`);
+      const kpiThreshSub = document.getElementById(`kpi-threshold-sub`);
+      const badge3 = document.getElementById(`badge-stage-3`);
+      if (kpiWatched) kpiWatched.textContent = `${watchedCount} / 5`;
+      if (kpiThreshSub) kpiThreshSub.textContent = `Umbral precios: ≥ ${appState.agentConfig.priceThresholdPct}%`;
+      if (badge3) {
+        badge3.textContent = `${watchedCount}/5 activas`;
+        badge3.className = `tag ${watchedCount > 0 ? `tag-blue` : `tag-amber`}`;
+      }
+
+      // Stage 4 simulation status
+      const kpiSim = document.getElementById(`kpi-sim-status`);
+      const kpiSimSub = document.getElementById(`kpi-sim-sub`);
+      const badge4 = document.getElementById(`badge-stage-4`);
+      if (appState.lastSimulation) {
+        if (kpiSim) kpiSim.textContent = `${appState.lastSimulation.notified.length} alertas`;
+        if (kpiSimSub) kpiSimSub.textContent = `${appState.lastSimulation.pedagogy.verdict} · ${appState.lastSimulation.timestamp}`;
+        if (badge4) {
+          badge4.textContent = appState.lastSimulation.pedagogy.verdict;
+          badge4.className = `tag ${appState.lastSimulation.pedagogy.tone === `positive` ? `tag-green` : (appState.lastSimulation.pedagogy.tone === `error` ? `tag-red` : `tag-amber`)}`;
+        }
+      } else {
+        if (kpiSim) kpiSim.textContent = `Sin ejecutar`;
+        if (kpiSimSub) kpiSimSub.textContent = `Configurá reglas y simulá`;
+        if (badge4) {
+          badge4.textContent = `Pendiente`;
+          badge4.className = `tag`;
+        }
+      }
+
+      const badge1 = document.getElementById(`badge-stage-1`);
+      if (badge1) {
+        badge1.textContent = appState.currentStage === 1 ? `Activa` : `Explorada`;
+        badge1.className = `tag ${appState.currentStage === 1 ? `tag-blue` : `tag-green`}`;
+      }
+    }
+
+    function renderAll() {
+      renderStage1();
+      renderStage2List();
+      renderStage3();
+      renderStage4();
+      updateHeaderAndKpis();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    (async function initLab() {
+      try {
+        const saved = window.notebookAppApi ? await window.notebookAppApi.getAppState() : null;
+        if (saved && typeof saved === `object` && saved.agentConfig && saved.classifications) {
+          appState = Object.assign(createDefaultState(), saved);
+        }
+      } catch (_err) {
+        // Fallback silently to default state
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    })();
+  </script>
+</body>
+</html>
