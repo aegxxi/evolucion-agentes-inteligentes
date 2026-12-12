@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Simulador: Construye tu agente recolector — Extracción de información web</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #8a5a00;
+      --focus: #0f62fe;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4, p { margin: 0; }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+    .display-title {
+      font-size: var(--display-size);
+      line-height: 1.15;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.25;
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+    }
+
+    /* Header */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+    }
+    .logo-frame {
+      width: 52px;
+      height: 52px;
+      background: var(--surface-container);
+      border: var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs);
+      flex-shrink: 0;
+    }
+    .logo-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .masthead-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Stepper / Stage Tabs */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      gap: 0;
+      background: var(--background);
+    }
+    .stage-tab {
+      appearance: none;
+      background: var(--background);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+      font-family: inherit;
+      color: var(--on-surface);
+    }
+    .stage-tab:hover {
+      background: var(--surface-container);
+    }
+    .stage-tab.is-active {
+      border-bottom: var(--indicator);
+      background: var(--surface-container);
+    }
+    .stage-tab-title {
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .stage-tab-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .stage-tab.is-done .stage-tab-status {
+      color: var(--positive);
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Split Workspace Grid */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workspace-split-even {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stack-lg {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .select-input, .text-input, .textarea-input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 40px;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .textarea-input {
+      min-height: 84px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .select-input:focus, .text-input:focus, .textarea-input:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Field Checkboxes */
+    .field-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .field-item:hover {
+      background: var(--surface-container-high);
+    }
+    .field-item.is-selected {
+      border-left: var(--indicator);
+    }
+    .field-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .field-meta {
+      display: flex;
+      flex-direction: column;
+    }
+    .field-name {
+      font-weight: 600;
+      font-size: var(--body-size);
+    }
+    .field-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 400;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--background);
+      color: var(--positive);
+      border: 1px solid var(--positive);
+    }
+    .tag-warning {
+      background: var(--background);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+    .tag-error {
+      background: var(--background);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+
+    /* Notifications / Alerts */
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .notice-positive { border-left-color: var(--positive); }
+    .notice-warning { border-left-color: var(--warning); }
+    .notice-error { border-left-color: var(--error); }
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .notice-body {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Mock Web Portal Cards */
+    .portal-shell {
+      border: var(--rule);
+      background: var(--background);
+    }
+    .portal-bar {
+      background: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .portal-url {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--rule);
+    }
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 1px;
+      background: var(--outline-variant);
+    }
+    .course-card {
+      background: var(--background);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .course-card.is-filtered-out {
+      opacity: 0.42;
+      background: var(--surface-container);
+    }
+    .course-field-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      padding: 2px 0;
+      border-bottom: 1px solid var(--surface-container);
+    }
+    .course-field-row.is-captured {
+      color: var(--on-surface);
+    }
+    .course-field-row.is-omitted {
+      color: var(--secondary);
+      text-decoration: line-through;
+    }
+    .course-field-key {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .preset-btn {
+      appearance: none;
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 44px;
+      font-family: inherit;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-error-preset { border-left-color: var(--error); }
+    .preset-btn.is-warn-preset { border-left-color: var(--warning); }
+    .preset-btn.is-ok-preset { border-left-color: var(--positive); }
+
+    /* KPI Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    thead tr {
+      background: var(--surface-container-high);
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    th button {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    tbody tr:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+    }
+
+    /* Execution Trace Console */
+    .trace-list {
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .trace-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border-left: 2px solid var(--outline-variant);
+      align-items: center;
+    }
+    .trace-item.is-ok { border-left-color: var(--positive); }
+    .trace-item.is-warn { border-left-color: var(--warning); }
+    .trace-item.is-err { border-left-color: var(--error); }
+
+    /* Bar Chart (CSS/SVG Distribution) */
+    .bar-chart {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) 48px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .bar-track {
+      height: 16px;
+      background: var(--surface-container-high);
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Stage Visibility */
+    .stage-panel {
+      display: none;
+    }
+    .stage-panel.is-visible {
+      display: grid;
+      gap: var(--space-lg);
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .workspace-split,
+      .workspace-split-even {
+        grid-template-columns: 1fr;
+      }
+      .masthead {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .stage-nav {
+        grid-template-columns: 1fr;
+      }
+      .stage-tab {
+        border-bottom: var(--rule);
+        border-left: 2px solid transparent;
+      }
+      .stage-tab.is-active {
+        border-bottom: var(--rule);
+        border-left: var(--indicator);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="masthead">
+      <div>
+        <div class="brand-row">
+          <div class="logo-frame" title="Emblema institucional — WebinarIA">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" width="44" height="44" stroke="var(--on-surface)" stroke-width="2" fill="var(--background)"/>
+              <rect x="8" y="8" width="14" height="14" fill="var(--primary)"/>
+              <rect x="26" y="8" width="14" height="14" stroke="var(--on-surface)" stroke-width="2"/>
+              <path d="M10 38L16 26H19L25 38H21.8L20.6 35.2H14.4L13.2 38H10ZM15.4 32.6H19.6L17.5 28L15.4 32.6Z" fill="var(--on-surface)"/>
+              <path d="M27 32C27 28.4 29.5 25.8 33.2 25.8C35.8 25.8 37.6 27 38.4 28.9L35.7 30.1C35.2 28.9 34.4 28.3 33.1 28.3C31 28.3 29.8 29.8 29.8 32C29.8 34.3 31 35.7 33.2 35.7C34.7 35.7 35.8 35 36.1 33.7H33V31.4H39V32.4C39 36.1 36.6 38.2 33.1 38.2C29.4 38.2 27 35.8 27 32Z" fill="var(--on-surface)"/>
+            </svg>
+          </div>
+          <div class="masthead-meta">
+            <span class="label">WebinarIA · Encuentro Creación de Agentes</span>
+            <h1 class="headline display-title">Simulador: <strong>Construye tu agente recolector</strong></h1>
+          </div>
+        </div>
+        <p class="helper-text" style="max-width: 65ch;">
+          Diseña sin programar un agente de extracción de información web sobre un portal de 8 cursos. Define qué campos capturar, configura filtros y estructura de tabla, experimenta errores de configuración y valida los resultados con criterio humano.
+        </p>
+      </div>
+      <div class="masthead-actions">
+        <span id="save-status-tag" class="tag tag-neutral">Sesión lista</span>
+        <button type="button" class="btn btn-secondary btn-compact" id="btn-reset-all" onclick="handleResetSimulation(this)">Reiniciar simulación</button>
+      </div>
+    </header>
+
+    <!-- 3-Stage Stepper -->
+    <nav class="stage-nav" aria-label="Etapas de construcción del agente">
+      <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+        <span class="label">Etapa 01</span>
+        <span class="stage-tab-title">Definir campos a recopilar</span>
+        <span class="stage-tab-status" id="tab-status-1">6 de 6 campos activos</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-2" onclick="goToStage(2)">
+        <span class="label">Etapa 02</span>
+        <span class="stage-tab-title">Configurar extracción y filtros</span>
+        <span class="stage-tab-status" id="tab-status-2">Sin restricciones aplicadas</span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-3" onclick="goToStage(3)">
+        <span class="label">Etapa 03</span>
+        <span class="stage-tab-title">Ejecutar y diagnosticar</span>
+        <span class="stage-tab-status" id="tab-status-3">Pendiente de ejecución</span>
+      </button>
+    </nav>
+
+    <!-- STAGE 1 -->
+    <section id="stage-1" class="stage-panel is-visible" aria-labelledby="stage-1-heading">
+      <div class="workspace-split">
+        <!-- Left: Schema Configuration -->
+        <div class="stack">
+          <div class="layer">
+            <div class="section-head">
+              <div>
+                <span class="label">Esquema de captura</span>
+                <h2 id="stage-1-heading" class="headline section-title"><strong>Campos</strong> que extraerá el agente</h2>
+              </div>
+              <span class="tag" id="field-counter-tag">6 / 6 activos</span>
+            </div>
+            <p class="helper-text" style="margin-bottom: var(--space-md);">
+              Marca los datos que tu agente debe leer en cada tarjeta del portal. Si omites un campo identificador o clave, la tabla final perderá utilidad.
+            </p>
+
+            <div class="control-group" style="margin-bottom: var(--space-md);">
+              <label for="agent-goal-input" class="control-label">Objetivo del agente (instrucción inicial)</label>
+              <input type="text" id="agent-goal-input" class="text-input" value="Recopilar oferta vigente de cursos para comparar modalidades, fechas y costos." oninput="updateGoal(this.value)">
+            </div>
+
+            <div class="field-list" id="field-selector-list"></div>
+
+            <div class="btn-row" style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-ghost btn-compact" onclick="selectAllFields()">Seleccionar todos</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="selectMinimalFields()">Solo mínimos (Título + Precio)</button>
+            </div>
+          </div>
+
+          <div id="stage-1-feedback"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-to-stage-2" onclick="goToStage(2)">
+              Continuar a Etapa 2: Configurar extracción
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Fictional Web Portal Preview -->
+        <div class="stack">
+          <div class="portal-shell">
+            <div class="portal-bar">
+              <div>
+                <span class="label" style="display:inline; margin-right: var(--space-sm);">Portal fuente simulado</span>
+                <span class="portal-url">catalogo-capacitacion.ejemplo / cursos-2027</span>
+              </div>
+              <span class="tag tag-neutral">8 cursos detectados</span>
+            </div>
+            <div style="padding: var(--space-sm) var(--space-md); border-bottom: var(--rule); background: var(--surface-container);">
+              <p class="helper-text">
+                Vista en vivo de lo que «ve» tu agente recolector en el DOM del sitio: los atributos marcados en azul serán capturados; los tachados se ignorarán.
+              </p>
+            </div>
+            <div class="course-grid" id="portal-preview-stage-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-2" class="stage-panel" aria-labelledby="stage-2-heading">
+      <div class="workspace-split">
+        <!-- Left: Filters, Structure & Error Experiments -->
+        <div class="stack">
+          <div class="layer">
+            <div class="section-head">
+              <div>
+                <span class="label">Reglas de filtrado y estructura</span>
+                <h2 id="stage-2-heading" class="headline section-title"><strong>Configurar</strong> criterios del agente</h2>
+              </div>
+              <span class="tag" id="preview-match-tag">8 coincidencias previas</span>
+            </div>
+
+            <div class="stack">
+              <div class="control-group">
+                <label for="filter-category" class="control-label">Filtrar por categoría</label>
+                <select id="filter-category" class="select-input" onchange="updateConfig('category', this.value)">
+                  <option value="all">Todas las categorías (4 áreas)</option>
+                  <option value="IA Aplicada">IA Aplicada</option>
+                  <option value="Automatización">Automatización</option>
+                  <option value="Datos y Planillas">Datos y Planillas</option>
+                  <option value="Comunicación">Comunicación</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="filter-modality" class="control-label">Filtrar por modalidad</label>
+                <select id="filter-modality" class="select-input" onchange="updateConfig('modality', this.value)">
+                  <option value="all">Todas las modalidades</option>
+                  <option value="Virtual en vivo">Virtual en vivo</option>
+                  <option value="Asincrónico">Asincrónico</option>
+                  <option value="Presencial">Presencial</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="filter-price" class="control-label">Filtrar por rango de precio</label>
+                <select id="filter-price" class="select-input" onchange="updateConfig('priceRange', this.value)">
+                  <option value="all">Todos los precios ($0 a $140)</option>
+                  <option value="free">Solo gratuitos ($0)</option>
+                  <option value="upto50">Hasta $50 USD</option>
+                  <option value="over50">Más de $50 USD</option>
+                </select>
+              </div>
+
+              <div style="border-top: var(--rule); padding-top: var(--space-md);" class="stack">
+                <div class="control-group">
+                  <label for="structure-granularity" class="control-label">Estructura de filas (unidad de registro)</label>
+                  <select id="structure-granularity" class="select-input" onchange="updateConfig('granularity', this.value)">
+                    <option value="course">1 fila = 1 curso (detalle completo)</option>
+                    <option value="category">1 fila = 1 categoría (tabla resumida)</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label for="structure-columns" class="control-label">Organización de columnas</label>
+                  <select id="structure-columns" class="select-input" onchange="updateConfig('columnOrder', this.value)">
+                    <option value="standard">Orden estándar del catálogo (Título primero)</option>
+                    <option value="schedule">Priorizar fecha y modalidad primero</option>
+                    <option value="budget">Priorizar precio y duración primero</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label for="rule-uncertainty" class="control-label">Regla ante datos faltantes o ambiguos</label>
+                  <select id="rule-uncertainty" class="select-input" onchange="updateConfig('uncertaintyPolicy', this.value)">
+                    <option value="strict">Estricta: marcar faltantes y exigir revisión humana</option>
+                    <option value="autofill">Permisiva: dejar que la IA estime o complete valores</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Experimentation Presets -->
+          <div class="layer">
+            <div class="section-head">
+              <div>
+                <span class="label">Laboratorio de pruebas</span>
+                <h3 class="subhead">Experimentar errores de configuración</h3>
+              </div>
+            </div>
+            <p class="helper-text" style="margin-bottom: var(--space-sm);">
+              Carga un escenario en un clic para observar cómo fallan los filtros incompatibles, los campos omitidos o las reglas sin supervisión:
+            </p>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn is-ok-preset" onclick="applyPreset('optimal')">
+                <span class="label">Caso 01 · Recomendado</span>
+                <strong>Configuración equilibrada</strong>
+                <span class="helper-text">6 campos + filtros compatibles + control estricto.</span>
+              </button>
+              <button type="button" class="preset-btn is-error-preset" onclick="applyPreset('incompatible')">
+                <span class="label">Error 01 · Sin resultados</span>
+                <strong>Filtros incompatibles</strong>
+                <span class="helper-text">Presencial + Gratuito ($0) devuelve 0 cursos.</span>
+              </button>
+              <button type="button" class="preset-btn is-warn-preset" onclick="applyPreset('omitted')">
+                <span class="label">Error 02 · Esquema ciego</span>
+                <strong>Campos críticos omitidos</strong>
+                <span class="helper-text">Sin Título ni Precio: datos ambiguos.</span>
+              </button>
+              <button type="button" class="preset-btn is-error-preset" onclick="applyPreset('unverified')">
+                <span class="label">Error 03 · Riesgo operativo</span>
+                <strong>Regla permisiva sin control</strong>
+                <span class="helper-text">Agrupación + estimación automática de faltantes.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="goToStage(1)">Volver a Etapa 1</button>
+            <button type="button" class="btn btn-primary" id="btn-run-agent" onclick="executeExtraction()">
+              Ejecutar simulación de extracción
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 3L13 8L4 13V3Z" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Live Config Preview -->
+        <div class="stack">
+          <div id="stage-2-live-alert"></div>
+
+          <div class="layer">
+            <div class="section-head">
+              <div>
+                <span class="label">Vista previa estructural</span>
+                <h3 class="subhead">Columnas y alcance antes de ejecutar</h3>
+              </div>
+            </div>
+            <div class="stack">
+              <div>
+                <span class="label" style="margin-bottom: var(--space-xs);">Orden resultante de columnas</span>
+                <div class="btn-row" id="stage-2-columns-preview"></div>
+              </div>
+              <div class="portal-shell">
+                <div class="portal-bar">
+                  <span class="label">Previsualización sobre los 8 cursos del portal</span>
+                  <span class="tag" id="stage-2-match-badge">8 de 8 coinciden</span>
+                </div>
+                <div class="course-grid" id="portal-preview-stage-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-3" class="stage-panel" aria-labelledby="stage-3-heading">
+      <!-- KPI Row -->
+      <div>
+        <div class="section-head">
+          <div>
+            <span class="label">Resultado de la ejecución</span>
+            <h2 id="stage-3-heading" class="headline section-title"><strong>Análisis</strong>, tabla dinámica y diagnóstico</h2>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="goToStage(1)">Ajustar campos</button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="goToStage(2)">Re-configurar filtros</button>
+            <button type="button" class="btn btn-primary btn-compact" onclick="executeExtraction()">Re-ejecutar agente</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-container"></div>
+      </div>
+
+      <!-- Execution Trace + Diagnostics -->
+      <div class="workspace-split-even">
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Bitácora del agente</span>
+              <h3 class="subhead">Traza de pasos ejecutados</h3>
+            </div>
+            <span class="tag tag-neutral" id="run-timestamp-tag">Iteración #1</span>
+          </div>
+          <div class="trace-list" id="execution-trace-list"></div>
+        </div>
+
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Diagnóstico interactivo</span>
+              <h3 class="subhead">Evaluación de calidad e iteración</h3>
+            </div>
+          </div>
+          <div class="stack" id="diagnostics-container"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Output Table -->
+      <div class="layer">
+        <div class="section-head">
+          <div>
+            <span class="label">Entregable estructurado</span>
+            <h3 class="subhead" id="table-heading">Tabla dinámica de cursos extraídos</h3>
+          </div>
+          <div class="btn-row">
+            <div class="control-group" style="min-width: 220px;">
+              <label for="table-search-input" class="control-label">Buscar en resultados</label>
+              <input type="text" id="table-search-input" class="text-input" placeholder="Filtrar texto en tabla…" oninput="updateTableSearch(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div id="dynamic-table-area"></div>
+      </div>
+
+      <!-- Distribution Visualization -->
+      <div class="workspace-split-even">
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Distribución capturada</span>
+              <h3 class="subhead">Cursos extraídos por modalidad</h3>
+            </div>
+          </div>
+          <div class="bar-chart" id="chart-modality"></div>
+        </div>
+
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Distribución capturada</span>
+              <h3 class="subhead">Cursos extraídos por categoría</h3>
+            </div>
+          </div>
+          <div class="bar-chart" id="chart-category"></div>
+        </div>
+      </div>
+
+      <!-- Learning Summary & Reflection Card -->
+      <div class="workspace-split-even">
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Síntesis del encuentro</span>
+              <h3 class="subhead">Resumen final de aprendizaje</h3>
+            </div>
+          </div>
+          <div class="stack" id="learning-summary-container"></div>
+        </div>
+
+        <div class="layer">
+          <div class="section-head">
+            <div>
+              <span class="label">Transferencia al trabajo real</span>
+              <h3 class="subhead">Tarjeta de reflexión profesional</h3>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="control-group">
+              <label for="reflect-task" class="control-label">1. ¿Qué tarea repetitiva requiere extraer datos web o de documentos?</label>
+              <textarea id="reflect-task" class="textarea-input" placeholder="Ej.: Monitorear licitaciones, comparar precios de proveedores o relevar cursos…" oninput="updateReflection('task', this.value)"></textarea>
+            </div>
+            <div class="control-group">
+              <label for="reflect-fields" class="control-label">2. ¿Qué campos mínimos e imprescindibles necesita tu tabla?</label>
+              <textarea id="reflect-fields" class="textarea-input" placeholder="Ej.: Nombre, fecha límite, organismo, modalidad y enlace o costo…" oninput="updateReflection('fields', this.value)"></textarea>
+            </div>
+            <div class="control-group">
+              <label for="reflect-control" class="control-label">3. ¿Qué punto de verificación humana evitaría errores críticos?</label>
+              <textarea id="reflect-control" class="textarea-input" placeholder="Ej.: Confirmar fechas y tarifas vigentes antes de enviar un reporte o presupuesto…" oninput="updateReflection('control', this.value)"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Export -->
+      <div class="layer">
+        <div class="section-head">
+          <div>
+            <span class="label">Documentar evidencia</span>
+            <h3 class="subhead">Exportar reporte de simulación (.txt)</h3>
+          </div>
+          <span id="export-feedback" class="tag tag-neutral" aria-live="polite">Listo para exportar</span>
+        </div>
+        <p class="helper-text" style="margin-bottom: var(--space-md); max-width: 65ch;">
+          Genera un reporte en texto plano con tu configuración, métricas de confiabilidad, diagnóstico de errores, tabla extraída y notas de reflexión profesional.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="copyReportText()">Copiar reporte (.txt)</button>
+          <button type="button" class="btn btn-secondary" onclick="downloadReportFile()">Descargar archivo (.txt)</button>
+        </div>
+      </div>
+    </section>
+
+    <footer style="border-top: var(--rule); padding-top: var(--space-md); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm);">
+      <span class="helper-text">WebinarIA · Encuentro Creación de Agentes · Simulador educativo autónomo sin conexión externa</span>
+      <span class="label">Ejecución local 100% portable · Cero APIs externas</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const PORTAL_COURSES = [
+      {
+        id: `C-01`,
+        titulo: `Fundamentos de Prompts para Oficina`,
+        categoria: `IA Aplicada`,
+        fecha: `2027-02-12`,
+        fechaLabel: `12 feb 2027`,
+        modalidad: `Virtual en vivo`,
+        duracion: 4,
+        precio: 0
+      },
+      {
+        id: `C-02`,
+        titulo: `Organización de Proyectos y Contexto`,
+        categoria: `IA Aplicada`,
+        fecha: `2027-02-18`,
+        fechaLabel: `18 feb 2027`,
+        modalidad: `Asincrónico`,
+        duracion: 6,
+        precio: 0
+      },
+      {
+        id: `C-03`,
+        titulo: `Diseño de Skills Reutilizables (SKILL.md)`,
+        categoria: `Automatización`,
+        fecha: `2027-02-25`,
+        fechaLabel: `25 feb 2027`,
+        modalidad: `Virtual en vivo`,
+        duracion: 8,
+        precio: 45
+      },
+      {
+        id: `C-04`,
+        titulo: `Flujos Sin Código con Disparadores`,
+        categoria: `Automatización`,
+        fecha: `2027-03-03`,
+        fechaLabel: `03 mar 2027`,
+        modalidad: `Virtual en vivo`,
+        duracion: 10,
+        precio: 75
+      },
+      {
+        id: `C-05`,
+        titulo: `Análisis de Planillas y Reportes con IA`,
+        categoria: `Datos y Planillas`,
+        fecha: `2027-03-10`,
+        fechaLabel: `10 mar 2027`,
+        modalidad: `Asincrónico`,
+        duracion: 6,
+        precio: 35
+      },
+      {
+        id: `C-06`,
+        titulo: `Extracción y Monitoreo Web Sin Programar`,
+        categoria: `Automatización`,
+        fecha: `2027-03-17`,
+        fechaLabel: `17 mar 2027`,
+        modalidad: `Presencial`,
+        duracion: 12,
+        precio: 110
+      },
+      {
+        id: `C-07`,
+        titulo: `Redacción Institucional y Control de Tono`,
+        categoria: `Comunicación`,
+        fecha: `2027-03-24`,
+        fechaLabel: `24 mar 2027`,
+        modalidad: `Asincrónico`,
+        duracion: 4,
+        precio: 0
+      },
+      {
+        id: `C-08`,
+        titulo: `Agentes Autónomos y Supervisión Humana`,
+        categoria: `IA Aplicada`,
+        fecha: `2027-03-31`,
+        fechaLabel: `31 mar 2027`,
+        modalidad: `Presencial`,
+        duracion: 16,
+        precio: 140
+      }
+    ];
+
+    const FIELD_DEFINITIONS = [
+      {
+        key: `titulo`,
+        label: `Título`,
+        desc: `Identificador principal del curso en el catálogo.`,
+        critical: true
+      },
+      {
+        key: `categoria`,
+        label: `Categoría`,
+        desc: `Área temática (IA Aplicada, Automatización, Datos, Comunicación).`,
+        critical: false
+      },
+      {
+        key: `fecha`,
+        label: `Fecha`,
+        desc: `Fecha de inicio programada para planificación.`,
+        critical: true
+      },
+      {
+        key: `modalidad`,
+        label: `Modalidad`,
+        desc: `Formato de cursado (Virtual en vivo, Asincrónico, Presencial).`,
+        critical: false
+      },
+      {
+        key: `duracion`,
+        label: `Duración`,
+        desc: `Carga horaria total estimada (en horas).`,
+        critical: false
+      },
+      {
+        key: `precio`,
+        label: `Precio`,
+        desc: `Arancel en USD o indicación de acceso gratuito ($0).`,
+        critical: true
+      }
+    ];
+
+    function createDefaultState() {
+      return {
+        currentStage: 1,
+        goal: `Recopilar oferta vigente de cursos para comparar modalidades, fechas y costos.`,
+        fields: {
+          titulo: true,
+          categoria: true,
+          fecha: true,
+          modalidad: true,
+          duracion: true,
+          precio: true
+        },
+        config: {
+          category: `all`,
+          modality: `all`,
+          priceRange: `all`,
+          granularity: `course`,
+          columnOrder: `standard`,
+          uncertaintyPolicy: `strict`
+        },
+        hasExecuted: false,
+        iterations: 0,
+        lastRunSnapshot: null,
+        tableSort: { key: `fecha`, dir: `asc` },
+        tableSearch: ``,
+        reflection: {
+          task: ``,
+          fields: ``,
+          control: ``
+        }
+      };
+    }
+
+    let appState = createDefaultState();
+
+    async function persistState() {
+      const statusTag = document.getElementById(`save-status-tag`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (statusTag) {
+            statusTag.textContent = `Progreso guardado`;
+            statusTag.className = `tag tag-positive`;
+          }
+        } catch (err) {
+          if (statusTag) {
+            statusTag.textContent = `Modo local activo`;
+            statusTag.className = `tag tag-neutral`;
+          }
+        }
+      } else if (statusTag) {
+        statusTag.textContent = `Modo autónomo local`;
+        statusTag.className = `tag tag-neutral`;
+      }
+    }
+
+    async function restoreState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            const def = createDefaultState();
+            appState = {
+              ...def,
+              ...saved,
+              fields: { ...def.fields, ...(saved.fields || {}) },
+              config: { ...def.config, ...(saved.config || {}) },
+              tableSort: { ...def.tableSort, ...(saved.tableSort || {}) },
+              reflection: { ...def.reflection, ...(saved.reflection || {}) }
+            };
+          }
+        } catch (err) {
+          appState = createDefaultState();
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function formatPrice(value) {
+      return value === 0 ? `Gratuito ($0)` : `$${value} USD`;
+    }
+
+    function getSelectedFieldKeys() {
+      return FIELD_DEFINITIONS.filter((f) => appState.fields[f.key]).map((f) => f.key);
+    }
+
+    function getOrderedFieldKeys() {
+      const selected = getSelectedFieldKeys();
+      const orderMaps = {
+        standard: [`titulo`, `categoria`, `fecha`, `modalidad`, `duracion`, `precio`],
+        schedule: [`fecha`, `modalidad`, `titulo`, `duracion`, `categoria`, `precio`],
+        budget: [`precio`, `duracion`, `titulo`, `modalidad`, `fecha`, `categoria`]
+      };
+      const order = orderMaps[appState.config.columnOrder] || orderMaps.standard;
+      return order.filter((k) => selected.includes(k));
+    }
+
+    function matchesFilters(course, cfg) {
+      if (cfg.category !== `all` && course.categoria !== cfg.category) return false;
+      if (cfg.modality !== `all` && course.modalidad !== cfg.modality) return false;
+      if (cfg.priceRange === `free` && course.precio !== 0) return false;
+      if (cfg.priceRange === `upto50` && course.precio > 50) return false;
+      if (cfg.priceRange === `over50` && course.precio <= 50) return false;
+      return true;
+    }
+
+    function getFilteredCourses(cfg) {
+      return PORTAL_COURSES.filter((c) => matchesFilters(c, cfg || appState.config));
+    }
+
+    function evaluateConfiguration(fieldsObj, cfg) {
+      const selectedKeys = FIELD_DEFINITIONS.filter((f) => fieldsObj[f.key]).map((f) => f.key);
+      const matched = getFilteredCourses(cfg);
+      const warnings = [];
+      const errors = [];
+      let score = 100;
+
+      if (selectedKeys.length === 0) {
+        errors.push({
+          title: `Ningún campo seleccionado`,
+          detail: `El agente no sabe qué extraer del portal. Activa al menos 1 campo (recomendado: Título, Fecha y Precio) en la Etapa 1.`
+        });
+        score = 0;
+      } else {
+        if (!fieldsObj.titulo) {
+          errors.push({
+            title: `Campo identificador omitido: Título`,
+            detail: `Sin el título del curso, las filas extraídas no permiten distinguir a qué programa pertenece cada precio o fecha.`
+          });
+          score -= 30;
+        }
+        if (!fieldsObj.precio) {
+          warnings.push({
+            title: `Campo omitido: Precio`,
+            detail: `No podrás comparar costos ni identificar opciones gratuitas en la tabla resultante.`
+          });
+          score -= 12;
+        }
+        if (!fieldsObj.fecha) {
+          warnings.push({
+            title: `Campo omitido: Fecha`,
+            detail: `La tabla no permitirá planificar cronogramas de cursado.`
+          });
+          score -= 10;
+        }
+      }
+
+      if (matched.length === 0) {
+        errors.push({
+          title: `Filtros incompatibles (0 coincidencias)`,
+          detail: `Ninguno de los 8 cursos del portal cumple simultáneamente Categoría="${cfg.category === `all` ? `Todas` : cfg.category}", Modalidad="${cfg.modality === `all` ? `Todas` : cfg.modality}" y Precio="${describePriceFilter(cfg.priceRange)}".`
+        });
+        score -= 45;
+      } else if (matched.length <= 1 && (cfg.category !== `all` || cfg.modality !== `all` || cfg.priceRange !== `all`)) {
+        warnings.push({
+          title: `Filtro muy restrictivo (${matched.length} curso)`,
+          detail: `Tu combinación de filtros deja fuera al ${Math.round(((8 - matched.length) / 8) * 100)}% del catálogo.`
+        });
+        score -= 5;
+      }
+
+      if (cfg.granularity === `category` && (!fieldsObj.categoria || selectedKeys.length > 3)) {
+        warnings.push({
+          title: `Estructura agrupada con pérdida de detalle`,
+          detail: `Al agrupar 1 fila por categoría, los títulos individuales y fechas específicas de cada curso se condensan en totales.`
+        });
+        score -= 15;
+      }
+
+      if (cfg.uncertaintyPolicy === `autofill`) {
+        errors.push({
+          title: `Riesgo de invención por regla permisiva`,
+          detail: `Permitir que la IA estime datos faltantes contradice el principio de control humano: puede generar fechas o precios inventados sin respaldo del portal.`
+        });
+        score -= 25;
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      const status = errors.length > 0 ? `error` : warnings.length > 0 ? `warning` : `optimal`;
+      return { selectedKeys, matched, warnings, errors, score, status };
+    }
+
+    function describePriceFilter(code) {
+      if (code === `free`) return `Solo gratuitos ($0)`;
+      if (code === `upto50`) return `Hasta $50 USD`;
+      if (code === `over50`) return `Más de $50 USD`;
+      return `Todos`;
+    }
+
+    function renderFieldList() {
+      const container = document.getElementById(`field-selector-list`);
+      if (!container) return;
+      container.innerHTML = FIELD_DEFINITIONS.map((f) => {
+        const checked = !!appState.fields[f.key];
+        const badge = f.critical
+          ? `<span class="tag ${checked ? `` : `tag-warning`}">Clave</span>`
+          : `<span class="tag tag-neutral">Opcional</span>`;
+        return `
+          <label class="field-item ${checked ? `is-selected` : ``}">
+            <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleField('${f.key}', this.checked)">
+            <span class="field-meta">
+              <span class="field-name">${escapeHtml(f.label)}</span>
+              <span class="field-desc">${escapeHtml(f.desc)}</span>
+            </span>
+            ${badge}
+          </label>
+        `;
+      }).join(``);
+    }
+
+    function renderPortalCards(targetId, applyFilterVisual) {
+      const container = document.getElementById(targetId);
+      if (!container) return;
+      const fields = appState.fields;
+
+      container.innerHTML = PORTAL_COURSES.map((course) => {
+        const passes = applyFilterVisual ? matchesFilters(course, appState.config) : true;
+        const rowsHtml = [
+          { key: `titulo`, label: `Título`, val: course.titulo },
+          { key: `categoria`, label: `Categoría`, val: course.categoria },
+          { key: `fecha`, label: `Fecha`, val: course.fechaLabel },
+          { key: `modalidad`, label: `Modalidad`, val: course.modalidad },
+          { key: `duracion`, label: `Duración`, val: `${course.duracion} h` },
+          { key: `precio`, label: `Precio`, val: formatPrice(course.precio) }
+        ].map((item) => {
+          const captured = !!fields[item.key];
+          return `
+            <div class="course-field-row ${captured ? `is-captured` : `is-omitted`}">
+              <span class="course-field-key">${escapeHtml(item.label)}</span>
+              <span style="text-align: right; font-weight: ${item.key === `titulo` && captured ? `600` : `400`};">${escapeHtml(item.val)}</span>
+            </div>
+          `;
+        }).join(``);
+
+        return `
+          <article class="course-card ${passes ? `` : `is-filtered-out`}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: var(--space-xs);">
+              <span class="label">${escapeHtml(course.id)}</span>
+              ${applyFilterVisual
+                ? `<span class="tag ${passes ? `tag-positive` : `tag-neutral`}">${passes ? `Incluido` : `Excluido`}</span>`
+                : `<span class="tag tag-neutral">${escapeHtml(course.categoria)}</span>`}
+            </div>
+            ${rowsHtml}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderStage1Feedback() {
+      const selectedCount = getSelectedFieldKeys().length;
+      const counterTag = document.getElementById(`field-counter-tag`);
+      const nextBtn = document.getElementById(`btn-to-stage-2`);
+      const feedbackEl = document.getElementById(`stage-1-feedback`);
+      const tabStatus1 = document.getElementById(`tab-status-1`);
+
+      if (counterTag) {
+        counterTag.textContent = `${selectedCount} / 6 activos`;
+        counterTag.className = `tag ${selectedCount === 0 ? `tag-error` : selectedCount < 4 ? `tag-warning` : ``}`;
+      }
+      if (tabStatus1) {
+        tabStatus1.textContent = `${selectedCount} de 6 campos activos`;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = selectedCount === 0;
+      }
+
+      if (!feedbackEl) return;
+      if (selectedCount === 0) {
+        feedbackEl.innerHTML = `
+          <div class="notice notice-error">
+            <div>
+              <p class="notice-title">Sin campos para extraer</p>
+              <p class="notice-body">Selecciona al menos 1 campo para avanzar a la configuración de extracción.</p>
+            </div>
+          </div>`;
+      } else if (!appState.fields.titulo) {
+        feedbackEl.innerHTML = `
+          <div class="notice notice-warning">
+            <div>
+              <p class="notice-title">Advertencia: omitiste el campo «Título»</p>
+              <p class="notice-body">Puedes continuar para experimentar qué ocurre cuando una tabla pierde su identificador principal, o activarlo ahora.</p>
+            </div>
+          </div>`;
+      } else {
+        feedbackEl.innerHTML = `
+          <div class="notice notice-positive">
+            <div>
+              <p class="notice-title">Esquema base consistente (${selectedCount} campos)</p>
+              <p class="notice-body">El agente capturará ${selectedCount} atributos por curso sin inventar datos fuera del portal.</p>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderStage2State() {
+      const catSel = document.getElementById(`filter-category`);
+      const modSel = document.getElementById(`filter-modality`);
+      const priceSel = document.getElementById(`filter-price`);
+      const granSel = document.getElementById(`structure-granularity`);
+      const colSel = document.getElementById(`structure-columns`);
+      const uncSel = document.getElementById(`rule-uncertainty`);
+
+      if (catSel) catSel.value = appState.config.category;
+      if (modSel) modSel.value = appState.config.modality;
+      if (priceSel) priceSel.value = appState.config.priceRange;
+      if (granSel) granSel.value = appState.config.granularity;
+      if (colSel) colSel.value = appState.config.columnOrder;
+      if (uncSel) uncSel.value = appState.config.uncertaintyPolicy;
+
+      const evalRes = evaluateConfiguration(appState.fields, appState.config);
+      const matchCount = evalRes.matched.length;
+
+      const previewMatchTag = document.getElementById(`preview-match-tag`);
+      const stage2MatchBadge = document.getElementById(`stage-2-match-badge`);
+      const tabStatus2 = document.getElementById(`tab-status-2`);
+      const colPreview = document.getElementById(`stage-2-columns-preview`);
+      const liveAlert = document.getElementById(`stage-2-live-alert`);
+
+      if (previewMatchTag) {
+        previewMatchTag.textContent = `${matchCount} coincidencia${matchCount === 1 ? `` : `s`} previa${matchCount === 1 ? `` : `s`}`;
+        previewMatchTag.className = `tag ${matchCount === 0 ? `tag-error` : matchCount < 8 ? `` : `tag-neutral`}`;
+      }
+      if (stage2MatchBadge) {
+        stage2MatchBadge.textContent = `${matchCount} de 8 coinciden`;
+        stage2MatchBadge.className = `tag ${matchCount === 0 ? `tag-error` : `tag-positive`}`;
+      }
+      if (tabStatus2) {
+        const activeFilters = [
+          appState.config.category !== `all` ? appState.config.category : null,
+          appState.config.modality !== `all` ? appState.config.modality : null,
+          appState.config.priceRange !== `all` ? describePriceFilter(appState.config.priceRange) : null
+        ].filter(Boolean);
+        tabStatus2.textContent = activeFilters.length ? activeFilters.join(` · `) : `Sin restricciones aplicadas`;
+      }
+
+      if (colPreview) {
+        const ordered = getOrderedFieldKeys();
+        if (appState.config.granularity === `category`) {
+          colPreview.innerHTML = `
+            <span class="tag">Categoría (agrupador)</span>
+            <span class="tag tag-neutral">Cursos incluidos</span>
+            <span class="tag tag-neutral">Duración promedio</span>
+            <span class="tag tag-neutral">Rango de precio</span>
+          `;
+        } else if (ordered.length === 0) {
+          colPreview.innerHTML = `<span class="tag tag-error">Sin columnas definidas</span>`;
+        } else {
+          colPreview.innerHTML = ordered.map((k, idx) => {
+            const def = FIELD_DEFINITIONS.find((f) => f.key === k);
+            return `<span class="tag ${idx === 0 ? `` : `tag-neutral`}">${idx + 1}. ${escapeHtml(def ? def.label : k)}</span>`;
+          }).join(``);
+        }
+      }
+
+      if (liveAlert) {
+        if (evalRes.errors.length > 0) {
+          const firstErr = evalRes.errors[0];
+          liveAlert.innerHTML = `
+            <div class="notice notice-error">
+              <div>
+                <p class="notice-title">${escapeHtml(firstErr.title)}</p>
+                <p class="notice-body">${escapeHtml(firstErr.detail)} Puedes ejecutar igual para observar el diagnóstico en Etapa 3.</p>
+              </div>
+            </div>`;
+        } else if (evalRes.warnings.length > 0) {
+          const firstWarn = evalRes.warnings[0];
+          liveAlert.innerHTML = `
+            <div class="notice notice-warning">
+              <div>
+                <p class="notice-title">${escapeHtml(firstWarn.title)}</p>
+                <p class="notice-body">${escapeHtml(firstWarn.detail)}</p>
+              </div>
+            </div>`;
+        } else {
+          liveAlert.innerHTML = `
+            <div class="notice notice-positive">
+              <div>
+                <p class="notice-title">Configuración lista para ejecutar</p>
+                <p class="notice-body">Los filtros coinciden con ${matchCount} cursos y la regla de verificación humana está activa.</p>
+              </div>
+            </div>`;
+        }
+      }
+
+      renderPortalCards(`portal-preview-stage-2`, true);
+    }
+
+    function runSnapshotComputation() {
+      const evalRes = evaluateConfiguration(appState.fields, appState.config);
+      const orderedCols = getOrderedFieldKeys();
+      return {
+        iteration: appState.iterations,
+        goal: appState.goal,
+        fields: { ...appState.fields },
+        config: { ...appState.config },
+        orderedCols,
+        matchedCourses: evalRes.matched,
+        warnings: evalRes.warnings,
+        errors: evalRes.errors,
+        score: evalRes.score,
+        status: evalRes.status
+      };
+    }
+
+    function renderStage3() {
+      const snap = appState.lastRunSnapshot || runSnapshotComputation();
+      const kpiContainer = document.getElementById(`kpi-container`);
+      const traceContainer = document.getElementById(`execution-trace-list`);
+      const diagContainer = document.getElementById(`diagnostics-container`);
+      const tableArea = document.getElementById(`dynamic-table-area`);
+      const tableHeading = document.getElementById(`table-heading`);
+      const runTag = document.getElementById(`run-timestamp-tag`);
+      const tabStatus3 = document.getElementById(`tab-status-3`);
+      const summaryContainer = document.getElementById(`learning-summary-container`);
+
+      const statusLabel = snap.status === `optimal`
+        ? `Óptima`
+        : snap.status === `warning`
+          ? `Con advertencias`
+          : `Crítica — Iterar`;
+      const statusTagClass = snap.status === `optimal`
+        ? `tag-positive`
+        : snap.status === `warning`
+          ? `tag-warning`
+          : `tag-error`;
+
+      if (runTag) runTag.textContent = `Iteración #${Math.max(1, snap.iteration)}`;
+      if (tabStatus3) tabStatus3.textContent = appState.hasExecuted ? `${statusLabel} (${snap.score}%)` : `Pendiente de ejecución`;
+
+      const completeness = Math.round((snap.orderedCols.length / FIELD_DEFINITIONS.length) * 100);
+
+      if (kpiContainer) {
+        kpiContainer.innerHTML = `
+          <div class="kpi-tile key-tile">
+            <span class="label">Índice de confiabilidad</span>
+            <span class="key-value">${snap.score}%</span>
+            <span class="helper-text"><span class="tag ${statusTagClass}">${statusLabel}</span></span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Cursos extraídos</span>
+            <span class="key-value">${snap.matchedCourses.length}<span style="font-size:1rem; color: var(--on-surface-variant);"> / 8</span></span>
+            <span class="helper-text">Registros que pasaron los filtros</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Completitud del esquema</span>
+            <span class="key-value">${completeness}%</span>
+            <span class="helper-text">${snap.orderedCols.length} de 6 atributos definidos</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="label">Hallazgos detectados</span>
+            <span class="key-value">${snap.errors.length + snap.warnings.length}</span>
+            <span class="helper-text">${snap.errors.length} errores · ${snap.warnings.length} alertas</span>
+          </div>
+        `;
+      }
+
+      if (traceContainer) {
+        const steps = [
+          {
+            code: `01`,
+            text: `Leer objetivo y esquema (${snap.orderedCols.length} campos definidos)`,
+            state: snap.orderedCols.length > 0 && snap.fields.titulo ? `ok` : `err`,
+            tag: snap.orderedCols.length > 0 ? `OK` : `VACÍO`
+          },
+          {
+            code: `02`,
+            text: `Escanear catálogo web simulado (8 tarjetas analizadas)`,
+            state: `ok`,
+            tag: `8/8`
+          },
+          {
+            code: `03`,
+            text: `Aplicar filtros (${snap.config.category === `all` ? `Todas` : snap.config.category} · ${snap.config.modality === `all` ? `Todas` : snap.config.modality} · ${describePriceFilter(snap.config.priceRange)})`,
+            state: snap.matchedCourses.length > 0 ? `ok` : `err`,
+            tag: `${snap.matchedCourses.length} FILAS`
+          },
+          {
+            code: `04`,
+            text: `Estructurar salida (${snap.config.granularity === `category` ? `Agrupada por categoría` : `1 fila por curso`})`,
+            state: snap.config.granularity === `category` ? `warn` : `ok`,
+            tag: snap.config.granularity === `category` ? `RESUMEN` : `DETALLE`
+          },
+          {
+            code: `05`,
+            text: `Aplicar política de control (${snap.config.uncertaintyPolicy === `strict` ? `Revisión humana estricta` : `Estimación automática permisiva`})`,
+            state: snap.config.uncertaintyPolicy === `strict` ? `ok` : `err`,
+            tag: snap.config.uncertaintyPolicy === `strict` ? `SEGURO` : `RIESGO`
+          }
+        ];
+
+        traceContainer.innerHTML = steps.map((s) => `
+          <div class="trace-item is-${s.state}">
+            <span style="color: var(--on-surface-variant);">PASO ${s.code}</span>
+            <span>${escapeHtml(s.text)}</span>
+            <span class="tag ${s.state === `ok` ? `tag-positive` : s.state === `warn` ? `tag-warning` : `tag-error`}">${s.tag}</span>
+          </div>
+        `).join(``);
+      }
+
+      if (diagContainer) {
+        const cards = [];
+        snap.errors.forEach((e) => {
+          cards.push(`
+            <div class="notice notice-error">
+              <div>
+                <p class="notice-title">Error: ${escapeHtml(e.title)}</p>
+                <p class="notice-body">${escapeHtml(e.detail)}</p>
+              </div>
+            </div>
+          `);
+        });
+        snap.warnings.forEach((w) => {
+          cards.push(`
+            <div class="notice notice-warning">
+              <div>
+                <p class="notice-title">Advertencia: ${escapeHtml(w.title)}</p>
+                <p class="notice-body">${escapeHtml(w.detail)}</p>
+              </div>
+            </div>
+          `);
+        });
+        if (cards.length === 0) {
+          cards.push(`
+            <div class="notice notice-positive">
+              <div>
+                <p class="notice-title">Extracción validada sin inconsistencias</p>
+                <p class="notice-body">Todos los campos críticos están presentes, los filtros devuelven datos útiles y la política estricta exige verificación humana antes de usar el entregable.</p>
+              </div>
+            </div>
+          `);
+        }
+        diagContainer.innerHTML = cards.join(``);
+      }
+
+      renderDynamicTable(snap, tableArea, tableHeading);
+      renderDistributionCharts(snap);
+
+      if (summaryContainer) {
+        summaryContainer.innerHTML = `
+          <div class="notice ${snap.status === `optimal` ? `notice-positive` : `notice-warning`}">
+            <div>
+              <p class="notice-title">¿Qué demuestra tu iteración #${Math.max(1, snap.iteration)}?</p>
+              <p class="notice-body">
+                Un agente recolector no falla por falta de inteligencia del modelo, sino por definiciones incompletas de <strong>qué extraer</strong> (campos), <strong>qué excluir</strong> (filtros) y <strong>qué validar</strong> (control humano).
+              </p>
+            </div>
+          </div>
+          <ul style="margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-xs); color: var(--on-surface-variant); font-size: 0.9375rem;">
+            <li><strong>Esquema definido:</strong> ${snap.orderedCols.length} de 6 campos (${snap.orderedCols.map((k) => FIELD_DEFINITIONS.find((f) => f.key === k)?.label || k).join(`, `) || `ninguno`}).</li>
+            <li><strong>Cobertura de filtros:</strong> ${snap.matchedCourses.length} cursos extraídos de 8 disponibles en el portal.</li>
+            <li><strong>Regla de control:</strong> ${snap.config.uncertaintyPolicy === `strict` ? `Activa — ningún valor faltante se inventa automáticamente.` : `Desactivada — requiere corregir hacia control humano estricto.`}</li>
+            <li><strong>Siguiente paso práctico:</strong> Cuando una configuración logra 100% de confiabilidad, puedes documentarla como procedimiento reutilizable (<em>Skill</em>) para repetir la extracción en otros portales.</li>
+          </ul>
+        `;
+      }
+    }
+
+    function renderDynamicTable(snap, container, headingEl) {
+      if (!container) return;
+      if (headingEl) {
+        headingEl.textContent = snap.config.granularity === `category`
+          ? `Tabla resumida por categoría (${snap.matchedCourses.length} cursos base)`
+          : `Tabla dinámica de cursos extraídos (${snap.matchedCourses.length} registros)`;
+      }
+
+      if (snap.orderedCols.length === 0) {
+        container.innerHTML = `
+          <div class="notice notice-error">
+            <div>
+              <p class="notice-title">No se puede construir la tabla sin columnas</p>
+              <p class="notice-body">Vuelve a la Etapa 1 y activa al menos Título, Fecha y Precio para generar el entregable.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (snap.matchedCourses.length === 0) {
+        container.innerHTML = `
+          <div class="notice notice-error">
+            <div>
+              <p class="notice-title">0 registros extraídos por filtros incompatibles</p>
+              <p class="notice-body">Ningún curso cumple la combinación actual. Vuelve a la Etapa 2 y amplía la modalidad o el rango de precio.</p>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const query = (appState.tableSearch || ``).trim().toLowerCase();
+
+      if (snap.config.granularity === `category`) {
+        const groups = {};
+        snap.matchedCourses.forEach((c) => {
+          if (!groups[c.categoria]) groups[c.categoria] = [];
+          groups[c.categoria].push(c);
+        });
+        const entries = Object.keys(groups).map((cat) => {
+          const list = groups[cat];
+          const avgHours = Math.round(list.reduce((sum, x) => sum + x.duracion, 0) / list.length);
+          const minP = Math.min(...list.map((x) => x.precio));
+          const maxP = Math.max(...list.map((x) => x.precio));
+          const rangeText = minP === maxP ? formatPrice(minP) : `${formatPrice(minP)} – ${formatPrice(maxP)}`;
+          return { categoria: cat, count: list.length, avgHours, rangeText };
+        }).filter((row) => !query || row.categoria.toLowerCase().includes(query));
+
+        if (entries.length === 0) {
+          container.innerHTML = `<p class="helper-text">Ninguna categoría coincide con tu búsqueda «${escapeHtml(appState.tableSearch)}».</p>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Categoría</th>
+                  <th class="num-col">Cursos</th>
+                  <th class="num-col">Duración prom.</th>
+                  <th>Rango de arancel</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${entries.map((r) => `
+                  <tr>
+                    <td><strong>${escapeHtml(r.categoria)}</strong></td>
+                    <td class="num-col">${r.count}</td>
+                    <td class="num-col">${r.avgHours} h</td>
+                    <td>${escapeHtml(r.rangeText)}</td>
+                  </tr>
+                `).join(``)}
+              </tbody>
+            </table>
+          </div>`;
+        return;
+      }
+
+      let rows = snap.matchedCourses.filter((c) => {
+        if (!query) return true;
+        return snap.orderedCols.some((colKey) => {
+          const val = colKey === `fecha` ? c.fechaLabel : colKey === `precio` ? formatPrice(c.precio) : String(c[colKey]);
+          return val.toLowerCase().includes(query);
+        });
+      });
+
+      const sortKey = snap.orderedCols.includes(appState.tableSort.key)
+        ? appState.tableSort.key
+        : snap.orderedCols[0];
+      const dirMult = appState.tableSort.dir === `desc` ? -1 : 1;
+
+      rows = rows.slice().sort((a, b) => {
+        const va = a[sortKey];
+        const vb = b[sortKey];
+        if (typeof va === `number` && typeof vb === `number`) {
+          return (va - vb) * dirMult;
+        }
+        return String(va).localeCompare(String(vb), `es`) * dirMult;
+      });
+
+      if (rows.length === 0) {
+        container.innerHTML = `<p class="helper-text">Ninguna fila extraída coincide con «${escapeHtml(appState.tableSearch)}».</p>`;
+        return;
+      }
+
+      const headersHtml = snap.orderedCols.map((colKey) => {
+        const def = FIELD_DEFINITIONS.find((f) => f.key === colKey);
+        const isNum = colKey === `duracion` || colKey === `precio`;
+        const arrow = sortKey === colKey ? (appState.tableSort.dir === `asc` ? ` ↑` : ` ↓`) : ``;
+        return `
+          <th class="${isNum ? `num-col` : ``}">
+            <button type="button" onclick="sortTableBy('${colKey}')">
+              ${escapeHtml(def ? def.label : colKey)}${arrow}
+            </button>
+          </th>`;
+      }).join(``);
+
+      const bodyHtml = rows.map((c, idx) => {
+        const cells = snap.orderedCols.map((colKey) => {
+          if (colKey === `titulo`) return `<td><strong>${escapeHtml(c.titulo)}</strong></td>`;
+          if (colKey === `fecha`) return `<td class="mono-inline">${escapeHtml(c.fechaLabel)}</td>`;
+          if (colKey === `duracion`) return `<td class="num-col">${c.duracion} h</td>`;
+          if (colKey === `precio`) return `<td class="num-col">${escapeHtml(formatPrice(c.precio))}</td>`;
+          if (colKey === `modalidad`) return `<td><span class="tag tag-neutral">${escapeHtml(c.modalidad)}</span></td>`;
+          return `<td>${escapeHtml(c[colKey])}</td>`;
+        }).join(``);
+        const extraNote = snap.config.uncertaintyPolicy === `autofill` && idx === 0
+          ? `<span class="tag tag-warning" style="margin-left: var(--space-xs);">Sin verificar</span>`
+          : ``;
+        return `<tr>${cells}<td>${extraNote ? extraNote : `<span class="tag tag-positive">Verificado</span>`}</td></tr>`;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                ${headersHtml}
+                <th>Control</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderDistributionCharts(snap) {
+      const modChart = document.getElementById(`chart-modality`);
+      const catChart = document.getElementById(`chart-category`);
+      const total = Math.max(1, snap.matchedCourses.length);
+
+      if (modChart) {
+        const mods = [`Virtual en vivo`, `Asincrónico`, `Presencial`];
+        modChart.innerHTML = mods.map((m, i) => {
+          const count = snap.matchedCourses.filter((c) => c.modalidad === m).length;
+          const pct = Math.round((count / total) * 100);
+          const colorToken = i === 0 ? `var(--data-1)` : i === 1 ? `var(--data-2)` : `var(--data-3)`;
+          return `
+            <div class="bar-row">
+              <span style="font-size:0.875rem;">${escapeHtml(m)}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${snap.matchedCourses.length ? pct : 0}%; background:${colorToken};"></div>
+              </div>
+              <span class="num-col" style="font-size:0.875rem;">${count}</span>
+            </div>`;
+        }).join(``);
+      }
+
+      if (catChart) {
+        const cats = [`IA Aplicada`, `Automatización`, `Datos y Planillas`, `Comunicación`];
+        catChart.innerHTML = cats.map((cat, i) => {
+          const count = snap.matchedCourses.filter((c) => c.categoria === cat).length;
+          const pct = Math.round((count / total) * 100);
+          const colorToken = i === 0 ? `var(--data-1)` : i === 1 ? `var(--data-3)` : i === 2 ? `var(--data-2)` : `var(--data-4)`;
+          return `
+            <div class="bar-row">
+              <span style="font-size:0.875rem;">${escapeHtml(cat)}</span>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${snap.matchedCourses.length ? pct : 0}%; background:${colorToken};"></div>
+              </div>
+              <span class="num-col" style="font-size:0.875rem;">${count}</span>
+            </div>`;
+        }).join(``);
+      }
+    }
+
+    function syncTabs() {
+      [1, 2, 3].forEach((n) => {
+        const tab = document.getElementById(`tab-stage-${n}`);
+        const panel = document.getElementById(`stage-${n}`);
+        if (tab) {
+          tab.classList.toggle(`is-active`, appState.currentStage === n);
+          if (n === 1 && getSelectedFieldKeys().length > 0) tab.classList.add(`is-done`);
+          if (n === 2 && appState.hasExecuted) tab.classList.add(`is-done`);
+          if (n === 3 && appState.hasExecuted && appState.lastRunSnapshot && appState.lastRunSnapshot.status === `optimal`) {
+            tab.classList.add(`is-done`);
+          }
+        }
+        if (panel) {
+          panel.classList.toggle(`is-visible`, appState.currentStage === n);
+        }
+      });
+    }
+
+    function syncInputsFromState() {
+      const goalInput = document.getElementById(`agent-goal-input`);
+      const searchInput = document.getElementById(`table-search-input`);
+      const rTask = document.getElementById(`reflect-task`);
+      const rFields = document.getElementById(`reflect-fields`);
+      const rControl = document.getElementById(`reflect-control`);
+
+      if (goalInput) goalInput.value = appState.goal;
+      if (searchInput) searchInput.value = appState.tableSearch;
+      if (rTask) rTask.value = appState.reflection.task;
+      if (rFields) rFields.value = appState.reflection.fields;
+      if (rControl) rControl.value = appState.reflection.control;
+    }
+
+    function renderAll() {
+      syncTabs();
+      syncInputsFromState();
+      renderFieldList();
+      renderPortalCards(`portal-preview-stage-1`, false);
+      renderStage1Feedback();
+      renderStage2State();
+      renderStage3();
+    }
+
+    // Event handlers (hoisted function declarations)
+    function goToStage(stageNum) {
+      if (stageNum === 2 && getSelectedFieldKeys().length === 0) {
+        renderStage1Feedback();
+        return;
+      }
+      if (stageNum === 3 && !appState.hasExecuted) {
+        appState.iterations += 1;
+        appState.hasExecuted = true;
+        appState.lastRunSnapshot = runSnapshotComputation();
+      }
+      appState.currentStage = stageNum;
+      renderAll();
+      persistState();
+    }
+
+    function toggleField(fieldKey, isChecked) {
+      appState.fields[fieldKey] = !!isChecked;
+      renderFieldList();
+      renderPortalCards(`portal-preview-stage-1`, false);
+      renderStage1Feedback();
+      renderStage2State();
+      persistState();
+    }
+
+    function selectAllFields() {
+      FIELD_DEFINITIONS.forEach((f) => { appState.fields[f.key] = true; });
+      renderFieldList();
+      renderPortalCards(`portal-preview-stage-1`, false);
+      renderStage1Feedback();
+      renderStage2State();
+      persistState();
+    }
+
+    function selectMinimalFields() {
+      FIELD_DEFINITIONS.forEach((f) => {
+        appState.fields[f.key] = (f.key === `titulo` || f.key === `precio`);
+      });
+      renderFieldList();
+      renderPortalCards(`portal-preview-stage-1`, false);
+      renderStage1Feedback();
+      renderStage2State();
+      persistState();
+    }
+
+    function updateGoal(val) {
+      appState.goal = val;
+      persistState();
+    }
+
+    function updateConfig(key, val) {
+      appState.config[key] = val;
+      renderStage2State();
+      persistState();
+    }
+
+    function applyPreset(presetName) {
+      if (presetName === `optimal`) {
+        FIELD_DEFINITIONS.forEach((f) => { appState.fields[f.key] = true; });
+        appState.config = {
+          category: `all`,
+          modality: `Virtual en vivo`,
+          priceRange: `all`,
+          granularity: `course`,
+          columnOrder: `standard`,
+          uncertaintyPolicy: `strict`
+        };
+      } else if (presetName === `incompatible`) {
+        FIELD_DEFINITIONS.forEach((f) => { appState.fields[f.key] = true; });
+        appState.config = {
+          category: `all`,
+          modality: `Presencial`,
+          priceRange: `free`,
+          granularity: `course`,
+          columnOrder: `standard`,
+          uncertaintyPolicy: `strict`
+        };
+      } else if (presetName === `omitted`) {
+        appState.fields = {
+          titulo: false,
+          categoria: true,
+          fecha: false,
+          modalidad: true,
+          duracion: true,
+          precio: false
+        };
+        appState.config = {
+          category: `all`,
+          modality: `all`,
+          priceRange: `all`,
+          granularity: `course`,
+          columnOrder: `standard`,
+          uncertaintyPolicy: `strict`
+        };
+      } else if (presetName === `unverified`) {
+        appState.fields = {
+          titulo: true,
+          categoria: true,
+          fecha: true,
+          modalidad: false,
+          duracion: true,
+          precio: true
+        };
+        appState.config = {
+          category: `Automatización`,
+          modality: `all`,
+          priceRange: `all`,
+          granularity: `category`,
+          columnOrder: `budget`,
+          uncertaintyPolicy: `autofill`
+        };
+      }
+      renderAll();
+      persistState();
+    }
+
+    function executeExtraction() {
+      appState.iterations += 1;
+      appState.hasExecuted = true;
+      appState.lastRunSnapshot = runSnapshotComputation();
+      appState.currentStage = 3;
+      renderAll();
+      persistState();
+    }
+
+    function sortTableBy(colKey) {
+      if (appState.tableSort.key === colKey) {
+        appState.tableSort.dir = appState.tableSort.dir === `asc` ? `desc` : `asc`;
+      } else {
+        appState.tableSort.key = colKey;
+        appState.tableSort.dir = `asc`;
+      }
+      renderStage3();
+      persistState();
+    }
+
+    function updateTableSearch(val) {
+      appState.tableSearch = val;
+      renderStage3();
+      persistState();
+    }
+
+    function updateReflection(key, val) {
+      appState.reflection[key] = val;
+      persistState();
+    }
+
+    function buildReportText() {
+      const snap = appState.lastRunSnapshot || runSnapshotComputation();
+      const lines = [
+        `====================================================================`,
+        `REPORTE DE SIMULACIÓN — CONSTRUYE TU AGENTE RECOLECTOR (WEBINARIA)`,
+        `====================================================================`,
+        `Iteración: #${Math.max(1, snap.iteration)}`,
+        `Objetivo del agente: ${snap.goal || `(Sin definir)`}`,
+        ``,
+        `1. ESQUEMA DE CAMPOS (${snap.orderedCols.length} / 6)`,
+        `--------------------------------------------------------------------`,
+        `Columnas activas: ${snap.orderedCols.map((k) => FIELD_DEFINITIONS.find((f) => f.key === k)?.label || k).join(`, `) || `Ninguna`}`,
+        ``,
+        `2. CONFIGURACIÓN DE FILTROS Y ESTRUCTURA`,
+        `--------------------------------------------------------------------`,
+        `- Categoría: ${snap.config.category === `all` ? `Todas` : snap.config.category}`,
+        `- Modalidad: ${snap.config.modality === `all` ? `Todas` : snap.config.modality}`,
+        `- Rango de precio: ${describePriceFilter(snap.config.priceRange)}`,
+        `- Estructura de filas: ${snap.config.granularity === `category` ? `Agrupada por categoría` : `1 fila por curso`}`,
+        `- Política ante faltantes: ${snap.config.uncertaintyPolicy === `strict` ? `Estricta (control humano)` : `Permisiva (estimación automática)`}`,
+        ``,
+        `3. MÉTRICAS Y DIAGNÓSTICO`,
+        `--------------------------------------------------------------------`,
+        `- Índice de confiabilidad: ${snap.score}%`,
+        `- Cursos extraídos: ${snap.matchedCourses.length} de 8`,
+        `- Errores críticos: ${snap.errors.length}`,
+        `- Advertencias: ${snap.warnings.length}`
+      ];
+
+      if (snap.errors.length) {
+        lines.push(`Detalle de errores:`);
+        snap.errors.forEach((e) => lines.push(`  * ${e.title}: ${e.detail}`));
+      }
+      if (snap.warnings.length) {
+        lines.push(`Detalle de advertencias:`);
+        snap.warnings.forEach((w) => lines.push(`  * ${w.title}: ${w.detail}`));
+      }
+
+      lines.push(``);
+      lines.push(`4. DATOS EXTRAÍDOS`);
+      lines.push(`--------------------------------------------------------------------`);
+      if (snap.matchedCourses.length === 0 || snap.orderedCols.length === 0) {
+        lines.push(`(Sin filas válidas generadas en esta iteración)`);
+      } else {
+        snap.matchedCourses.forEach((c, i) => {
+          const summary = snap.orderedCols.map((k) => {
+            const label = FIELD_DEFINITIONS.find((f) => f.key === k)?.label || k;
+            const val = k === `fecha` ? c.fechaLabel : k === `duracion` ? `${c.duracion} h` : k === `precio` ? formatPrice(c.precio) : c[k];
+            return `${label}: ${val}`;
+          }).join(` | `);
+          lines.push(`${i + 1}. ${summary}`);
+        });
+      }
+
+      lines.push(``);
+      lines.push(`5. REFLEXIÓN PROFESIONAL`);
+      lines.push(`--------------------------------------------------------------------`);
+      lines.push(`- Tarea repetitiva identificada: ${appState.reflection.task || `(Sin completar)`}`);
+      lines.push(`- Campos imprescindibles: ${appState.reflection.fields || `(Sin completar)`}`);
+      lines.push(`- Verificación humana requerida: ${appState.reflection.control || `(Sin completar)`}`);
+      lines.push(`====================================================================`);
+
+      return lines.join(`\n`);
+    }
+
+    async function copyReportText() {
+      const text = buildReportText();
+      const feedback = document.getElementById(`export-feedback`);
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement(`textarea`);
+          ta.value = text;
+          ta.style.position = `fixed`;
+          ta.style.opacity = `0`;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand(`copy`);
+          document.body.removeChild(ta);
+        }
+        if (feedback) {
+          feedback.textContent = `Reporte copiado al portapapeles`;
+          feedback.className = `tag tag-positive`;
+        }
+      } catch (err) {
+        if (feedback) {
+          feedback.textContent = `No se pudo copiar automáticamente; usa Descargar (.txt)`;
+          feedback.className = `tag tag-warning`;
+        }
+      }
+    }
+
+    function downloadReportFile() {
+      const content = buildReportText();
+      const filename = `reporte-agente-recolector.txt`;
+      const feedback = document.getElementById(`export-feedback`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      if (feedback) {
+        feedback.textContent = `Archivo ${filename} descargado`;
+        feedback.className = `tag tag-positive`;
+      }
+    }
+
+    function handleResetSimulation(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar simulación`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar simulación`;
+      appState = createDefaultState();
+      renderAll();
+      persistState();
+    }
+
+    async function initApp() {
+      await restoreState();
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
