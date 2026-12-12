@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Comparador de soluciones para automatización — WebinarIA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-button: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --on-secondary: #ffffff;
+      --secondary-soft: #e6eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+      --error-soft: #fbeae8;
+
+      /* Semantic tokens */
+      --positive: #2b6e52;
+      --on-positive: #ffffff;
+      --positive-soft: #e6f2ec;
+      --warning: #8a5a00;
+      --warning-soft: #f9eed2;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.375rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape & effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+      --badge-radius: 2px;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout */
+    .page-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Dossier Bar (Briefing treatment #1) */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.2;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Header & Emblem */
+    .hero-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .emblem-frame {
+      width: 68px;
+      height: 68px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      place-items: center;
+      padding: var(--space-xs);
+      flex-shrink: 0;
+    }
+    .emblem-svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      max-width: 65ch;
+      line-height: 1.4;
+    }
+    .hero-intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+      align-items: start;
+    }
+    .prose-lead {
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .aside-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs);
+    }
+    .aside-text {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-button);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-danger-armed:hover:not(:disabled) {
+      background: var(--on-surface);
+      border-color: var(--on-surface);
+    }
+
+    /* Live Summary Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* 3-Stage Stepper Bar */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+    }
+    .stage-tab {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .stage-tab:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .stage-tab[aria-current="step"] {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+      box-shadow: inset 0 -2.5px 0 0 var(--secondary);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+    .stage-tab[aria-current="step"] .index-num {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .stage-tab-text {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .stage-tab-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+    .stage-tab-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.2;
+    }
+
+    /* Stage Panels */
+    .stage-panel {
+      display: none;
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    .stage-panel.is-visible {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+    }
+    .section-deck {
+      color: var(--secondary);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0;
+      max-width: 68ch;
+    }
+
+    /* Stage 1: Scenario Grid */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .scenario-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .scenario-card:hover {
+      background: var(--surface-container);
+    }
+    .scenario-card.is-selected {
+      background: var(--surface-container-low);
+      box-shadow: inset 0 0 0 2px var(--secondary);
+    }
+    .scenario-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .scenario-profile-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      background: var(--secondary-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .scenario-card.is-selected .scenario-profile-badge {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .scenario-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .scenario-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .scenario-focus {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      background: var(--tertiary-soft);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      justify-self: start;
+    }
+
+    /* Selected scenario detail card */
+    .selected-brief {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Stage 2: Capabilities layout */
+    .stage2-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .capability-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .capability-row {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      container-type: inline-size;
+    }
+    .capability-row.is-indispensable {
+      box-shadow: inset 3px 0 0 0 var(--secondary);
+    }
+    .capability-row.is-deseable {
+      box-shadow: inset 3px 0 0 0 var(--data-2);
+    }
+    .cap-head {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .cap-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .cap-desc {
+      margin: var(--space-xs) 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .priority-group {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      gap: var(--space-xs);
+    }
+    .prio-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-radius: var(--badge-radius);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .prio-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .prio-btn[aria-pressed="true"][data-level="none"] {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--outline-button);
+    }
+    .prio-btn[aria-pressed="true"][data-level="deseable"] {
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--data-2);
+    }
+    .prio-btn[aria-pressed="true"][data-level="indispensable"] {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+
+    @container (max-width: 560px) {
+      .capability-row {
+        grid-template-columns: 1fr;
+      }
+      .priority-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .sidebar-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .chip {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .chip-ind {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .chip-des {
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .chip-empty {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .distinction-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Stage 3: Matrix, Suitability Cards & Recalculation */
+    .recalc-bar {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .recalc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .quick-toggle-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-button);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quick-toggle-chip:hover {
+      background: var(--surface-container-high);
+    }
+    .quick-toggle-chip[data-state="indispensable"] {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      border-color: var(--secondary);
+    }
+    .quick-toggle-chip[data-state="deseable"] {
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+      border-color: var(--data-2);
+    }
+
+    /* Comparison Table */
+    .matrix-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .matrix-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.875rem;
+    }
+    .matrix-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--section-rule);
+      color: var(--on-surface);
+      vertical-align: bottom;
+    }
+    .matrix-table tbody td {
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    .matrix-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .cap-cell-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      display: block;
+    }
+    .prio-tag {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      padding: calc(var(--space-xs) / 2) var(--space-xs);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+      margin-top: var(--space-xs);
+    }
+    .prio-tag-ind {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .prio-tag-des {
+      background: var(--tertiary-soft);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .prio-tag-none {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .status-pill {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+    }
+    .status-si {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .status-parcial {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .status-no {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+    .status-verificar {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      box-shadow: inset 0 0 0 1px var(--outline-button);
+    }
+
+    /* Suitability Cards Grid */
+    .suitability-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .tool-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .tool-card.fit-alta {
+      border-top: 4px solid var(--positive);
+    }
+    .tool-card.fit-parcial {
+      border-top: 4px solid var(--data-2);
+    }
+    .tool-card.fit-no_determinada {
+      border-top: 4px solid var(--on-surface-variant);
+    }
+    .fit-badge {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      justify-self: start;
+    }
+    .fit-badge-alta {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .fit-badge-parcial {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .fit-badge-no_determinada {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .tool-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .tool-examples {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      margin: 0;
+    }
+    .tool-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) 0;
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .tool-detail-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .tool-verify {
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Synthesis & Architecture note */
+    .synthesis-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Final Reflection & Export */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .input-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .reflection-question {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+      line-height: 1.3;
+    }
+    .textarea-field {
+      width: 100%;
+      min-height: 136px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-button);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .textarea-field:focus {
+      border-color: var(--secondary);
+    }
+    .field-status {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .summary-preview {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .summary-dl {
+      margin: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .summary-dl dt {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .summary-dl dd {
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Footer nav row */
+    .stage-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--positive);
+      margin-left: var(--space-sm);
+    }
+
+    /* Footer / Sources */
+    .dossier-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .hero-intro-grid,
+      .selected-brief,
+      .stage2-layout,
+      .reflection-grid {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .hero-header {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+      .stage-nav {
+        grid-template-columns: 1fr;
+      }
+      .telemetry-strip {
+        grid-template-columns: 1fr;
+      }
+      .matrix-card,
+      .selected-brief,
+      .synthesis-box {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <!-- Dossier Header -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">WebinarIA · Creación de Agentes</span>
+          <span class="dossier-meta">Comparador interactivo · Sin programación</span>
+        </div>
+        <span class="dossier-meta" id="persistence-status">Estado local activo</span>
+      </div>
+
+      <div class="hero-header">
+        <div class="emblem-frame" title="Insignia WebinarIA — Arquitectura de Agentes">
+          <!-- Insignia SVG neutra local para funcionamiento autónomo y sin conexión -->
+          <svg class="emblem-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2"/>
+            <path d="M18 44L32 16L46 44" stroke="var(--secondary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23 35H41" stroke="var(--outline)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="32" cy="16" r="4.5" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/>
+            <circle cx="18" cy="44" r="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+            <circle cx="46" cy="44" r="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="title">Comparador de soluciones para automatización: Selección de aplicaciones para crear agentes</h1>
+          <p class="standfirst">Elegí capacidades, compará herramientas y encontrá una solución adecuada para tu necesidad.</p>
+        </div>
+      </div>
+
+      <div class="hero-intro-grid">
+        <div>
+          <p class="prose-lead">
+            No todas las plataformas sirven para cualquier tarea ni la popularidad garantiza adecuación. En esta actividad vas a recorrer el camino completo —<strong>necesidad profesional → capacidades requeridas → categoría de herramienta → adecuación</strong>— para fundamentar qué tipo de solución responde mejor a cada problema real.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="btn-start-tool" onclick="focusStage(1)">
+              Comenzar en Etapa 1
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-all" onclick="handleResetClick(this)">
+              Reiniciar actividad
+            </button>
+            <span class="inline-feedback" id="reset-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <aside class="aside-box" aria-label="Objetivo de aprendizaje">
+          <p class="aside-label">Objetivo de aprendizaje</p>
+          <p class="aside-text">
+            Distinguir extracción web, monitoreo de cambios, organización de datos, ejecución secuencial e integración, justificando qué categoría de herramienta —o combinación de herramientas— se ajusta a tus requisitos indispensables y deseables.
+          </p>
+        </aside>
+      </div>
+    </header>
+
+    <!-- Live Summary Strip -->
+    <section class="telemetry-strip" aria-label="Resumen actual de configuración">
+      <div class="figure-card">
+        <span class="figure-label">01 · Escenario activo</span>
+        <p class="figure-value" id="stat-scenario">—</p>
+        <p class="figure-sub" id="stat-scenario-sub">Elegí un perfil profesional</p>
+      </div>
+      <div class="figure-card">
+        <span class="figure-label">02 · Indispensables</span>
+        <p class="figure-value" id="stat-indispensable">0</p>
+        <p class="figure-sub">Requisitos excluyentes</p>
+      </div>
+      <div class="figure-card">
+        <span class="figure-label">02 · Deseables</span>
+        <p class="figure-value" id="stat-desirable">0</p>
+        <p class="figure-sub">Complementos de valor</p>
+      </div>
+      <div class="figure-card">
+        <span class="figure-label">03 · Mayor adecuación</span>
+        <p class="figure-value" id="stat-top-fit">Pendiente</p>
+        <p class="figure-sub" id="stat-top-fit-sub">Definí requisitos para evaluar</p>
+      </div>
+    </section>
+
+    <!-- 3-Stage Stepper Navigation -->
+    <nav class="stage-nav" aria-label="Etapas de la actividad">
+      <button type="button" class="stage-tab" id="tab-stage-1" aria-current="step" onclick="setStage(1)">
+        <span class="index-num">01</span>
+        <span class="stage-tab-text">
+          <span class="stage-tab-title">Escenario profesional</span>
+          <span class="stage-tab-hint">Identificá la necesidad</span>
+        </span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-2" onclick="setStage(2)">
+        <span class="index-num">02</span>
+        <span class="stage-tab-text">
+          <span class="stage-tab-title">Capacidades operativas</span>
+          <span class="stage-tab-hint">Indispensable vs. Deseable</span>
+        </span>
+      </button>
+      <button type="button" class="stage-tab" id="tab-stage-3" onclick="setStage(3)">
+        <span class="index-num">03</span>
+        <span class="stage-tab-text">
+          <span class="stage-tab-title">Matriz y reflexión</span>
+          <span class="stage-tab-hint">Adecuación y recálculo</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- STAGE 1: 5 Professional Scenarios -->
+    <section class="stage-panel is-visible" id="stage-1" aria-labelledby="stage-1-heading">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Etapa 01</span>
+            <span class="dossier-meta">Necesidad profesional → punto de partida</span>
+          </div>
+        </div>
+        <h2 class="section-heading" id="stage-1-heading">Seleccioná un escenario profesional</h2>
+        <p class="section-deck">Cada perfil enfrenta un cuello de botella operativo distinto. Elegí un caso para cargar sus capacidades sugeridas y ajustalas luego en la Etapa 2.</p>
+      </div>
+
+      <div class="scenario-grid" id="scenario-grid"></div>
+
+      <div class="selected-brief" id="selected-brief" aria-live="polite">
+        <div>
+          <span class="figure-label">Escenario seleccionado</span>
+          <h3 class="tool-title" id="brief-title">—</h3>
+          <p id="brief-problem" style="margin: var(--space-xs) 0 0;"></p>
+        </div>
+        <div class="aside-box">
+          <p class="aside-label">Qué define la elección técnica</p>
+          <p class="aside-text" id="brief-clue">—</p>
+        </div>
+      </div>
+
+      <div class="stage-footer-nav">
+        <span class="dossier-meta">Podés cambiar de escenario en cualquier momento</span>
+        <button type="button" class="btn btn-primary" onclick="setStage(2)">
+          Continuar a Etapa 2: Capacidades →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: 9 Capabilities Selector -->
+    <section class="stage-panel" id="stage-2" aria-labelledby="stage-2-heading">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Etapa 02</span>
+            <span class="dossier-meta">9 capacidades operativas · Priorización</span>
+          </div>
+        </div>
+        <h2 class="section-heading" id="stage-2-heading">Definí las capacidades necesarias y su prioridad</h2>
+        <p class="section-deck">Distinguí entre requisitos <strong>indispensables</strong> (condicionan una adecuación alta) y <strong>deseables</strong> (aportan valor sin ser excluyentes).</p>
+      </div>
+
+      <div class="stage2-layout">
+        <div class="capability-list" id="capability-list"></div>
+
+        <aside class="sidebar-panel">
+          <div class="figure-card">
+            <span class="figure-label">Revisión de tu selección</span>
+            <p style="margin: 0 0 var(--space-xs); font-size: 0.875rem;">
+              <strong>Indispensables:</strong> si una categoría no las cubre de forma documentada, no obtendrá adecuación alta.
+            </p>
+            <div class="chip-list" id="summary-ind-chips"></div>
+
+            <p style="margin: var(--space-md) 0 var(--space-xs); font-size: 0.875rem;">
+              <strong>Deseables:</strong> suman compatibilidad pero no bloquean la solución principal.
+            </p>
+            <div class="chip-list" id="summary-des-chips"></div>
+
+            <div class="hero-actions" style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-secondary" onclick="applyScenarioPreset()">
+                Restaurar sugerencia del perfil
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="clearAllCapabilities()">
+                Limpiar todo
+              </button>
+            </div>
+          </div>
+
+          <div class="aside-box">
+            <p class="aside-label">Distinciones clave de diseño</p>
+            <ul class="distinction-list">
+              <li><strong>Extraer ≠ monitorear:</strong> obtener datos una vez no implica detectar cambios en el tiempo.</li>
+              <li><strong>Organizar ≠ automatizar:</strong> armar una tabla no ejecuta acciones por sí sola.</li>
+              <li><strong>Notificar ≠ decidir:</strong> enviar un aviso automático no equivale a un agente autónomo.</li>
+              <li><strong>Programar ≠ evento:</strong> repetir cada lunes difiere de reaccionar ante un cambio externo.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stage-footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="setStage(1)">
+          ← Volver a Etapa 1
+        </button>
+        <button type="button" class="btn btn-primary" onclick="setStage(3)">
+          Evaluar en Matriz Comparativa (Etapa 3) →
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: Dynamic Matrix, Suitability & Reflection -->
+    <section class="stage-panel" id="stage-3" aria-labelledby="stage-3-heading">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Etapa 03</span>
+            <span class="dossier-meta">Comparación dinámica · Criterio de adecuación</span>
+          </div>
+        </div>
+        <h2 class="section-heading" id="stage-3-heading">Matriz dinámica de comparación y adecuación</h2>
+        <p class="section-deck">Cambiá cualquier requisito en tiempo real para observar cómo varía la adecuación de cada categoría de herramienta.</p>
+      </div>
+
+      <!-- Interactive Recalculation Strip -->
+      <div class="recalc-bar">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <span class="aside-label" style="margin: 0;">Recálculo rápido · Tocá una capacidad para rotar su prioridad (No req. → Deseable → Indispensable)</span>
+          <button type="button" class="btn btn-secondary" style="font-size: 0.8125rem;" onclick="toggleShowAllMatrixRows()" id="btn-toggle-matrix-rows">
+            Mostrar las 9 capacidades
+          </button>
+        </div>
+        <div class="recalc-controls" id="recalc-controls"></div>
+      </div>
+
+      <!-- Dynamic Comparison Matrix -->
+      <div class="matrix-card">
+        <div class="matrix-header-row">
+          <div>
+            <h3 class="tool-title">Capacidades documentadas por categoría de solución</h3>
+            <p class="figure-sub" id="matrix-subtitle">Cada categoría representa su foco funcional; las capacidades sin respaldo universal figuran como parciales o sujetas a verificación.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="matrix-table" aria-describedby="matrix-subtitle">
+            <thead>
+              <tr>
+                <th scope="col">Capacidad requerida</th>
+                <th scope="col">Extracción y monitoreo web</th>
+                <th scope="col">Plataformas iPaaS</th>
+                <th scope="col">Agentes de IA</th>
+                <th scope="col">Procesamiento y datos</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Suitability Cards -->
+      <div>
+        <h3 class="section-heading" style="font-size: var(--subhead-size); margin-bottom: var(--space-sm);">Evaluación de adecuación por categoría</h3>
+        <div class="suitability-grid" id="suitability-grid"></div>
+      </div>
+
+      <!-- Combination / Architectural Guidance -->
+      <div class="synthesis-box" id="synthesis-box" aria-live="polite"></div>
+
+      <!-- Final Transfer Reflection & Export -->
+      <div class="dossier-bar" style="margin-top: var(--space-sm);">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Transferencia</span>
+          <span class="dossier-meta">Aplicación a tu práctica laboral</span>
+        </div>
+      </div>
+
+      <div class="reflection-grid">
+        <div class="figure-card">
+          <label class="input-label" for="reflection-input">Reflexión final obligatoria</label>
+          <p class="reflection-question">En tu actividad profesional, ¿qué tarea te gustaría automatizar y qué capacidades debería tener la herramienta para resolverla?</p>
+          <textarea
+            id="reflection-input"
+            class="textarea-field"
+            placeholder="Ejemplo: Quiero recopilar semanalmente novedades normativas de tres portales, clasificarlas por cliente y redactar un resumen para revisión humana antes de enviarlo..."
+            oninput="handleReflectionInput(this.value)"
+          ></textarea>
+          <div class="field-status">
+            <span id="reflection-feedback">Escribí al menos una breve descripción de tu tarea y sus capacidades clave.</span>
+            <span id="reflection-count">0 caracteres</span>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="exportSummaryFile()">
+              Descargar ficha comparativa (.txt)
+            </button>
+            <span class="inline-feedback" id="export-feedback" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <aside class="summary-preview" aria-label="Resumen de tu decisión">
+          <p class="aside-label">Ficha resumen de tu selección</p>
+          <dl class="summary-dl" id="final-summary-dl"></dl>
+        </aside>
+      </div>
+
+      <div class="stage-footer-nav">
+        <button type="button" class="btn btn-secondary" onclick="setStage(2)">
+          ← Ajustar capacidades en Etapa 2
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="setStage(1)">
+          Probar otro escenario (Etapa 1)
+        </button>
+      </div>
+    </section>
+
+    <footer class="dossier-footer">
+      <span>Proyecto WebinarIA · Encuentro Creación de Agentes · Actividad didáctica autónoma sin conexión.</span>
+      <span>Fuentes base: Guía práctica de IA aplicada al trabajo, Manual de organización de proyectos y Skills, y marco de evaluación de agentes sin programación.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // --- Domain Data (Grounded in WebinarIA sources) ---
+    const SCENARIOS = [
+      {
+        id: `abogacia`,
+        profile: `Abogacía`,
+        title: `Seguimiento normativo y alertas de plazos`,
+        problem: `Un estudio jurídico necesita revisar periódicamente boletines oficiales y portales judiciales para detectar modificaciones normativas o movimientos en expedientes, extraer los datos relevantes en una tabla y emitir alertas tempranas sin inventar criterios legales.`,
+        clue: `Exige vigilancia periódica de sitios externos (monitoreo + extracción) y control humano obligatorio antes de tomar decisiones jurídicas.`,
+        focusTag: `Monitoreo + Extracción + Control`,
+        defaults: {
+          extraccion: `indispensable`,
+          monitoreo: `indispensable`,
+          organizacion: `deseable`,
+          procesamiento: `deseable`,
+          ejecucion: `none`,
+          condiciones: `deseable`,
+          programada: `indispensable`,
+          resultados: `deseable`,
+          integracion: `none`
+        }
+      },
+      {
+        id: `disenador`,
+        profile: `Diseñador`,
+        title: `Curaduría de referencias y propuestas de marca`,
+        problem: `Un diseñador recopila actualizaciones en guías de estilo y portales de clientes, clasifica referencias por proyecto aplicando reglas de identidad visual y prepara borradores de propuestas comerciales en varios pasos consistentes.`,
+        clue: `Combina captura de referencias externas con procesamiento bajo guías de marca y generación de entregables estructurados.`,
+        focusTag: `Organización + Procesamiento + Entregables`,
+        defaults: {
+          extraccion: `deseable`,
+          monitoreo: `none`,
+          organizacion: `indispensable`,
+          procesamiento: `indispensable`,
+          ejecucion: `deseable`,
+          condiciones: `none`,
+          programada: `none`,
+          resultados: `indispensable`,
+          integracion: `deseable`
+        }
+      },
+      {
+        id: `pm`,
+        profile: `Project Manager`,
+        title: `Seguimiento de etapas y avisos por condición`,
+        problem: `Un responsable de proyectos necesita revisar varias etapas de un flujo de trabajo entre herramientas, identificar tareas bloqueadas o vencidas, aplicar reglas de prioridad y disparar avisos automáticos cuando se cumplen determinadas condiciones.`,
+        clue: `Requiere orquestar múltiples aplicaciones conectadas mediante reglas condicionales y pasos secuenciales verificables.`,
+        focusTag: `Integración + Condiciones + Procesos`,
+        defaults: {
+          extraccion: `none`,
+          monitoreo: `none`,
+          organizacion: `deseable`,
+          procesamiento: `deseable`,
+          ejecucion: `indispensable`,
+          condiciones: `indispensable`,
+          programada: `deseable`,
+          resultados: `indispensable`,
+          integracion: `indispensable`
+        }
+      },
+      {
+        id: `programador`,
+        profile: `Programador`,
+        title: `Vigilancia de APIs, logs e incidencias técnicas`,
+        problem: `Un desarrollador necesita detectar cambios en documentación técnica externa, analizar registros de errores, clasificar incidencias por severidad y ejecutar verificaciones encadenadas entre repositorio y canales de equipo.`,
+        clue: `Demanda detección de cambios web junto con procesamiento analítico, reglas técnicas e integración entre sistemas.`,
+        focusTag: `Monitoreo + Análisis + Integración`,
+        defaults: {
+          extraccion: `deseable`,
+          monitoreo: `indispensable`,
+          organizacion: `none`,
+          procesamiento: `indispensable`,
+          ejecucion: `indispensable`,
+          condiciones: `deseable`,
+          programada: `deseable`,
+          resultados: `none`,
+          integracion: `indispensable`
+        }
+      },
+      {
+        id: `emprendedor`,
+        profile: `Emprendedor`,
+        title: `Clasificación de solicitudes y precios del mercado`,
+        problem: `Un emprendimiento recibe consultas de clientes por distintos canales y necesita clasificarlas por tipo, prioridad y estado en un registro único, además de monitorear precios públicos de referencia para actualizar su tablero comercial.`,
+        clue: `Muestra cómo una misma actividad puede dividir necesidades entre captura web periódica y clasificación inteligente de solicitudes.`,
+        focusTag: `Clasificación + Registro + Monitoreo`,
+        defaults: {
+          extraccion: `deseable`,
+          monitoreo: `deseable`,
+          organizacion: `indispensable`,
+          procesamiento: `indispensable`,
+          ejecucion: `deseable`,
+          condiciones: `indispensable`,
+          programada: `none`,
+          resultados: `deseable`,
+          integracion: `deseable`
+        }
+      }
+    ];
+
+    const CAPABILITIES = [
+      {
+        id: `extraccion`,
+        name: `Extracción web`,
+        desc: `Obtener información específica y estructurada desde páginas web públicas.`
+      },
+      {
+        id: `monitoreo`,
+        name: `Monitoreo web`,
+        desc: `Revisar páginas periódicamente para detectar cambios o actualizaciones de contenido.`
+      },
+      {
+        id: `organizacion`,
+        name: `Organización de información`,
+        desc: `Estructurar datos en tablas, listas, fichas o registros ordenados.`
+      },
+      {
+        id: `procesamiento`,
+        name: `Procesamiento de información`,
+        desc: `Analizar, clasificar, resumir o transformar textos y conjuntos de datos.`
+      },
+      {
+        id: `ejecucion`,
+        name: `Ejecución de procesos`,
+        desc: `Realizar varios pasos encadenados en una secuencia lógica hacia un objetivo.`
+      },
+      {
+        id: `condiciones`,
+        name: `Automatización por condiciones`,
+        desc: `Disparar acciones concretas únicamente cuando se cumplen reglas predefinidas.`
+      },
+      {
+        id: `programada`,
+        name: `Repetición programada`,
+        desc: `Ejecutar la revisión o tarea de manera automática con una frecuencia fija.`
+      },
+      {
+        id: `resultados`,
+        name: `Generación de resultados`,
+        desc: `Producir informes, resúmenes ejecutivos, tablas finales o notificaciones.`
+      },
+      {
+        id: `integracion`,
+        name: `Integración de herramientas`,
+        desc: `Conectar distintas aplicaciones, planillas, correos o servicios externos.`
+      }
+    ];
+
+    const TOOL_CATEGORIES = [
+      {
+        id: `extraccion_monitoreo`,
+        name: `Herramientas de extracción y monitoreo web`,
+        examples: `Ejemplo contextual documentado: Browse AI`,
+        solves: `Especializadas en capturar datos estructurados de sitios web, vigilar cambios visuales o de contenido y repetir esa lectura de forma programada.`,
+        verify: `Verificar límites de créditos/páginas del plan, restricciones del sitio de destino y formato de exportación o webhook disponible.`,
+        caps: {
+          extraccion: `si`,
+          monitoreo: `si`,
+          organizacion: `parcial`,
+          procesamiento: `no`,
+          ejecucion: `no`,
+          condiciones: `parcial`,
+          programada: `si`,
+          resultados: `parcial`,
+          integracion: `parcial`
+        },
+        notes: {
+          extraccion: `Foco principal documentado.`,
+          monitoreo: `Detecta cambios programados.`,
+          organizacion: `Exporta en tablas básicas.`,
+          procesamiento: `No interpreta ni clasifica texto.`,
+          ejecucion: `Solo captura y envío inicial.`,
+          condiciones: `Alertas simples ante cambios.`,
+          programada: `Frecuencia configurable.`,
+          resultados: `Avisos básicos, no informes.`,
+          integracion: `Depende de conectores o webhooks.`
+        }
+      },
+      {
+        id: `ipaas`,
+        name: `Plataformas iPaaS y automatización de flujos`,
+        examples: `Ejemplos mencionados en guías: Make, Zapier, n8n, Power Automate`,
+        solves: `Conectan aplicaciones distintas mediante disparadores, condiciones deterministas y pasos secuenciales repetibles.`,
+        verify: `Verificar conectores disponibles en tu plan, costo por ejecución, manejo de errores y qué pasos requieren aprobación humana.`,
+        caps: {
+          extraccion: `verificar`,
+          monitoreo: `parcial`,
+          organizacion: `si`,
+          procesamiento: `parcial`,
+          ejecucion: `si`,
+          condiciones: `si`,
+          programada: `si`,
+          resultados: `parcial`,
+          integracion: `si`
+        },
+        notes: {
+          extraccion: `Requiere módulo externo o HTTP.`,
+          monitoreo: `Vía webhooks o feeds, no visual.`,
+          organizacion: `Graba y actualiza registros.`,
+          procesamiento: `Reglas fijas; análisis complejo requiere IA.`,
+          ejecucion: `Orquesta flujos multipaso.`,
+          condiciones: `Rutas condicionales nativas.`,
+          programada: `Disparadores por horario.`,
+          resultados: `Plantillas y notificaciones.`,
+          integracion: `Foco principal en conectores.`
+        }
+      },
+      {
+        id: `agentes_ia`,
+        name: `Plataformas para crear Agentes de IA`,
+        examples: `Entornos con contexto, Skills reutilizables y herramientas autorizadas`,
+        solves: `Reciben un objetivo, interpretan información compleja, aplican procedimientos estandarizados (Skills) y ejecutan varios pasos bajo supervisión.`,
+        verify: `Verificar qué herramientas e integraciones reales habilita el plan de tu cuenta, permisos de acceso y controles para no inventar datos.`,
+        caps: {
+          extraccion: `verificar`,
+          monitoreo: `no`,
+          organizacion: `si`,
+          procesamiento: `si`,
+          ejecucion: `si`,
+          condiciones: `parcial`,
+          programada: `parcial`,
+          resultados: `si`,
+          integracion: `verificar`
+        },
+        notes: {
+          extraccion: `Depende de búsqueda/navegación habilitada.`,
+          monitoreo: `No vigila webs en segundo plano por sí solo.`,
+          organizacion: `Estructura textos y tablas.`,
+          procesamiento: `Foco fuerte en análisis y criterio.`,
+          ejecucion: `Planifica pasos hacia un objetivo.`,
+          condiciones: `Evalúa criterios, pero requiere disparador.`,
+          programada: `Sujeto a límites de tareas del plan.`,
+          resultados: `Genera informes y síntesis completas.`,
+          integracion: `Sujeto a conectores y permisos.`
+        }
+      },
+      {
+        id: `procesamiento_datos`,
+        name: `Herramientas de organización y procesamiento de datos`,
+        examples: `Chat con análisis de archivos, planillas inteligentes y bases estructuradas`,
+        solves: `Ideales para clasificar, comparar, resumir y transformar datos o documentos que el usuario aporta manualmente en una sesión.`,
+        verify: `Verificar privacidad de datos sensibles, validar fórmulas/totales manualmente y confirmar que no se necesite ejecución autónoma.`,
+        caps: {
+          extraccion: `no`,
+          monitoreo: `no`,
+          organizacion: `si`,
+          procesamiento: `si`,
+          ejecucion: `no`,
+          condiciones: `no`,
+          programada: `no`,
+          resultados: `si`,
+          integracion: `parcial`
+        },
+        notes: {
+          extraccion: `El usuario aporta las fuentes.`,
+          monitoreo: `No realiza seguimiento continuo.`,
+          organizacion: `Tablas, listas y clasificación.`,
+          procesamiento: `Análisis sólido sobre datos dados.`,
+          ejecucion: `Asistencia puntual, no flujo autónomo.`,
+          condiciones: `No dispara acciones externas.`,
+          programada: `Ejecución manual bajo demanda.`,
+          resultados: `Informes y tablas descargables.`,
+          integracion: `Importación/exportación puntual.`
+        }
+      }
+    ];
+
+    // --- State ---
+    let appState = {
+      currentStage: 1,
+      selectedScenarioId: `abogacia`,
+      priorities: Object.assign({}, SCENARIOS[0].defaults),
+      showAllMatrixRows: false,
+      reflectionText: ``
+    };
+
+    // --- Helpers ---
+    function getScenarioById(id) {
+      return SCENARIOS.find(function (s) { return s.id === id; }) || SCENARIOS[0];
+    }
+
+    function getSelectedCapabilitiesByLevel(level) {
+      return CAPABILITIES.filter(function (cap) {
+        return appState.priorities[cap.id] === level;
+      });
+    }
+
+    function evaluateToolSuitability(tool) {
+      const indCaps = getSelectedCapabilitiesByLevel(`indispensable`);
+      const desCaps = getSelectedCapabilitiesByLevel(`deseable`);
+
+      if (indCaps.length === 0 && desCaps.length === 0) {
+        return {
+          level: `no_determinada`,
+          badgeLabel: `Adecuación no determinada`,
+          indCovered: [],
+          indPartial: [],
+          indUnverified: [],
+          indMissing: [],
+          desCovered: [],
+          desPending: [],
+          reason: `Todavía no marcaste capacidades necesarias en la Etapa 2.`
+        };
+      }
+
+      const indCovered = [];
+      const indPartial = [];
+      const indUnverified = [];
+      const indMissing = [];
+
+      indCaps.forEach(function (cap) {
+        const status = tool.caps[cap.id];
+        if (status === `si`) indCovered.push(cap);
+        else if (status === `parcial`) indPartial.push(cap);
+        else if (status === `verificar`) indUnverified.push(cap);
+        else indMissing.push(cap);
+      });
+
+      const desCovered = [];
+      const desPending = [];
+      desCaps.forEach(function (cap) {
+        const status = tool.caps[cap.id];
+        if (status === `si`) desCovered.push(cap);
+        else desPending.push(cap);
+      });
+
+      let level = `parcial`;
+      let badgeLabel = `Adecuación parcial`;
+      let reason = ``;
+
+      if (indCaps.length === 0) {
+        level = `no_determinada`;
+        badgeLabel = `Adecuación no determinada`;
+        reason = `Solo seleccionaste capacidades deseables. Definí al menos una capacidad indispensable para validar adecuación alta.`;
+      } else if (indMissing.length === 0 && indPartial.length === 0 && indUnverified.length === 0) {
+        level = `alta`;
+        badgeLabel = `Adecuación alta`;
+        reason = `Cubre de forma documentada todas las capacidades indispensables seleccionadas` + (desCovered.length > 0 ? ` y ${desCovered.length} deseable(s).` : `.`);
+      } else if (indMissing.length === 0 && indPartial.length === 0 && indUnverified.length > 0) {
+        level = `no_determinada`;
+        badgeLabel = `Adecuación no determinada`;
+        reason = `No descarta ningún requisito indispensable, pero ${indUnverified.length} capacidad(es) indispensable(s) dependen de conectores o planes no verificados.`;
+      } else {
+        level = `parcial`;
+        badgeLabel = `Adecuación parcial`;
+        const gaps = indMissing.length + indPartial.length + indUnverified.length;
+        reason = `Cubre ${indCovered.length} de ${indCaps.length} indispensables de forma directa; quedan ${gaps} requisito(s) indispensables sin cobertura plena.`;
+      }
+
+      return {
+        level: level,
+        badgeLabel: badgeLabel,
+        indCovered: indCovered,
+        indPartial: indPartial,
+        indUnverified: indUnverified,
+        indMissing: indMissing,
+        desCovered: desCovered,
+        desPending: desPending,
+        reason: reason
+      };
+    }
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          window.notebookAppApi.setAppState({
+            currentStage: appState.currentStage,
+            selectedScenarioId: appState.selectedScenarioId,
+            priorities: appState.priorities,
+            showAllMatrixRows: appState.showAllMatrixRows,
+            reflectionText: appState.reflectionText
+          });
+        } catch (e) {
+          // Graceful fallback outside host
+        }
+      }
+    }
+
+    // --- Navigation & Interaction Handlers (Hoisted function declarations) ---
+    function setStage(stageNum) {
+      const target = Math.max(1, Math.min(3, Number(stageNum) || 1));
+      appState.currentStage = target;
+
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`stage-${i}`);
+        const tab = document.getElementById(`tab-stage-${i}`);
+        if (panel) {
+          if (i === target) panel.classList.add(`is-visible`);
+          else panel.classList.remove(`is-visible`);
+        }
+        if (tab) {
+          if (i === target) tab.setAttribute(`aria-current`, `step`);
+          else tab.removeAttribute(`aria-current`);
+        }
+      }
+
+      persistState();
+      const activePanel = document.getElementById(`stage-${target}`);
+      if (activePanel && typeof activePanel.scrollIntoView === `function`) {
+        activePanel.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function focusStage(stageNum) {
+      setStage(stageNum);
+    }
+
+    function selectScenario(scenarioId) {
+      const scenario = getScenarioById(scenarioId);
+      appState.selectedScenarioId = scenario.id;
+      appState.priorities = Object.assign({}, scenario.defaults);
+      renderAll();
+      persistState();
+    }
+
+    function setCapabilityPriority(capId, level) {
+      if (![`none`, `deseable`, `indispensable`].includes(level)) return;
+      appState.priorities[capId] = level;
+      renderAll();
+      persistState();
+    }
+
+    function cycleCapabilityPriority(capId) {
+      const order = [`none`, `deseable`, `indispensable`];
+      const current = appState.priorities[capId] || `none`;
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      setCapabilityPriority(capId, next);
+    }
+
+    function applyScenarioPreset() {
+      const scenario = getScenarioById(appState.selectedScenarioId);
+      appState.priorities = Object.assign({}, scenario.defaults);
+      renderAll();
+      persistState();
+    }
+
+    function clearAllCapabilities() {
+      CAPABILITIES.forEach(function (cap) {
+        appState.priorities[cap.id] = `none`;
+      });
+      renderAll();
+      persistState();
+    }
+
+    function toggleShowAllMatrixRows() {
+      appState.showAllMatrixRows = !appState.showAllMatrixRows;
+      renderStage3();
+      persistState();
+    }
+
+    function handleReflectionInput(val) {
+      appState.reflectionText = String(val || ``);
+      updateReflectionUI();
+      renderFinalSummaryDL();
+      persistState();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      const feedbackEl = document.getElementById(`reset-feedback`);
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.remove(`btn-secondary`);
+        btn.classList.add(`btn-danger-armed`);
+        btn.textContent = `Confirmar reinicio`;
+        if (feedbackEl) feedbackEl.textContent = `Hacé clic otra vez para volver al estado inicial.`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            btn.classList.add(`btn-secondary`);
+            btn.textContent = `Reiniciar actividad`;
+            if (feedbackEl) feedbackEl.textContent = ``;
+          }
+        }, 4500);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      btn.classList.add(`btn-secondary`);
+      btn.textContent = `Reiniciar actividad`;
+
+      appState = {
+        currentStage: 1,
+        selectedScenarioId: `abogacia`,
+        priorities: Object.assign({}, SCENARIOS[0].defaults),
+        showAllMatrixRows: false,
+        reflectionText: ``
+      };
+      const textarea = document.getElementById(`reflection-input`);
+      if (textarea) textarea.value = ``;
+      if (feedbackEl) feedbackEl.textContent = `Actividad reiniciada.`;
+      renderAll();
+      setStage(1);
+      persistState();
+    }
+
+    function exportSummaryFile() {
+      const scenario = getScenarioById(appState.selectedScenarioId);
+      const indCaps = getSelectedCapabilitiesByLevel(`indispensable`).map(function (c) { return c.name; });
+      const desCaps = getSelectedCapabilitiesByLevel(`deseable`).map(function (c) { return c.name; });
+      const evals = TOOL_CATEGORIES.map(function (t) {
+        return { tool: t, eval: evaluateToolSuitability(t) };
+      });
+      const highFits = evals.filter(function (e) { return e.eval.level === `alta`; }).map(function (e) { return e.tool.name; });
+      const partialFits = evals.filter(function (e) { return e.eval.level === `parcial`; }).map(function (e) { return e.tool.name; });
+
+      const lines = [
+        `COMPARADOR DE SOLUCIONES PARA AUTOMATIZACION — WEBINARIA`,
+        `=======================================================`,
+        ``,
+        `1. ESCENARIO PROFESIONAL SELECCIONADO`,
+        `Perfil: ${scenario.profile}`,
+        `Caso: ${scenario.title}`,
+        `Necesidad: ${scenario.problem}`,
+        ``,
+        `2. CAPACIDADES REQUERIDAS`,
+        `Indispensables (${indCaps.length}): ${indCaps.length ? indCaps.join(`, `) : `Ninguna`}`,
+        `Deseables (${desCaps.length}): ${desCaps.length ? desCaps.join(`, `) : `Ninguna`}`,
+        ``,
+        `3. RESULTADO DE ADECUACION`,
+        `Adecuacion alta: ${highFits.length ? highFits.join(`, `) : `Ninguna por si sola`}`,
+        `Adecuacion parcial: ${partialFits.length ? partialFits.join(`, `) : `Ninguna`}`,
+        ``,
+        `4. ASPECTOS A VERIFICAR ANTES DE ADOPTAR`
+      ];
+
+      evals.forEach(function (item) {
+        lines.push(`- ${item.tool.name} [${item.eval.badgeLabel}]: ${item.tool.verify}`);
+      });
+
+      lines.push(``);
+      lines.push(`5. REFLEXION FINAL DE TRANSFERENCIA`);
+      lines.push(appState.reflectionText.trim() || `(Sin respuesta completada aún)`);
+
+      const content = lines.join(`\n`);
+      const filename = `comparador-agentes-${scenario.id}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      const expFeedback = document.getElementById(`export-feedback`);
+      if (expFeedback) {
+        expFeedback.textContent = `Ficha descargada (${filename}).`;
+      }
+    }
+
+    // --- Render Functions ---
+    function renderHeaderStats() {
+      const scenario = getScenarioById(appState.selectedScenarioId);
+      const indCount = getSelectedCapabilitiesByLevel(`indispensable`).length;
+      const desCount = getSelectedCapabilitiesByLevel(`deseable`).length;
+
+      const statScenario = document.getElementById(`stat-scenario`);
+      const statScenarioSub = document.getElementById(`stat-scenario-sub`);
+      const statInd = document.getElementById(`stat-indispensable`);
+      const statDes = document.getElementById(`stat-desirable`);
+      const statFit = document.getElementById(`stat-top-fit`);
+      const statFitSub = document.getElementById(`stat-top-fit-sub`);
+
+      if (statScenario) statScenario.textContent = scenario.profile;
+      if (statScenarioSub) statScenarioSub.textContent = scenario.title;
+      if (statInd) statInd.textContent = String(indCount);
+      if (statDes) statDes.textContent = String(desCount);
+
+      const evals = TOOL_CATEGORIES.map(function (t) {
+        return { tool: t, result: evaluateToolSuitability(t) };
+      });
+      const highFits = evals.filter(function (e) { return e.result.level === `alta`; });
+      const unknownFits = evals.filter(function (e) { return e.result.level === `no_determinada`; });
+
+      if (statFit && statFitSub) {
+        if (indCount === 0 && desCount === 0) {
+          statFit.textContent = `Sin requisitos`;
+          statFitSub.textContent = `Marcá capacidades en Etapa 2`;
+        } else if (highFits.length > 0) {
+          statFit.textContent = highFits.length === 1 ? highFits[0].tool.name.split(` `).slice(0, 3).join(` `) : `${highFits.length} categorías`;
+          statFitSub.textContent = `Adecuación alta confirmada`;
+        } else if (indCount === 0) {
+          statFit.textContent = `No determinada`;
+          statFitSub.textContent = `Falta al menos 1 indispensable`;
+        } else if (unknownFits.length > 0 && evals.every(function (e) { return e.result.indMissing.length > 0 || e.result.indPartial.length > 0 || e.result.indUnverified.length > 0; })) {
+          statFit.textContent = `Combinada / parcial`;
+          statFitSub.textContent = `Requiere verificar o combinar`;
+        } else {
+          statFit.textContent = `Adecuación parcial`;
+          statFitSub.textContent = `Ninguna cubre todo por sí sola`;
+        }
+      }
+    }
+
+    function renderStage1() {
+      const grid = document.getElementById(`scenario-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = SCENARIOS.map(function (sc) {
+        const isSel = sc.id === appState.selectedScenarioId;
+        return `
+          <button type="button"
+                  class="scenario-card ${isSel ? `is-selected` : ``}"
+                  aria-pressed="${isSel ? `true` : `false`}"
+                  onclick="selectScenario('${sc.id}')">
+            <div class="scenario-top">
+              <span class="scenario-profile-badge">${sc.profile}</span>
+              <span class="dossier-meta">${isSel ? `Seleccionado` : `Elegir`}</span>
+            </div>
+            <h3 class="scenario-title">${sc.title}</h3>
+            <p class="scenario-desc">${sc.problem}</p>
+            <span class="scenario-focus">${sc.focusTag}</span>
+          </button>
+        `;
+      }).join(``);
+
+      const current = getScenarioById(appState.selectedScenarioId);
+      const briefTitle = document.getElementById(`brief-title`);
+      const briefProblem = document.getElementById(`brief-problem`);
+      const briefClue = document.getElementById(`brief-clue`);
+
+      if (briefTitle) briefTitle.textContent = `${current.profile} — ${current.title}`;
+      if (briefProblem) briefProblem.textContent = current.problem;
+      if (briefClue) briefClue.textContent = current.clue;
+    }
+
+    function renderStage2() {
+      const list = document.getElementById(`capability-list`);
+      if (!list) return;
+
+      list.innerHTML = CAPABILITIES.map(function (cap, idx) {
+        const level = appState.priorities[cap.id] || `none`;
+        const rowClass = level === `indispensable` ? `is-indispensable` : (level === `deseable` ? `is-deseable` : ``);
+        const num = String(idx + 1).padStart(2, `0`);
+        return `
+          <div class="capability-row ${rowClass}">
+            <div>
+              <div class="cap-head">
+                <span class="index-num">${num}</span>
+                <p class="cap-title">${cap.name}</p>
+              </div>
+              <p class="cap-desc">${cap.desc}</p>
+            </div>
+            <div class="priority-group" role="group" aria-label="Prioridad para ${cap.name}">
+              <button type="button" class="prio-btn" data-level="none" aria-pressed="${level === `none`}" onclick="setCapabilityPriority('${cap.id}', 'none')">No req.</button>
+              <button type="button" class="prio-btn" data-level="deseable" aria-pressed="${level === `deseable`}" onclick="setCapabilityPriority('${cap.id}', 'deseable')">Deseable</button>
+              <button type="button" class="prio-btn" data-level="indispensable" aria-pressed="${level === `indispensable`}" onclick="setCapabilityPriority('${cap.id}', 'indispensable')">Indispensable</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      const indEl = document.getElementById(`summary-ind-chips`);
+      const desEl = document.getElementById(`summary-des-chips`);
+      const indCaps = getSelectedCapabilitiesByLevel(`indispensable`);
+      const desCaps = getSelectedCapabilitiesByLevel(`deseable`);
+
+      if (indEl) {
+        indEl.innerHTML = indCaps.length
+          ? indCaps.map(function (c) { return `<span class="chip chip-ind">${c.name}</span>`; }).join(``)
+          : `<span class="chip chip-empty">Ninguna capacidad indispensable</span>`;
+      }
+      if (desEl) {
+        desEl.innerHTML = desCaps.length
+          ? desCaps.map(function (c) { return `<span class="chip chip-des">${c.name}</span>`; }).join(``)
+          : `<span class="chip chip-empty">Ninguna capacidad deseable</span>`;
+      }
+    }
+
+    function renderStatusBadge(statusCode, note) {
+      const map = {
+        si: { cls: `status-si`, text: `Cubierta` },
+        parcial: { cls: `status-parcial`, text: `Parcial` },
+        no: { cls: `status-no`, text: `No cubre` },
+        verificar: { cls: `status-verificar`, text: `No verificada` }
+      };
+      const meta = map[statusCode] || map.verificar;
+      return `
+        <div>
+          <span class="status-pill ${meta.cls}">${meta.text}</span>
+          <div style="font-size: 0.75rem; color: var(--on-surface-variant); margin-top: var(--space-xs); line-height: 1.3;">${note}</div>
+        </div>
+      `;
+    }
+
+    function renderStage3() {
+      // 1. Quick recalculation controls
+      const recalcEl = document.getElementById(`recalc-controls`);
+      if (recalcEl) {
+        recalcEl.innerHTML = CAPABILITIES.map(function (cap) {
+          const st = appState.priorities[cap.id] || `none`;
+          const shortTag = st === `indispensable` ? `Ind.` : (st === `deseable` ? `Des.` : `—`);
+          return `
+            <button type="button"
+                    class="quick-toggle-chip"
+                    data-state="${st}"
+                    onclick="cycleCapabilityPriority('${cap.id}')">
+              <span>${cap.name}</span>
+              <span style="font-family: var(--font-label); font-size: 0.7rem; opacity: 0.85;">[${shortTag}]</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      // Toggle button label
+      const toggleBtn = document.getElementById(`btn-toggle-matrix-rows`);
+      if (toggleBtn) {
+        toggleBtn.textContent = appState.showAllMatrixRows
+          ? `Mostrar solo seleccionadas`
+          : `Mostrar las 9 capacidades`;
+      }
+
+      // 2. Dynamic Matrix Rows
+      const tbody = document.getElementById(`matrix-tbody`);
+      if (tbody) {
+        const selectedRows = CAPABILITIES.filter(function (cap) {
+          return appState.priorities[cap.id] !== `none`;
+        });
+        const rowsToShow = appState.showAllMatrixRows || selectedRows.length === 0
+          ? CAPABILITIES
+          : selectedRows;
+
+        if (selectedRows.length === 0 && !appState.showAllMatrixRows) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align: center; padding: var(--space-lg); color: var(--on-surface-variant);">
+                No hay requisitos marcados todavía. Activá capacidades arriba o en la Etapa 2 para filtrar la matriz comparativa.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = rowsToShow.map(function (cap) {
+            const level = appState.priorities[cap.id] || `none`;
+            const prioLabel = level === `indispensable`
+              ? `<span class="prio-tag prio-tag-ind">Indispensable</span>`
+              : (level === `deseable`
+                ? `<span class="prio-tag prio-tag-des">Deseable</span>`
+                : `<span class="prio-tag prio-tag-none">No requerida</span>`);
+
+            const cells = TOOL_CATEGORIES.map(function (tool) {
+              return `<td>${renderStatusBadge(tool.caps[cap.id], tool.notes[cap.id])}</td>`;
+            }).join(``);
+
+            return `
+              <tr>
+                <td>
+                  <span class="cap-cell-title">${cap.name}</span>
+                  ${prioLabel}
+                </td>
+                ${cells}
+              </tr>
+            `;
+          }).join(``);
+        }
+      }
+
+      // 3. Suitability Cards
+      const suitGrid = document.getElementById(`suitability-grid`);
+      const evals = TOOL_CATEGORIES.map(function (tool) {
+        return { tool: tool, eval: evaluateToolSuitability(tool) };
+      });
+
+      if (suitGrid) {
+        suitGrid.innerHTML = evals.map(function (item) {
+          const t = item.tool;
+          const ev = item.eval;
+          const indTotal = ev.indCovered.length + ev.indPartial.length + ev.indUnverified.length + ev.indMissing.length;
+          const desTotal = ev.desCovered.length + ev.desPending.length;
+
+          const pendingNames = []
+            .concat(ev.indMissing.map(function (c) { return `${c.name} (no cubre)`; }))
+            .concat(ev.indPartial.map(function (c) { return `${c.name} (parcial)`; }))
+            .concat(ev.indUnverified.map(function (c) { return `${c.name} (sin verificar)`; }));
+
+          return `
+            <article class="tool-card fit-${ev.level}">
+              <span class="fit-badge fit-badge-${ev.level}">${ev.badgeLabel}</span>
+              <h4 class="tool-title">${t.name}</h4>
+              <p class="tool-examples">${t.examples}</p>
+              <div class="tool-metrics">
+                <span>Indisp.: ${ev.indCovered.length}/${indTotal}</span>
+                <span>·</span>
+                <span>Deseables: ${ev.desCovered.length}/${desTotal}</span>
+              </div>
+              <p style="margin: 0; font-size: 0.875rem; font-weight: 600;">${ev.reason}</p>
+              <ul class="tool-detail-list">
+                <li><strong>Qué resuelve:</strong> ${t.solves}</li>
+                ${ev.indCovered.length > 0 ? `<li><strong>Indispensables cubiertas:</strong> ${ev.indCovered.map(function (c) { return c.name; }).join(`, `)}.</li>` : ``}
+                ${pendingNames.length > 0 ? `<li><strong>Pendientes / brechas:</strong> ${pendingNames.join(`; `)}.</li>` : ``}
+              </ul>
+              <div class="tool-verify">
+                <strong>Antes de elegir:</strong> ${t.verify}
+              </div>
+            </article>
+          `;
+        }).join(``);
+      }
+
+      // 4. Synthesis & Combination Guidance
+      const synthBox = document.getElementById(`synthesis-box`);
+      if (synthBox) {
+        const scenario = getScenarioById(appState.selectedScenarioId);
+        const indCaps = getSelectedCapabilitiesByLevel(`indispensable`);
+        const highFits = evals.filter(function (e) { return e.eval.level === `alta`; });
+
+        let headline = ``;
+        let detail = ``;
+
+        if (indCaps.length === 0) {
+          headline = `Definí al menos una capacidad indispensable para validar la arquitectura`;
+          detail = `Sin requisitos indispensables, cualquier herramienta puede parecer suficiente. Probá marcar qué pasos son excluyentes en tu proceso para ver cómo cambia el resultado.`;
+        } else if (highFits.length > 0) {
+          headline = `Solución principal viable: ${highFits.map(function (h) { return h.tool.name; }).join(` / `)}`;
+          detail = `Para el escenario «${scenario.profile}» con las prioridades actuales, ${highFits.length === 1 ? `esta categoría cubre` : `estas categorías cubren`} tus requisitos indispensables de forma documentada. Recordá validar límites de plan y supervisión humana antes de implementar.`;
+        } else {
+          const needsWeb = indCaps.some(function (c) { return c.id === `extraccion` || c.id === `monitoreo`; });
+          const needsFlow = indCaps.some(function (c) { return c.id === `integracion` || c.id === `condiciones` || c.id === `ejecucion`; });
+          const needsAI = indCaps.some(function (c) { return c.id === `procesamiento` || c.id === `resultados`; });
+
+          const stack = [];
+          if (needsWeb) stack.push(`Extracción y monitoreo web (p. ej. Browse AI)`);
+          if (needsFlow) stack.push(`Plataforma iPaaS para conectar eventos y reglas`);
+          if (needsAI) stack.push(`Agente de IA / procesamiento para analizar y redactar`);
+
+          headline = `Ninguna categoría cubre todas tus indispensables por sí sola: conviene combinar herramientas`;
+          detail = stack.length > 1
+            ? `Tu combinación de requisitos sugiere una arquitectura integrada: ${stack.join(` → `)}. Cada pieza resuelve aquello para lo que fue diseñada sin forzar una única plataforma.`
+            : `Algunas capacidades indispensables aparecen como parciales o no verificadas en las categorías individuales. Revisá las condiciones de conector/plan o ajustá qué requisitos son realmente indispensables.`;
+        }
+
+        synthBox.innerHTML = `
+          <span class="figure-label">Síntesis arquitectónica del comparador</span>
+          <h4 class="tool-title">${headline}</h4>
+          <p style="margin: 0; font-size: 0.9375rem;">${detail}</p>
+        `;
+      }
+
+      renderFinalSummaryDL();
+    }
+
+    function updateReflectionUI() {
+      const len = appState.reflectionText.trim().length;
+      const countEl = document.getElementById(`reflection-count`);
+      const fbEl = document.getElementById(`reflection-feedback`);
+      if (countEl) countEl.textContent = `${appState.reflectionText.length} caracteres`;
+      if (fbEl) {
+        if (len === 0) {
+          fbEl.textContent = `Escribí al menos una breve descripción de tu tarea y sus capacidades clave.`;
+        } else if (len < 30) {
+          fbEl.textContent = `Sumá qué capacidades operativas exigiría tu tarea.`;
+        } else {
+          fbEl.textContent = `Reflexión registrada en tu ficha comparativa.`;
+        }
+      }
+    }
+
+    function renderFinalSummaryDL() {
+      const dl = document.getElementById(`final-summary-dl`);
+      if (!dl) return;
+
+      const scenario = getScenarioById(appState.selectedScenarioId);
+      const indCaps = getSelectedCapabilitiesByLevel(`indispensable`).map(function (c) { return c.name; });
+      const desCaps = getSelectedCapabilitiesByLevel(`deseable`).map(function (c) { return c.name; });
+      const evals = TOOL_CATEGORIES.map(function (t) {
+        return { tool: t, eval: evaluateToolSuitability(t) };
+      });
+      const highFits = evals.filter(function (e) { return e.eval.level === `alta`; }).map(function (e) { return e.tool.name; });
+      const partialFits = evals.filter(function (e) { return e.eval.level === `parcial`; }).map(function (e) { return e.tool.name; });
+
+      dl.innerHTML = `
+        <dt>Escenario y necesidad</dt>
+        <dd>${scenario.profile} — ${scenario.title}</dd>
+
+        <dt>Capacidades indispensables (${indCaps.length})</dt>
+        <dd>${indCaps.length ? indCaps.join(`, `) : `Ninguna seleccionada`}</dd>
+
+        <dt>Capacidades deseables (${desCaps.length})</dt>
+        <dd>${desCaps.length ? desCaps.join(`, `) : `Ninguna seleccionada`}</dd>
+
+        <dt>Mayor adecuación</dt>
+        <dd>${highFits.length ? highFits.join(`, `) : (partialFits.length ? `Adecuación parcial (${partialFits.join(`, `)}) — evaluar combinación` : `No determinada`)}</dd>
+
+        <dt>Tu reflexión de transferencia</dt>
+        <dd>${appState.reflectionText.trim() ? escapeHtml(appState.reflectionText.trim()) : `Pendiente de completar.`}</dd>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderStage1();
+      renderStage2();
+      renderStage3();
+      updateReflectionUI();
+    }
+
+    // --- Initialization ---
+    async function initApp() {
+      const statusEl = document.getElementById(`persistence-status`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.selectedScenarioId && SCENARIOS.some(function (s) { return s.id === saved.selectedScenarioId; })) {
+              appState.selectedScenarioId = saved.selectedScenarioId;
+            }
+            if (saved.priorities && typeof saved.priorities === `object`) {
+              CAPABILITIES.forEach(function (cap) {
+                const v = saved.priorities[cap.id];
+                if (v === `none` || v === `deseable` || v === `indispensable`) {
+                  appState.priorities[cap.id] = v;
+                }
+              });
+            }
+            if (typeof saved.showAllMatrixRows === `boolean`) {
+              appState.showAllMatrixRows = saved.showAllMatrixRows;
+            }
+            if (typeof saved.reflectionText === `string`) {
+              appState.reflectionText = saved.reflectionText;
+            }
+            if (saved.currentStage >= 1 && saved.currentStage <= 3) {
+              appState.currentStage = saved.currentStage;
+            }
+            if (statusEl) statusEl.textContent = `Progreso restaurado`;
+          }
+        } catch (e) {
+          if (statusEl) statusEl.textContent = `Modo autónomo local`;
+        }
+      } else {
+        if (statusEl) statusEl.textContent = `Modo autónomo sin conexión`;
+      }
+
+      const textarea = document.getElementById(`reflection-input`);
+      if (textarea) textarea.value = appState.reflectionText;
+
+      renderAll();
+      setStage(appState.currentStage);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
