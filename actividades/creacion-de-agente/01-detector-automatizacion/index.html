@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Detector de oportunidades de automatización — WebinarIA · Creación de Agentes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e7f0f3;
+      --tertiary: #785008;
+      --tertiary-soft: #fcf2d6;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic states harmonized with Briefing */
+      --positive: #2b6e52;
+      --positive-soft: #e8f3ee;
+      --warning: #785008;
+      --warning-soft: #fcf2d6;
+      --low-color: #b84a39;
+      --low-soft: #faeae7;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Focus */
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.25vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --shadow-hover: 0 6px 18px rgb(23 24 26 / 0.07);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead & Dossier bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Institutional SVG Logo + Fallback Badge */
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .brand-mark-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-mark-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      letter-spacing: 0.02em;
+    }
+    .brand-mark-sub {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .masthead-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .masthead-copy {
+      max-width: 72ch;
+    }
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+    .standfirst {
+      margin: var(--space-sm) 0 0 0;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      line-height: 1.45;
+      max-width: 66ch;
+    }
+
+    /* Stage Stepper Bar */
+    .stepper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .stepper-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-lg);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .stepper-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .stepper-item.is-active {
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+    .stepper-item.is-done {
+      color: var(--positive);
+      font-weight: 600;
+    }
+    .step-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.15rem 0.4rem;
+      border-radius: var(--badge-radius);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--secondary);
+    }
+    .stepper-item.is-active .step-code {
+      background: var(--primary-container);
+      border-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .stepper-item.is-done .step-code {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.85rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface-variant);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--secondary);
+      border-color: transparent;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn-danger-arm {
+      background: var(--low-soft);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Section helpers */
+    .stage-panel {
+      display: grid;
+      gap: var(--space-lg);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    .is-hidden { display: none !important; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      font-weight: 600;
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: 0.06em;
+    }
+
+    /* Stage 1: Profile Selection */
+    .stage1-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      position: relative;
+    }
+    .profile-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      background: var(--surface-container-low);
+    }
+    .profile-card.is-selected {
+      box-shadow: inset 0 0 0 2px var(--secondary), var(--shadow-hover);
+      background: var(--surface-container-low);
+    }
+    .profile-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .profile-icon-wrap {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-container);
+      color: var(--secondary);
+      border-radius: var(--rounded);
+      flex-shrink: 0;
+    }
+    .profile-card.is-selected .profile-icon-wrap {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .profile-name {
+      margin: var(--space-xs) 0 0 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.25rem;
+      color: var(--on-surface);
+    }
+    .profile-desc {
+      margin: var(--space-xs) 0 0 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .profile-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .profile-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    .criteria-list {
+      margin: var(--space-md) 0 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .criteria-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .criteria-dot {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.72rem;
+      color: var(--secondary);
+      margin-top: 0.15rem;
+      flex-shrink: 0;
+    }
+    .legend-levels {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .legend-pill-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Badges for High / Medium / Low */
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+    .level-alto {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .level-medio {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .level-bajo {
+      background: var(--low-soft);
+      color: var(--low-color);
+    }
+
+    /* Stage 2: Task Evaluator */
+    .eval-top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .eval-profile-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .task-dots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .task-dot-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .task-dot-btn.is-current {
+      box-shadow: inset 0 0 0 2px var(--on-surface);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--on-surface);
+    }
+    .task-dot-btn.is-alto {
+      background: var(--positive-soft);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+    .task-dot-btn.is-medio {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+    .task-dot-btn.is-bajo {
+      background: var(--low-soft);
+      color: var(--low-color);
+      border-color: var(--low-color);
+    }
+
+    .eval-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .task-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .task-domain-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      background: var(--tertiary-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .task-title {
+      margin: 0 0 var(--space-sm) 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .task-scenario {
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+    .task-io-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-lg);
+    }
+    .io-item-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.15rem;
+    }
+    .io-item-val {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .choice-prompt {
+      margin: 0 0 var(--space-sm) 0;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .choice-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .choice-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 58px;
+      padding: var(--space-md);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover {
+      background: var(--surface-container);
+    }
+    .choice-btn[data-choice="alto"] { border-left-color: var(--positive); }
+    .choice-btn[data-choice="medio"] { border-left-color: var(--data-2); }
+    .choice-btn[data-choice="bajo"] { border-left-color: var(--low-color); }
+
+    .choice-btn.is-picked[data-choice="alto"] {
+      background: var(--positive-soft);
+      box-shadow: inset 0 0 0 1.5px var(--positive);
+    }
+    .choice-btn.is-picked[data-choice="medio"] {
+      background: var(--warning-soft);
+      box-shadow: inset 0 0 0 1.5px var(--warning);
+    }
+    .choice-btn.is-picked[data-choice="bajo"] {
+      background: var(--low-soft);
+      box-shadow: inset 0 0 0 1.5px var(--low-color);
+    }
+    .choice-title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .choice-sub {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      margin-top: 0.15rem;
+      line-height: 1.4;
+    }
+
+    /* Feedback Panel */
+    .feedback-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .feedback-empty {
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .feedback-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .verdict-match {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .verdict-nuance {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+    .criteria-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .criterion-chip {
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8rem;
+    }
+    .criterion-chip-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .criterion-chip-val {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .agent-hint-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--secondary);
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      font-size: 0.875rem;
+    }
+    .eval-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    /* Stage 3: Report */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .chart-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .dist-bar-wrap {
+      display: flex;
+      width: 100%;
+      height: 22px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+    }
+    .dist-seg {
+      height: 100%;
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .dist-seg-alto { background: var(--data-3); }
+    .dist-seg-medio { background: var(--data-2); }
+    .dist-seg-bajo { background: var(--data-4); }
+
+    .dist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+      font-size: 0.85rem;
+    }
+    .dist-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .matrix-table-wrap {
+      overflow-x: auto;
+    }
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .report-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm);
+      border-bottom: var(--section-rule);
+    }
+    .report-table td {
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    /* Opportunities & Agent Blueprints */
+    .opps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .opp-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--positive);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .opp-card.is-medium {
+      border-left-color: var(--data-2);
+    }
+    .opp-dl {
+      display: grid;
+      gap: var(--space-xs);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .opp-row {
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+      font-size: 0.875rem;
+    }
+    .opp-row dt {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .opp-row dd {
+      margin: 0.1rem 0 0 0;
+      color: var(--on-surface);
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .agent-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .agent-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .agent-name {
+      margin: var(--space-xs) 0 0 0;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: var(--on-surface);
+    }
+    .agent-spec-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+    }
+    .agent-spec-item {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .agent-spec-item dt {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .agent-spec-item dd {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .folder-tree {
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      background: var(--background);
+      border: 1px dashed var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    /* Reflection & Action Bar */
+    .reflection-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+    .text-input, .textarea-input, .select-input {
+      width: 100%;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+      min-height: 44px;
+    }
+    .textarea-input {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .text-input:focus, .textarea-input:focus, .select-input:focus {
+      border-color: var(--secondary);
+      outline: 2px solid var(--secondary-soft);
+    }
+    .reflection-preview {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .actions-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .actions-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--positive-soft);
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 860px) {
+      .stage1-layout,
+      .eval-workspace,
+      .reflection-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stepper-list {
+        gap: var(--space-sm);
+      }
+      .actions-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .actions-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">WebinarIA · Creación de Agentes</span>
+          <span class="dossier-meta">Actividad 01 · Sin código · Diagnóstico orientativo</span>
+        </div>
+        <!-- Logotipo institucional con mecanismo de respaldo vectorial SVG autónomo -->
+        <div class="brand-mark" role="img" aria-label="Logotipo institucional AG y WebinarIA">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="4" fill="var(--on-surface)" stroke="var(--primary-container)" stroke-width="2"/>
+            <path d="M8.5 25L13.2 11H15.6L20.3 25H17.7L16.7 21.8H12.1L11.1 25H8.5ZM12.8 19.6H16L14.4 14.2L12.8 19.6Z" fill="var(--background)"/>
+            <path d="M27.8 18.2V24.6C26.5 25 25.1 25.2 23.8 25.2C20.4 25.2 18.6 22.8 18.6 18.1C18.6 13.4 20.6 10.8 24.1 10.8C25.8 10.8 27.1 11.3 28 12.1L26.7 13.9C26 13.3 25.1 13 24.1 13C22 13 21.1 14.7 21.1 18C21.1 21.4 22 23 24.1 23C24.7 23 25.2 22.9 25.6 22.8V20.1H23.6V18.2H27.8Z" fill="var(--primary-container)"/>
+          </svg>
+          <div class="brand-mark-text">
+            <span class="brand-mark-title">AG · MoreMkt</span>
+            <span class="brand-mark-sub">WebinarIA · Emblema SVG</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="masthead-head">
+        <div class="masthead-copy">
+          <h1 class="title">Detector de oportunidades de automatización</h1>
+          <p class="standfirst">Analizá tareas reales de tu perfil profesional, identificá cuáles convienen delegar a un agente de IA y llevate un plan inicial listo para construir tus primeras habilidades sin programar.</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="stepper-bar" aria-label="Progreso de la actividad">
+      <ol class="stepper-list">
+        <li class="stepper-item is-active" id="step-ind-1">
+          <span class="step-code">01</span>
+          <span>Elegir perfil</span>
+        </li>
+        <li class="stepper-item" id="step-ind-2">
+          <span class="step-code">02</span>
+          <span>Clasificar situaciones</span>
+        </li>
+        <li class="stepper-item" id="step-ind-3">
+          <span class="step-code">03</span>
+          <span>Informe y agentes IA</span>
+        </li>
+      </ol>
+      <button type="button" class="btn btn-secondary btn-sm is-hidden" id="btn-header-reset" onclick="handleResetClick(this)">Reiniciar</button>
+    </nav>
+
+    <main>
+      <!-- ETAPA 1: SELECCIÓN DE PERFIL -->
+      <section id="stage-profile" class="stage-panel" aria-labelledby="heading-stage-1">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-stage-1">Seleccioná tu perfil profesional</h2>
+          <span class="section-kicker">Etapa 01 · 5 perfiles · 6 situaciones cada uno</span>
+        </div>
+
+        <div class="stage1-layout">
+          <div>
+            <div class="profile-grid" id="profile-grid">
+              <button type="button" class="profile-card" id="prof-btn-abogado" onclick="selectProfile('abogado')">
+                <div>
+                  <div class="profile-card-top">
+                    <span class="index-num">01</span>
+                    <span class="profile-icon-wrap" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2 7a3 3 0 0 0 6 0l-2-7"/><path d="M19 7l-2 7a3 3 0 0 0 6 0l-2-7"/><path d="M8 21h8"/></svg>
+                    </span>
+                  </div>
+                  <h3 class="profile-name">Abogado/a</h3>
+                  <p class="profile-desc">Contratos, expedientes, verificación documental, jurisprudencia y negociación legal.</p>
+                </div>
+                <div class="profile-meta">
+                  <span>6 situaciones</span>
+                  <span>Estudio jurídico</span>
+                </div>
+              </button>
+
+              <button type="button" class="profile-card" id="prof-btn-disenador" onclick="selectProfile('disenador')">
+                <div>
+                  <div class="profile-card-top">
+                    <span class="index-num">02</span>
+                    <span class="profile-icon-wrap" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+                    </span>
+                  </div>
+                  <h3 class="profile-name">Diseñador/a</h3>
+                  <p class="profile-desc">Catálogos de marca, control de entregables, presupuestos, moodboards y dirección creativa.</p>
+                </div>
+                <div class="profile-meta">
+                  <span>6 situaciones</span>
+                  <span>Estudio creativo</span>
+                </div>
+              </button>
+
+              <button type="button" class="profile-card" id="prof-btn-pm" onclick="selectProfile('pm')">
+                <div>
+                  <div class="profile-card-top">
+                    <span class="index-num">03</span>
+                    <span class="profile-icon-wrap" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10"/><path d="M7 13h6"/><path d="M7 17h4"/></svg>
+                    </span>
+                  </div>
+                  <h3 class="profile-name">Project Manager</h3>
+                  <p class="profile-desc">Minutas de reunión, seguimiento de hitos, solicitudes, proveedores y gestión de crisis.</p>
+                </div>
+                <div class="profile-meta">
+                  <span>6 situaciones</span>
+                  <span>Gestión de proyectos</span>
+                </div>
+              </button>
+
+              <button type="button" class="profile-card" id="prof-btn-programador" onclick="selectProfile('programador')">
+                <div>
+                  <div class="profile-card-top">
+                    <span class="index-num">04</span>
+                    <span class="profile-icon-wrap" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+                    </span>
+                  </div>
+                  <h3 class="profile-name">Programador/a</h3>
+                  <p class="profile-desc">Pruebas unitarias, revisión de código, limpieza de datos, APIs, arquitectura y mentoría.</p>
+                </div>
+                <div class="profile-meta">
+                  <span>6 situaciones</span>
+                  <span>Desarrollo de software</span>
+                </div>
+              </button>
+
+              <button type="button" class="profile-card" id="prof-btn-emprendedor" onclick="selectProfile('emprendedor')">
+                <div>
+                  <div class="profile-card-top">
+                    <span class="index-num">05</span>
+                    <span class="profile-icon-wrap" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                    </span>
+                  </div>
+                  <h3 class="profile-name">Emprendedor/a</h3>
+                  <p class="profile-desc">Presupuestos, consultas de clientes, reportes de ventas, rutinas semanales y alianzas.</p>
+                </div>
+                <div class="profile-meta">
+                  <span>6 situaciones</span>
+                  <span>PyME y negocio propio</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="profile-cta-bar">
+              <div>
+                <span class="index-num">SELECCIÓN ACTUAL</span>
+                <div id="selected-profile-summary" style="font-weight: 600;">Elegí una de las cinco tarjetas para habilitar el análisis.</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-start-eval" disabled onclick="startEvaluation()">Comenzar diagnóstico →</button>
+            </div>
+          </div>
+
+          <aside class="aside-box" aria-label="Criterios del diagnóstico">
+            <span class="section-kicker">Criterio operativo</span>
+            <h3 style="margin: var(--space-xs) 0 0 0; font-family: var(--font-headline); font-size: 1.25rem;">¿Cómo reconocemos una tarea delegable a un agente?</h3>
+            <p style="margin: var(--space-sm) 0 0 0; font-size: 0.9rem; color: var(--on-surface-variant);">Un agente de IA no es un chat aislado: lee instrucciones globales (<code>agents.md</code>), usa reglas reutilizables (<code>skills/</code>), consulta documentos y produce un entregable verificable.</p>
+
+            <ul class="criteria-list">
+              <li><span class="criteria-dot">01</span><span><strong>Frecuencia y repetición:</strong> pasos estables que hacés todas las semanas.</span></li>
+              <li><span class="criteria-dot">02</span><span><strong>Reglas explícitas:</strong> criterios que podés escribir como receta paso a paso.</span></li>
+              <li><span class="criteria-dot">03</span><span><strong>Entradas digitales:</strong> PDFs, planillas, correos o notas estructurables.</span></li>
+              <li><span class="criteria-dot">04</span><span><strong>Control humano:</strong> distinguir qué ejecuta la IA y qué aprueba una persona.</span></li>
+            </ul>
+
+            <div class="legend-levels">
+              <div class="legend-pill-row">
+                <span class="level-badge level-alto">Alto</span>
+                <span>Apta para delegar en un agente con una Skill clara y revisión final.</span>
+              </div>
+              <div class="legend-pill-row">
+                <span class="level-badge level-medio">Medio</span>
+                <span>Automatización parcial: requiere validación o criterio intermedio.</span>
+              </div>
+              <div class="legend-pill-row">
+                <span class="level-badge level-bajo">Bajo</span>
+                <span>Predomina el criterio humano, la empatía o la decisión estratégica.</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: EVALUACIÓN DE TAREAS -->
+      <section id="stage-evaluator" class="stage-panel is-hidden" aria-labelledby="heading-stage-2">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-stage-2">Clasificá cada situación laboral</h2>
+          <span class="section-kicker" id="eval-kicker">Etapa 02 · Análisis operativo</span>
+        </div>
+
+        <div class="eval-top-strip">
+          <div class="eval-profile-info">
+            <span class="dossier-pill" id="eval-profile-badge">Perfil</span>
+            <span class="dossier-meta" id="eval-progress-text">Situación 1 de 6 · 0 respondidas</span>
+          </div>
+          <div class="task-dots" id="task-dots" role="navigation" aria-label="Navegación entre situaciones">
+            <button type="button" class="task-dot-btn is-current" id="dot-0" onclick="jumpToTask(0)">01</button>
+            <button type="button" class="task-dot-btn" id="dot-1" onclick="jumpToTask(1)">02</button>
+            <button type="button" class="task-dot-btn" id="dot-2" onclick="jumpToTask(2)">03</button>
+            <button type="button" class="task-dot-btn" id="dot-3" onclick="jumpToTask(3)">04</button>
+            <button type="button" class="task-dot-btn" id="dot-4" onclick="jumpToTask(4)">05</button>
+            <button type="button" class="task-dot-btn" id="dot-5" onclick="jumpToTask(5)">06</button>
+          </div>
+        </div>
+
+        <div class="eval-workspace">
+          <!-- Izquierda: Situación y botones de decisión -->
+          <div class="figure-card">
+            <div class="task-meta-row">
+              <span class="index-num" id="task-index-label">SITUACIÓN 01 / 06</span>
+              <span class="task-domain-tag" id="task-domain-tag">Área</span>
+            </div>
+            <h3 class="task-title" id="task-title">Título de la situación</h3>
+            <p class="task-scenario" id="task-scenario">Descripción de la situación laboral.</p>
+
+            <div class="task-io-grid">
+              <div>
+                <span class="io-item-label">Entrada habitual</span>
+                <span class="io-item-val" id="task-input-val">—</span>
+              </div>
+              <div>
+                <span class="io-item-label">Frecuencia</span>
+                <span class="io-item-val" id="task-freq-val">—</span>
+              </div>
+              <div>
+                <span class="io-item-label">Salida esperada</span>
+                <span class="io-item-val" id="task-output-val">—</span>
+              </div>
+            </div>
+
+            <p class="choice-prompt">Según sus características operativas, ¿qué potencial de automatización tiene esta tarea?</p>
+
+            <div class="choice-stack" role="group" aria-label="Clasificación de potencial de automatización">
+              <button type="button" class="choice-btn" id="choice-btn-alto" data-choice="alto" onclick="classifyCurrentTask('alto')">
+                <span class="level-badge level-alto">Alto</span>
+                <span>
+                  <span class="choice-title">Potencial de automatización alto</span>
+                  <span class="choice-sub">Pasos repetitivos, reglas definidas y datos digitales; un agente con una Skill puede ejecutarla bajo revisión final.</span>
+                </span>
+              </button>
+
+              <button type="button" class="choice-btn" id="choice-btn-medio" data-choice="medio" onclick="classifyCurrentTask('medio')">
+                <span class="level-badge level-medio">Medio</span>
+                <span>
+                  <span class="choice-title">Potencial de automatización medio</span>
+                  <span class="choice-sub">La IA puede ordenar datos o preparar un borrador, pero requiere validación profesional o decisión humana intermedia.</span>
+                </span>
+              </button>
+
+              <button type="button" class="choice-btn" id="choice-btn-bajo" data-choice="bajo" onclick="classifyCurrentTask('bajo')">
+                <span class="level-badge level-bajo">Bajo</span>
+                <span>
+                  <span class="choice-title">Potencial de automatización bajo</span>
+                  <span class="choice-sub">Depende principalmente de empatía, negociación, creatividad contextual o responsabilidad humana directa.</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Derecha: Retroalimentación didáctica inmediata -->
+          <div class="feedback-card" id="feedback-card" aria-live="polite">
+            <div id="feedback-empty" class="feedback-empty">
+              <span class="section-kicker">Retroalimentación inmediata</span>
+              <h3 style="margin: 0; font-family: var(--font-headline); font-size: 1.2rem; color: var(--on-surface);">Elegí una categoría para ver el análisis</h3>
+              <p style="margin: 0; font-size: 0.9rem;">Al clasificar la tarea, vas a ver por qué se considera de potencial alto, medio o bajo según las reglas de negocio, la disponibilidad de datos digitales y el nivel de supervisión humana requerido.</p>
+              <div class="agent-hint-box">
+                <strong>Recordatorio práctico:</strong> esta clasificación es didáctica y orientativa. Incluso en tareas de potencial alto, la responsabilidad final sigue siendo humana.
+              </div>
+            </div>
+
+            <div id="feedback-filled" class="is-hidden" style="display: grid; gap: var(--space-md);">
+              <div class="feedback-verdict" id="fb-verdict-banner">
+                <span id="fb-verdict-text">Resultado</span>
+                <span class="level-badge" id="fb-expected-badge">Potencial</span>
+              </div>
+
+              <div>
+                <span class="section-kicker">Razones técnicas y operativas</span>
+                <p id="fb-reason-text" style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;"></p>
+              </div>
+
+              <div class="criteria-bars">
+                <div class="criterion-chip">
+                  <span class="criterion-chip-label">Reglas claras</span>
+                  <span class="criterion-chip-val" id="fb-crit-rules">—</span>
+                </div>
+                <div class="criterion-chip">
+                  <span class="criterion-chip-label">Entrada digital</span>
+                  <span class="criterion-chip-val" id="fb-crit-digital">—</span>
+                </div>
+                <div class="criterion-chip">
+                  <span class="criterion-chip-label">Repetibilidad</span>
+                  <span class="criterion-chip-val" id="fb-crit-repeat">—</span>
+                </div>
+                <div class="criterion-chip">
+                  <span class="criterion-chip-label">Juicio humano</span>
+                  <span class="criterion-chip-val" id="fb-crit-human">—</span>
+                </div>
+              </div>
+
+              <div class="agent-hint-box">
+                <strong style="display: block; margin-bottom: 0.2rem; color: var(--secondary);">¿Qué rol cumple un agente aquí?</strong>
+                <span id="fb-agent-role">—</span>
+              </div>
+
+              <div class="eval-nav-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-task" onclick="prevTask()">← Anterior</button>
+                <button type="button" class="btn btn-primary" id="btn-next-task" onclick="nextTask()">Siguiente situación →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPA 3: INFORME PERSONALIZADO -->
+      <section id="stage-report" class="stage-panel is-hidden" aria-labelledby="heading-stage-3">
+        <div class="section-header">
+          <h2 class="section-title" id="heading-stage-3">Informe personalizado y propuestas de agentes IA</h2>
+          <span class="section-kicker" id="report-kicker">Etapa 03 · Mapa de oportunidades</span>
+        </div>
+
+        <!-- A. Resumen estadístico -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Perfil evaluado</span>
+            <div class="kpi-value" id="kpi-profile">—</div>
+            <div class="kpi-sub" id="kpi-analyzed">6 tareas analizadas</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Potencial alto (tuyo / guía)</span>
+            <div class="kpi-value" id="kpi-alto">0 / 0</div>
+            <div class="kpi-sub">Candidatas directas a Skill</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Potencial medio (tuyo / guía)</span>
+            <div class="kpi-value" id="kpi-medio">0 / 0</div>
+            <div class="kpi-sub">Copiloto con validación humana</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Coincidencia diagnóstica</span>
+            <div class="kpi-value" id="kpi-match">0 / 6</div>
+            <div class="kpi-sub" id="kpi-bajo-sub">Potencial bajo: 0 / 0</div>
+          </div>
+        </div>
+
+        <div class="figure-card chart-card">
+          <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm);">
+            <div>
+              <span class="section-kicker">Distribución según tu clasificación</span>
+              <h3 style="margin: var(--space-xs) 0 0 0; font-family: var(--font-headline); font-size: 1.2rem;">Mapa comparativo de las 6 situaciones</h3>
+            </div>
+            <div class="dist-legend">
+              <span class="dist-legend-item"><span class="swatch" style="background: var(--data-3);"></span> Alto (<strong id="leg-alto">0</strong>)</span>
+              <span class="dist-legend-item"><span class="swatch" style="background: var(--data-2);"></span> Medio (<strong id="leg-medio">0</strong>)</span>
+              <span class="dist-legend-item"><span class="swatch" style="background: var(--data-4);"></span> Bajo (<strong id="leg-bajo">0</strong>)</span>
+            </div>
+          </div>
+
+          <div class="dist-bar-wrap" aria-label="Distribución proporcional de clasificaciones">
+            <div class="dist-seg dist-seg-alto" id="bar-alto" style="width: 0%;"></div>
+            <div class="dist-seg dist-seg-medio" id="bar-medio" style="width: 0%;"></div>
+            <div class="dist-seg dist-seg-bajo" id="bar-bajo" style="width: 0%;"></div>
+          </div>
+
+          <div class="matrix-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Situación analizada</th>
+                  <th>Tu elección</th>
+                  <th>Orientación</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- B. Selección de mejores oportunidades -->
+        <div>
+          <div class="section-header" style="margin-bottom: var(--space-md);">
+            <h3 class="section-title" style="font-size: 1.35rem;">Mejores oportunidades de automatización</h3>
+            <span class="section-kicker">Prioridad alta y media · Con control humano</span>
+          </div>
+          <div class="opps-grid" id="opportunities-grid"></div>
+        </div>
+
+        <!-- C. Propuestas iniciales de agentes IA -->
+        <div>
+          <div class="section-header" style="margin-bottom: var(--space-md);">
+            <h3 class="section-title" style="font-size: 1.35rem;">Propuestas de agentes IA iniciales para construir</h3>
+            <span class="section-kicker">Arquitectura sin código · agents.md + skills/</span>
+          </div>
+          <div class="agents-grid" id="agents-grid"></div>
+        </div>
+
+        <!-- D. Cierre reflexivo final -->
+        <div class="reflection-box">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);">
+            <span class="dossier-pill">Cierre reflexivo</span>
+            <span class="dossier-meta">Llevá el diagnóstico a tu trabajo real</span>
+          </div>
+          <h3 style="margin: 0; font-family: var(--font-headline); font-size: 1.4rem;">¿Qué tarea sigues haciendo manualmente que podrías automatizar con un agente de IA?</h3>
+          <p style="margin: 0; color: var(--on-surface-variant); max-width: 68ch;">Identificar una primera tarea concreta, frecuente y de bajo riesgo es el paso previo para armar tu carpeta de agente (<code>contexto/</code>, <code>skills/</code>, <code>memoria/</code> y <code>proyectos/</code>). Tu respuesta se incluirá en el resumen y el informe descargable.</p>
+
+          <div class="reflection-grid">
+            <div style="display: grid; gap: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="reflection-task">Tu tarea manual candidata</label>
+                <span class="field-hint">Describí qué hacés hoy paso a paso y qué archivos o datos usás.</span>
+                <textarea id="reflection-task" class="textarea-input" placeholder="Ej.: Todos los lunes copio datos de pedidos desde correos a una planilla y redacto confirmaciones uno por uno..." oninput="handleReflectionChange()"></textarea>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--space-md);">
+                <div class="field-group">
+                  <label class="field-label" for="reflection-freq">Frecuencia</label>
+                  <select id="reflection-freq" class="select-input" onchange="handleReflectionChange()">
+                    <option value="Diaria">Diaria</option>
+                    <option value="Semanal" selected>Semanal</option>
+                    <option value="Quincenal / Mensual">Quincenal / Mensual</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="reflection-control">Supervisión humana que mantendrías</label>
+                  <input type="text" id="reflection-control" class="text-input" placeholder="Ej.: Revisar importes antes de enviar" oninput="handleReflectionChange()">
+                </div>
+              </div>
+            </div>
+
+            <div class="reflection-preview">
+              <span class="section-kicker">Semilla de tu primer agente</span>
+              <div id="reflection-preview-body" style="font-size: 0.9rem; color: var(--on-surface-variant);">
+                Escribí arriba una tarea de tu semana para previsualizar el punto de partida de tu próximo agente sin código.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- E. Acciones de exportación y reinicio -->
+        <div class="actions-toolbar">
+          <div class="actions-buttons">
+            <button type="button" class="btn btn-primary" id="btn-copy-report" onclick="copyReportSummary()">Copiar resumen</button>
+            <button type="button" class="btn btn-secondary" id="btn-download-report" onclick="downloadFullReport()">Descargar informe (.txt)</button>
+            <button type="button" class="btn btn-ghost" id="btn-back-eval" onclick="backToEvaluator()">← Revisar situaciones</button>
+            <button type="button" class="btn btn-secondary" id="btn-reset-report" onclick="handleResetClick(this)">Reiniciar diagnóstico</button>
+          </div>
+          <span class="status-pill is-hidden" id="action-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>Proyecto WebinarIA · Encuentro «Creación de Agentes» · Organizado por MoreMkt y AG.</span>
+      <span>Clasificación didáctica orientativa basada en los criterios del seminario (sin garantía técnica automática).</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const PROFILES = {
+      abogado: {
+        id: `abogado`,
+        name: `Abogado/a`,
+        contextLabel: `Estudio jurídico`,
+        tasks: [
+          {
+            id: `ab-1`,
+            domain: `Contratos`,
+            title: `Extracción de fechas, partes y vencimientos desde contratos en PDF`,
+            scenario: `Cada semana recibís entre 10 y 20 contratos firmados en PDF y tenés que leerlos para cargar en una planilla de seguimiento las partes firmantes, el objeto, los montos, las renovaciones automáticas y los plazos de preaviso.`,
+            input: `PDFs de contratos y planilla de registro`,
+            frequency: `Semanal (10–20 documentos)`,
+            output: `Tabla estructurada con alertas de vencimiento`,
+            expected: `alto`,
+            criteria: { rules: `Muy claras`, digital: `100% digital`, repeat: `Muy alta`, human: `Validación final` },
+            reason: `Es una tarea altamente repetitiva con entradas digitales claras (PDFs) y una salida estructurada fija. Las reglas sobre qué campos extraer y cómo marcar datos faltantes se pueden definir con precisión en una Skill.`,
+            agentRole: `El agente lee cada contrato siguiendo una lista de campos obligatorios, completa la tabla y marca en rojo cualquier cláusula ambigua o dato ausente para que vos verifiques antes de guardar.`
+          },
+          {
+            id: `ab-2`,
+            domain: `Litigios y reclamos`,
+            title: `Primer borrador de contestación ante reclamos estandarizados de consumo`,
+            scenario: `Ante reclamos frecuentes con estructura similar, recopilás el relato del cliente, la documentación adjunta y modelos previos del estudio para redactar una primera versión de respuesta que luego ajustás jurídicamente.`,
+            input: `Nota del reclamo, anexos y precedentes internos`,
+            frequency: `2 a 4 veces por semana`,
+            output: `Borrador de escrito con citas a revisar`,
+            expected: `medio`,
+            criteria: { rules: `Parciales`, digital: `Digital`, repeat: `Media-alta`, human: `Criterio jurídico` },
+            reason: `La IA acelera enormemente la estructuración del relato y el formato formal usando tus modelos previos, pero la estrategia procesal, la interpretación probatoria y la verificación de vigencia normativa exigen criterio profesional.`,
+            agentRole: `El agente clasifica el tipo de reclamo, arma el borrador respetando el estilo del estudio y señala qué hechos necesitan prueba adicional, dejando la aprobación legal en tus manos.`
+          },
+          {
+            id: `ab-3`,
+            domain: `Negociación`,
+            title: `Negociación presencial de un acuerdo extrajudicial societario`,
+            scenario: `Participás en una reunión privada con socios enfrentados y sus letrados para destrabar un conflicto con alta carga emocional, evaluando concesiones en tiempo real según el clima de la mesa.`,
+            input: `Dinámica interpersonal y posiciones cambiantes`,
+            frequency: `Puntual según conflicto`,
+            output: `Acuerdo viable y contención de partes`,
+            expected: `bajo`,
+            criteria: { rules: `Abiertas`, digital: `Presencial / verbal`, repeat: `Irrepetible`, human: `Esencial` },
+            reason: `Requiere lectura emocional, empatía, escucha activa, manejo de silencios y toma de decisiones tácticas bajo responsabilidad ética y profesional directa. No puede ni debe delegarse en un agente.`,
+            agentRole: `La IA solo puede asistir antes de la reunión (resumiendo antecedentes o simulando objeciones), pero nunca conducir la negociación humana.`
+          },
+          {
+            id: `ab-4`,
+            domain: `Cumplimiento`,
+            title: `Control formal de requisitos en carpetas previas a presentación`,
+            scenario: `Antes de iniciar un trámite o demanda, revisás manualmente una checklist fija: vigencia del poder, DNI legible, constancia fiscal, coincidencia de domicilios y comprobantes adjuntos.`,
+            input: `Carpeta digital del cliente y checklist`,
+            frequency: `Varias veces por semana`,
+            output: `Informe de faltantes y estado de carpeta`,
+            expected: `alto`,
+            criteria: { rules: `Explícitas`, digital: `Archivos digitales`, repeat: `Alta`, human: `Aprobación de envío` },
+            reason: `Sigue un procedimiento determinista de verificación contra criterios fijos. Es un caso ideal para una Skill de auditoría documental que evite errores por distracción o apuro.`,
+            agentRole: `El agente recorre la carpeta del proyecto, contrasta cada documento con la checklist oficial y entrega un listado claro de ítems aprobados y faltantes sin inventar datos.`
+          },
+          {
+            id: `ab-5`,
+            domain: `Investigación`,
+            title: `Cuadro comparativo de jurisprudencia reciente para un dictamen`,
+            scenario: `Necesitás reunir fallos publicados sobre un criterio específico, resumir los argumentos centrales de cada tribunal y comparar posturas favorables y desfavorables antes de emitir opinión.`,
+            input: `Textos de fallos o fuentes jurídicas verificadas`,
+            frequency: `Semanal o quincenal`,
+            output: `Matriz comparativa de argumentos`,
+            expected: `medio`,
+            criteria: { rules: `Estructurables`, digital: `Digital`, repeat: `Media`, human: `Verificación de fuentes` },
+            reason: `Un agente puede extraer posturas y organizar cuadros comparativos con gran velocidad, pero existe riesgo de sesgo interpretativo o cita inexacta si no se verifican manualmente las fuentes originales y su vigencia.`,
+            agentRole: `El agente procesa únicamente los fallos que le aportás o fuentes verificadas, estructura la matriz comparativa y deja enlaces exactos al párrafo citado para tu validación.`
+          },
+          {
+            id: `ab-6`,
+            domain: `Atención al cliente`,
+            title: `Primera entrevista de contención a un cliente en situación crítica`,
+            scenario: `Recibís por primera vez a una persona atravesando un conflicto familiar o penal sensible que necesita ser escuchada, comprender riesgos reales y construir confianza profesional.`,
+            input: `Relato confidencial y estado emocional`,
+            frequency: `Frecuente pero único`,
+            output: `Vínculo de confianza y encuadre inicial`,
+            expected: `bajo`,
+            criteria: { rules: `Contextuales`, digital: `Confidencial / humana`, repeat: `Baja`, human: `Irremplazable` },
+            reason: `Combina confidencialidad sensible, contención emocional y evaluación ética de riesgos personales. Entregar datos sensibles sin resguardo o automatizar el vínculo destruiría la relación profesional.`,
+            agentRole: `No corresponde automatizar la entrevista; como máximo, luego podés usar notas anonimizadas para ordenar tus próximos pasos internos.`
+          }
+        ],
+        agents: [
+          {
+            name: `Agente Auditor de Contratos y Carpetas`,
+            task: `Extraer datos clave de contratos en PDF y auditar requisitos formales de carpetas de clientes.`,
+            objective: `Reducir la carga manual de lectura repetitiva y prevenir vencimientos u omisiones documentales antes de presentar trámites.`,
+            inputs: `Carpeta del cliente (PDFs de contratos, poderes, comprobantes) + archivo contexto/checklist_formal.md + plantilla de planilla de seguimiento.`,
+            processing: `Activa la Skill "auditar-contrato-y-carpeta": 1) Lee cada documento sin inventar datos; 2) Extrae partes, fechas, montos y preavisos; 3) Verifica ítems de la checklist; 4) Marca explícitamente datos ilegibles o faltantes.`,
+            outputs: `Tabla estructurada (CSV/HTML) lista para planilla de seguimiento + reporte breve de alertas y documentos pendientes.`,
+            human: `El abogado revisa las fechas críticas, valida cláusulas ambiguas y autoriza el envío o la carga definitiva al expediente.`,
+            folder: `agente-estudio-juridico/\n├── agents.md\n├── contexto/ (checklist_formal.md, criterios_estudio.md)\n├── skills/ (auditar-contrato-y-carpeta/SKILL.md)\n├── memoria/ (correcciones_criterios.md)\n└── proyectos/ (01-cliente-lopez/)`
+          },
+          {
+            name: `Agente Asistente de Precedentes y Borradores`,
+            task: `Organizar fallos aportados en matrices comparativas y preparar borradores iniciales de contestaciones estandarizadas.`,
+            objective: `Acelerar la fase de relevamiento y redacción preliminar manteniendo intacto el control jurídico del profesional.`,
+            inputs: `Escrito de reclamo, fallos verificados en PDF y carpeta contexto/modelos_escritos/ con tono y estructura del estudio.`,
+            processing: `Activa la Skill "comparar-fallos-y-borrador": resume hechos, compara argumentos a favor y en contra con cita textual del documento fuente y arma un borrador base con marcadores [CONFIRMAR].`,
+            outputs: `Matriz comparativa de precedentes + borrador editable en formato documento con puntos pendientes señalados.`,
+            human: `Verificación obligatoria de citas, vigencia normativa, estrategia probatoria y firma profesional del escrito.`,
+            folder: `agente-estudio-juridico/\n├── agents.md\n├── contexto/ (modelos_escritos/, guia_estilo_juridico.md)\n├── skills/ (comparar-fallos-y-borrador/SKILL.md)\n├── memoria/ (criterios_procesales.md)\n└── proyectos/ (02-reclamo-consumo/)`
+          }
+        ]
+      },
+
+      disenador: {
+        id: `disenador`,
+        name: `Diseñador/a`,
+        contextLabel: `Estudio creativo`,
+        tasks: [
+          {
+            id: `di-1`,
+            domain: `Catálogos y marca`,
+            title: `Adaptación de fichas de producto al manual de estilo y formato de catálogo`,
+            scenario: `Un cliente te envía una planilla con 80 productos nuevos (medidas, materiales, códigos y precios) y debés redactar y maquetar cada ficha siguiendo estrictamente la guía de voz, jerarquía tipográfica y estructura de su catálogo.`,
+            input: `Planilla Excel/CSV y manual de marca`,
+            frequency: `Semanal / por lanzamiento`,
+            output: `Fichas listas para maquetar en formato uniforme`,
+            expected: `alto`,
+            criteria: { rules: `Muy claras`, digital: `100% digital`, repeat: `Muy alta`, human: `Control visual final` },
+            reason: `Combina datos estructurados de entrada con reglas fijas de estilo y formato. Si guardás la identidad y reglas de redacción en una Skill de diseño, el agente aplica siempre el mismo criterio sin desviarse.`,
+            agentRole: `El agente toma cada fila de la planilla, aplica las reglas de longitud, tono y nomenclatura de la Skill de marca y entrega las fichas listas para volcar al layout.`
+          },
+          {
+            id: `di-2`,
+            domain: `Ideación`,
+            title: `Exploración inicial de variantes de layout y propuestas conceptuales`,
+            scenario: `A partir del brief de un cliente nuevo, generás distintas opciones esquemáticas de composición, paletas tentativas y líneas de mensaje para testear direcciones posibles antes de diseñar en detalle.`,
+            input: `Brief escrito y referentes del cliente`,
+            frequency: `Al inicio de cada proyecto`,
+            output: `3 a 4 rutas conceptuales para curaduría`,
+            expected: `medio`,
+            criteria: { rules: `Flexibles`, digital: `Digital`, repeat: `Media`, human: `Curaduría estética` },
+            reason: `La IA funciona muy bien para abrir abanicos de variantes rápidas y estructurar propuestas iniciales, pero carece de sensibilidad situada para decidir cuál resuelve mejor el problema comunicacional de la marca.`,
+            agentRole: `El agente sintetiza el brief, propone alternativas estructuradas según restricciones técnicas y deja que el diseñador seleccione, mezcle y refine el concepto.`
+          },
+          {
+            id: `di-3`,
+            domain: `Relación con clientes`,
+            title: `Sesión en vivo de feedback con un cliente indeciso`,
+            scenario: `Presentás una propuesta y el cliente responde con sensaciones ambiguas ("me gusta, pero lo siento un poco frío y quiero que impacte más"). Debés traducir ese malestar en acuerdos de diseño concretos sin perder el rumbo del proyecto.`,
+            input: `Conversación en vivo y gestos del cliente`,
+            frequency: `En cada etapa de revisión`,
+            output: `Acuerdos creativos claros y alineados`,
+            expected: `bajo`,
+            criteria: { rules: `Subjetivas`, digital: `Interpersonal`, repeat: `Única cada vez`, human: `Esencial` },
+            reason: `Interpretar expectativas emocionales, negociar límites creativos y guiar con criterio profesional una conversación tensa o confusa es puramente humano.`,
+            agentRole: `Después de la reunión podés pasarle tus notas al agente para redactar la minuta de cambios, pero la conducción de la sesión es 100% tuya.`
+          },
+          {
+            id: `di-4`,
+            domain: `Control de calidad`,
+            title: `Auditoría de entregables, nomenclatura y accesibilidad previa a exportación`,
+            scenario: `Antes de entregar piezas web o editoriales, revisás manualmente nombres de archivos, jerarquías de encabezados, contraste mínimo de textos alternativos y presencia de todos los formatos acordados.`,
+            input: `Lista de archivos y especificaciones técnicas`,
+            frequency: `En cada entrega`,
+            output: `Checklist de control aprobada y reporte de desvíos`,
+            expected: `alto`,
+            criteria: { rules: `Objetivas`, digital: `Digital`, repeat: `Alta`, human: `Revisión ocular` },
+            reason: `Las reglas de nomenclatura, completitud de piezas y parámetros medibles (como ratios de contraste o textos faltantes) son objetivas y verificables automáticamente.`,
+            agentRole: `El agente ejecuta una Skill de auditoría pre-entrega, verifica nombres, textos y requisitos obligatorios, y lista cualquier inconsistencia antes de que envíes la carpeta.`
+          },
+          {
+            id: `di-5`,
+            domain: `Gestión comercial`,
+            title: `Armado de presupuestos de diseño desde notas de reunión y tarifario`,
+            scenario: `Luego de una llamada inicial, convertís tus notas sueltas en una propuesta comercial con alcance por etapas, entregables incluidos, cantidad de rondas de cambios y honorarios según el tarifario del estudio.`,
+            input: `Notas de llamada + tarifario del estudio`,
+            frequency: `Semanal`,
+            output: `Propuesta comercial y cronograma tentativo`,
+            expected: `medio`,
+            criteria: { rules: `Estructurables`, digital: `Digital`, repeat: `Media-alta`, human: `Estimación de esfuerzo` },
+            reason: `Estructurar el documento y aplicar tarifas base es muy automatizable (como vimos en el caso de estudio del seminario), pero ajustar márgenes según la complejidad real del cliente requiere juicio del diseñador.`,
+            agentRole: `El agente lee las notas, pregunta si falta definir rondas o formatos, arma el presupuesto por rubros usando el tarifario y espera tu ajuste final de horas.`
+          },
+          {
+            id: `di-6`,
+            domain: `Dirección de arte`,
+            title: `Creación de identidad visual original para una marca emergente sin referentes`,
+            scenario: `Un proyecto cultural nuevo busca un sistema simbólico propio que exprese su historia local, su postura crítica y una estética memorable que lo diferencie de todo lo existente.`,
+            input: `Historia cultural, intuición e investigación sensible`,
+            frequency: `Ocasional`,
+            output: `Sistema visual original y auténtico`,
+            expected: `bajo`,
+            criteria: { rules: `Abiertas`, digital: `Conceptual`, repeat: `Baja`, human: `Creatividad situada` },
+            reason: `La originalidad simbólica, la intención artística y la lectura cultural profunda nacen del criterio autoral humano; delegarlo en patrones estadísticos tiende a generar soluciones genéricas.`,
+            agentRole: `La IA puede ayudar a ordenar información de contexto, pero la concepción del sistema visual debe permanecer en manos del diseñador.`
+          }
+        ],
+        agents: [
+          {
+            name: `Agente Guardián de Marca y Entregables`,
+            task: `Adaptar fichas de catálogo a las reglas de marca y auditar listas de control antes de exportar.`,
+            objective: `Eliminar trabajo mecánico de formateo repetitivo y garantizar consistencia visual y documental en cada entrega.`,
+            inputs: `Planillas de producto, carpeta de entregables y archivos contexto/manual_marca.md + contexto/checklist_entrega.md.`,
+            processing: `Activa la Skill "formatear-y-auditar-entrega": normaliza textos según tono y límites de caracteres, verifica nomenclatura de archivos y detecta campos o variantes faltantes.`,
+            outputs: `Archivo estructurado de fichas listas para maquetación + reporte de control pre-entrega con alertas.`,
+            human: `El diseñador revisa la armonía visual final en pantalla y aprueba el envío al cliente.`,
+            folder: `agente-estudio-diseno/\n├── agents.md\n├── contexto/ (manual_marca.md, checklist_entrega.md)\n├── skills/ (formatear-y-auditar-entrega/SKILL.md)\n├── memoria/ (preferencias_clientes.md)\n└── proyectos/ (01-catalogo-otono/)`
+          },
+          {
+            name: `Agente Presupuestador Creativo`,
+            task: `Transformar notas de reunión inicial en propuestas de alcance y presupuesto por etapas.`,
+            objective: `Responder propuestas comerciales en minutos sin olvidar exclusiones clave ni rondas de revisión.`,
+            inputs: `Notas de reunión en proyectos/ + contexto/tarifario_estudio.csv + contexto/condiciones_comerciales.md.`,
+            processing: `Activa la Skill "presupuestar-diseno": desglosa entregables por etapa, calcula honorarios base según tarifario y pregunta datos faltantes antes de cerrar.`,
+            outputs: `Propuesta comercial en HTML/documento lista para revisar, con alcance, plazos, exclusiones y precio.`,
+            human: `El diseñador ajusta la estimación de complejidad y decide descuentos o condiciones comerciales antes de enviar.`,
+            folder: `agente-estudio-diseno/\n├── agents.md\n├── contexto/ (tarifario_estudio.csv, condiciones_comerciales.md)\n├── skills/ (presupuestar-diseno/SKILL.md)\n├── memoria/ (ajustes_presupuestos.md)\n└── proyectos/ (02-rebranding-cafe/)`
+          }
+        ]
+      },
+
+      pm: {
+        id: `pm`,
+        name: `Project Manager`,
+        contextLabel: `Gestión de proyectos`,
+        tasks: [
+          {
+            id: `pm-1`,
+            domain: `Seguimiento`,
+            title: `Conversión de notas de reunión en tabla de acuerdos, responsables y fechas`,
+            scenario: `Después de cada reunión semanal de seguimiento, pasás tus notas desordenadas a una tabla formal con tarea acordada, responsable asignado, fecha límite y estado, asegurándote de no inventar compromisos que no se definieron.`,
+            input: `Notas crudas o transcripción de reunión`,
+            frequency: `Varias veces por semana`,
+            output: `Tabla de acuerdos y lista de próximos pasos`,
+            expected: `alto`,
+            criteria: { rules: `Muy claras`, digital: `100% digital`, repeat: `Muy alta`, human: `Validación rápida` },
+            reason: `Es uno de los casos de mayor retorno inmediato: el formato de salida es fijo, la entrada es texto digital y la regla "si falta responsable o fecha, marcar como No informado" evita alucinaciones.`,
+            agentRole: `El agente procesa las notas con una Skill específica, agrupa decisiones y tareas en 4 columnas y señala explícitamente qué acuerdos quedaron sin responsable.`
+          },
+          {
+            id: `pm-2`,
+            domain: `Reportes`,
+            title: `Detección de desvíos de cronograma y redacción de informe semanal a dirección`,
+            scenario: `Cruzás el tablero de tareas completadas con los hitos comprometidos para detectar atrasos, analizar riesgos emergentes y redactar un informe ejecutivo semanal para gerencia.`,
+            input: `Exportación de tablero de tareas y cronograma base`,
+            frequency: `Semanal`,
+            output: `Reporte ejecutivo con semáforo de riesgos`,
+            expected: `medio`,
+            criteria: { rules: `Parciales`, digital: `Digital`, repeat: `Alta`, human: `Criterio de escalamiento` },
+            reason: `El cruce de fechas y la síntesis de métricas son automatizables, pero interpretar las causas reales de un atraso, cuidar la lectura política con dirección y decidir qué escalar requiere criterio del PM.`,
+            agentRole: `El agente calcula desvíos, genera el borrador del reporte y destaca los hitos comprometidos para que vos agregues el contexto operativo y apruebes el tono.`
+          },
+          {
+            id: `pm-3`,
+            domain: `Liderazgo`,
+            title: `Mediación en un conflicto interpersonal entre equipo técnico y comercial`,
+            scenario: `Dos líderes de área están enfrentados por prioridades incompatibles y desgaste acumulado. Debés conducir una reunión difícil para reconstruir confianza y destrabar la colaboración.`,
+            input: `Tensiones humanas y dinámicas de equipo`,
+            frequency: `Situacional`,
+            output: `Compromiso real y clima de trabajo recuperado`,
+            expected: `bajo`,
+            criteria: { rules: `Abiertas`, digital: `Humana / relacional`, repeat: `Baja`, human: `Esencial` },
+            reason: `La mediación requiere inteligencia emocional, escucha empática, autoridad legítima y lectura del contexto organizacional. Ningún agente puede reemplazar ese vínculo.`,
+            agentRole: `No es automatizable; la IA no participa en la mediación ni en decisiones sensibles sobre personas.`
+          },
+          {
+            id: `pm-4`,
+            domain: `Operaciones`,
+            title: `Clasificación y enrutamiento inicial de solicitudes o tickets entrantes`,
+            scenario: `Cada día llegan pedidos de distintas áreas mediante un formulario. Los leés para clasificarlos por tipo de requerimiento, prioridad y equipo receptor según una tabla de reglas internas.`,
+            input: `Formularios o correos de solicitud estructurados`,
+            frequency: `Diaria`,
+            output: `Ticket etiquetado y resumen para asignación`,
+            expected: `alto`,
+            criteria: { rules: `Explícitas`, digital: `Digital`, repeat: `Muy alta`, human: `Excepciones` },
+            reason: `Cuenta con disparador claro, entradas digitales y reglas explícitas de clasificación. Un agente puede clasificar, verificar campos completos y preparar la derivación para aprobación rápida.`,
+            agentRole: `El agente aplica la matriz de prioridades, detecta solicitudes incompletas y prepara la ficha de derivación sin ejecutar cambios críticos sin permiso.`
+          },
+          {
+            id: `pm-5`,
+            domain: `Compras y terceros`,
+            title: `Comparación técnica y económica de propuestas de cuatro proveedores`,
+            scenario: `Recibís cuatro presupuestos en PDF con formatos distintos y necesitás volcarlos a una única matriz comparativa de costos, plazos, garantías, exclusiones y condiciones de pago.`,
+            input: `PDFs heterogéneos de proveedores + criterios de evaluación`,
+            frequency: `Por licitación o contratación`,
+            output: `Matriz comparativa ponderada`,
+            expected: `medio`,
+            criteria: { rules: `Estructurables`, digital: `Digital`, repeat: `Media`, human: `Validación y decisión` },
+            reason: `Estandarizar formatos heterogéneos ahorra horas, pero los proveedores suelen ocultar exclusiones en letra chica; la validación humana y la elección final deben ser del PM.`,
+            agentRole: `El agente extrae los rubros comparables, marca dónde faltan datos en alguno de los PDFs y arma la tabla para que vos evalúes riesgos y decidas.`
+          },
+          {
+            id: `pm-6`,
+            domain: `Estrategia`,
+            title: `Recorte de alcance y renegociación estratégica ante crisis presupuestaria`,
+            scenario: `A mitad del proyecto se reduce el presupuesto un 30%. Debés negociar con el sponsor qué objetivos del negocio se sacrifican asumiendo el impacto comercial.`,
+            input: `Contexto de negocio y trade-offs estratégicos`,
+            frequency: `Excepcional`,
+            output: `Nuevo acuerdo estratégico de alcance`,
+            expected: `bajo`,
+            criteria: { rules: `Inciertas`, digital: `Estratégica`, repeat: `Muy baja`, human: `Responsabilidad ejecutiva` },
+            reason: `Implica asumir responsabilidad ejecutiva sobre prioridades de negocio, reputación y acuerdos políticos con sponsors. La IA puede simular escenarios numéricos, pero la decisión es indelegable.`,
+            agentRole: `Solo como apoyo analítico previo para ordenar opciones; la negociación y definición de alcance son humanas.`
+          }
+        ],
+        agents: [
+          {
+            name: `Agente Gestor de Minutas y Acciones`,
+            task: `Convertir notas de reuniones en tablas de acuerdos, responsables, fechas y estado sin inventar compromisos.`,
+            objective: `Estandarizar el seguimiento post-reunión en menos de dos minutos con trazabilidad clara entre encuentros.`,
+            inputs: `Notas o minuta cruda en proyectos/ + contexto/glosario_areas.md y lista oficial de integrantes del equipo.`,
+            processing: `Activa la Skill "minuta-a-acciones": extrae decisiones aprobadas, lista tareas con columnas fijas y escribe "No informado" si falta responsable o fecha.`,
+            outputs: `Tabla Markdown/HTML de acciones + resumen ejecutivo listo para compartir con el equipo.`,
+            human: `El PM confirma que las prioridades reflejan lo conversado y aprueba el envío del acta.`,
+            folder: `agente-project-manager/\n├── agents.md\n├── contexto/ (glosario_areas.md, equipo_roles.md)\n├── skills/ (minuta-a-acciones/SKILL.md)\n├── memoria/ (decisiones_vigentes.md)\n└── proyectos/ (01-sprint-semanal/)`
+          },
+          {
+            name: `Agente Clasificador de Solicitudes y Proveedores`,
+            task: `Clasificar requerimientos entrantes según reglas de prioridad y consolidar presupuestos de terceros en matrices comparativas.`,
+            objective: `Evitar cuellos de botella en el triage diario y acelerar el análisis preliminar de contrataciones.`,
+            inputs: `Formularios entrantes o PDFs de proveedores + contexto/matriz_prioridades.md.`,
+            processing: `Activa la Skill "triage-y-comparativa": verifica campos obligatorios, asigna categoría sugerida o arma tabla comparativa marcando exclusiones.`,
+            outputs: `Cola priorizada de solicitudes para aprobación o matriz comparativa de proveedores.`,
+            human: `Aprobación explícita antes de asignar tickets críticos o seleccionar un proveedor.`,
+            folder: `agente-project-manager/\n├── agents.md\n├── contexto/ (matriz_prioridades.md, criterios_compras.md)\n├── skills/ (triage-y-comparativa/SKILL.md)\n├── memoria/ (excepciones_triage.md)\n└── proyectos/ (02-licitacion-q3/)`
+          }
+        ]
+      },
+
+      programador: {
+        id: `programador`,
+        name: `Programador/a`,
+        contextLabel: `Desarrollo de software`,
+        tasks: [
+          {
+            id: `pr-1`,
+            domain: `Calidad de código`,
+            title: `Generación de pruebas unitarias y documentación de módulos estables`,
+            scenario: `Cada vez que cerrás funciones utilitarias o endpoints estables, debés escribir casos de prueba repetitivos (casos borde, nulos, formatos) y documentación siguiendo la convención exacta del repositorio.`,
+            input: `Código fuente y guía de estilo de tests`,
+            frequency: `Diaria`,
+            output: `Suite de tests unitarios y docstrings`,
+            expected: `alto`,
+            criteria: { rules: `Muy claras`, digital: `100% digital`, repeat: `Muy alta`, human: `Ejecución y revisión` },
+            reason: `Las convenciones de testing y documentación están codificadas en el repositorio, el contexto es puramente digital y el resultado puede verificarse objetivamente corriendo la suite de pruebas.`,
+            agentRole: `El agente lee el módulo y la Skill de testing del proyecto, genera casos positivos y de borde, y ejecuta el linter/tests para entregarte código verificado.`
+          },
+          {
+            id: `pr-2`,
+            domain: `Revisión técnica`,
+            title: `Pre-revisión de Pull Requests para detectar deuda técnica y patrones inseguros`,
+            scenario: `Antes de revisar manualmente los PRs del equipo, necesitás una primera pasada que detecte funciones sin manejo de errores, variables duplicadas o desvíos respecto a la guía de arquitectura.`,
+            input: `Diff del Pull Request y reglas del repo`,
+            frequency: `Diaria`,
+            output: `Lista priorizada de observaciones técnicas`,
+            expected: `medio`,
+            criteria: { rules: `Estructurables`, digital: `Digital`, repeat: `Alta`, human: `Criterio arquitectónico` },
+            reason: `Un agente detecta patrones repetitivos de forma muy veloz, pero puede generar falsos positivos o no captar implicancias de negocio que solo conoce el desarrollador responsable.`,
+            agentRole: `El agente comenta hallazgos objetivos como pre-filtro, dejando la aprobación del merge y las decisiones de diseño en manos del revisor humano.`
+          },
+          {
+            id: `pr-3`,
+            domain: `Arquitectura`,
+            title: `Diseño de arquitectura crítica de seguridad y modelo de datos ante requisitos ambiguos`,
+            scenario: `Debés entrevistar a áreas con objetivos contrapuestos para definir desde cero el modelo de datos, permisos y trazabilidad legal de un sistema financiero regulado.`,
+            input: `Requisitos ambiguos y restricciones regulatorias`,
+            frequency: `Al inicio de sistemas críticos`,
+            output: `Arquitectura validada y compromiso técnico`,
+            expected: `bajo`,
+            criteria: { rules: `Abiertas`, digital: `Sistémica / humana`, repeat: `Baja`, human: `Responsabilidad crítica` },
+            reason: `Exige negociar ambigüedades con stakeholders, ponderar trade-offs de seguridad y asumir responsabilidad legal y operativa a largo plazo.`,
+            agentRole: `Puede ayudar a documentar decisiones ya tomadas, pero no definir la arquitectura crítica ni negociar requisitos ambiguos.`
+          },
+          {
+            id: `pr-4`,
+            domain: `Datos y scripts`,
+            title: `Limpieza, normalización y cruce de archivos CSV/JSON heterogéneos y logs`,
+            scenario: `Semanalmente recibís exportaciones de distintos sistemas con formatos de fechas mezclados y campos sucios que debés normalizar antes de importar.`,
+            input: `Archivos CSV/JSON/logs + esquema destino`,
+            frequency: `Semanal`,
+            output: `Script determinista y datos normalizados`,
+            expected: `alto`,
+            criteria: { rules: `Deterministas`, digital: `100% digital`, repeat: `Alta`, human: `Validación de muestra` },
+            reason: `Como destacan las guías de Skills, cuando una operación requiere conteo o transformación exacta conviene usar un script determinista en scripts/ para evitar errores de cálculo del modelo.`,
+            agentRole: `El agente ejecuta o adapta un script validado en Python/JS dentro de la Skill, procesa los archivos y entrega el reporte de registros limpiados.`
+          },
+          {
+            id: `pr-5`,
+            domain: `Evaluación tecnológica`,
+            title: `Comparativa técnica de librerías o APIs para una nueva integración`,
+            scenario: `Necesitás relevar tres posibles proveedores de API comparando límites de uso, licencias open-source, costos, documentación de SDK y madurez antes de elegir uno.`,
+            input: `Documentación técnica y criterios del equipo`,
+            frequency: `Mensual / por módulo`,
+            output: `Tabla técnica de decisión y riesgos`,
+            expected: `medio`,
+            criteria: { rules: `Criterios claros`, digital: `Digital`, repeat: `Media`, human: `Prueba de concepto` },
+            reason: `La IA sintetiza documentación rápidamente, pero los planes, versiones y comportamientos reales de una API cambian con frecuencia y deben comprobarse en código real.`,
+            agentRole: `El agente organiza la comparativa con fuentes fechadas y señala qué puntos deben validarse con una prueba técnica antes de decidir.`
+          },
+          {
+            id: `pr-6`,
+            domain: `Equipo`,
+            title: `Sesión 1 a 1 de mentoría y acompañamiento a un desarrollador junior bloqueado`,
+            scenario: `Un integrante del equipo atraviesa frustración técnica y caída de confianza; necesitás escucharlo, detectar qué lo traba y acordar un plan de crecimiento realista.`,
+            input: `Conversación empática y contexto personal`,
+            frequency: `Quincenal`,
+            output: `Claridad, confianza y plan de desarrollo`,
+            expected: `bajo`,
+            criteria: { rules: `No existen`, digital: `Humana`, repeat: `Única`, human: `Esencial` },
+            reason: `La mentoría, la contención y el desarrollo profesional dependen de la empatía y la presencia humana genuina.`,
+            agentRole: `Tarea 100% humana; no debe automatizarse.`
+          }
+        ],
+        agents: [
+          {
+            name: `Agente QA y Normalizador Determinista`,
+            task: `Generar pruebas unitarias según convenciones del repo y normalizar exportaciones CSV/JSON con scripts dedicados.`,
+            objective: `Aumentar cobertura de pruebas y eliminar horas de limpieza manual de datos sin introducir errores de cálculo.`,
+            inputs: `Módulos de código o archivos crudos + contexto/guia_estilo_tests.md y esquema JSON esperado.`,
+            processing: `Activa la Skill "tests-y-normalizacion": lee el archivo fuente, aplica plantillas de test o ejecuta un script determinista en scripts/ y verifica que no queden valores sin mapear.`,
+            outputs: `Archivos de pruebas unitarias listos para correr + dataset normalizado y log de validaciones.`,
+            human: `El programador ejecuta la suite en su entorno, revisa casos borde de negocio y aprueba el commit.`,
+            folder: `agente-dev-equipo/\n├── agents.md\n├── contexto/ (guia_estilo_tests.md, esquema_datos.json)\n├── skills/ (tests-y-normalizacion/SKILL.md + scripts/)\n├── memoria/ (patrones_errores.md)\n└── proyectos/ (01-modulo-facturacion/)`
+          },
+          {
+            name: `Agente Pre-Revisor de Pull Requests`,
+            task: `Realizar una primera lectura estructurada de Pull Requests frente a reglas internas de calidad y seguridad.`,
+            objective: `Ahorrar tiempo de revisión mecánica al tech lead para que pueda concentrarse en la arquitectura y la lógica de negocio.`,
+            inputs: `Diff del PR + contexto/reglas_arquitectura.md + memoria de errores recurrentes del equipo.`,
+            processing: `Activa la Skill "pre-review-pr": inspecciona cambios en busca de secretos expuestos, falta de validaciones o desvíos de convención, ordenando hallazgos por severidad.`,
+            outputs: `Checklist de revisión preliminar con archivo, línea y sugerencia concreta.`,
+            human: `El revisor humano evalúa cada sugerencia, descarta falsos positivos y decide la aprobación del merge.`,
+            folder: `agente-dev-equipo/\n├── agents.md\n├── contexto/ (reglas_arquitectura.md)\n├── skills/ (pre-review-pr/SKILL.md)\n├── memoria/ (hallazgos_frecuentes.md)\n└── proyectos/ (02-pr-integracion-pagos/)`
+          }
+        ]
+      },
+
+      emprendedor: {
+        id: `emprendedor`,
+        name: `Emprendedor/a`,
+        contextLabel: `PyME y negocio propio`,
+        tasks: [
+          {
+            id: `em-1`,
+            domain: `Presupuestos`,
+            title: `Armado de presupuestos a medida desde pedido de cliente, catálogo y tarifario`,
+            scenario: `Cada semana recibís pedidos de clientes (notas, medidas o requerimientos) y armás presupuestos detallados por rubros usando tu catálogo de acabados, lista de tarifas vigente y condiciones de la empresa.`,
+            input: `Pedido del cliente + Excel de tarifas y catálogo`,
+            frequency: `Varias veces por semana`,
+            output: `Presupuesto estructurado listo para revisar y enviar`,
+            expected: `alto`,
+            criteria: { rules: `Muy claras`, digital: `100% digital`, repeat: `Muy alta`, human: `Validación comercial` },
+            reason: `Es el caso emblemático visto en WebinarIA: separando el contexto fijo de la empresa (contexto/) y el procedimiento en una Skill (skills/), cualquier pedido nuevo en proyectos/ genera presupuestos consistentes en minutos.`,
+            agentRole: `El agente lee agents.md, pregunta si falta algún dato en vez de inventarlo, aplica tu estructura por rubros y genera el presupuesto en formato tabla/documento para tu visto bueno.`
+          },
+          {
+            id: `em-2`,
+            domain: `Atención al cliente`,
+            title: `Clasificación de consultas frecuentes y preparación de borradores de respuesta`,
+            scenario: `Recibís decenas de mensajes por correo o mensajería con dudas sobre horarios, envíos, cambios y reclamos. Querés agruparlos por tema y tener borradores cordiales listos para revisar antes de contestar.`,
+            input: `Consultas entrantes + guía de tono y preguntas frecuentes`,
+            frequency: `Diaria`,
+            output: `Consultas priorizadas y borradores para aprobar`,
+            expected: `medio`,
+            criteria: { rules: `Estructurables`, digital: `Digital`, repeat: `Muy alta`, human: `Aprobación de envío` },
+            reason: `La clasificación y el borrador inicial se automatizan muy bien con una Skill de voz y estilo, pero los reclamos sensibles, excepciones o promesas comerciales requieren aprobación humana antes de salir.`,
+            agentRole: `El agente clasifica urgencias, redacta borradores con tu tono real (sin palabras robóticas) y deja marcado qué dato tenés que confirmar antes de enviar.`
+          },
+          {
+            id: `em-3`,
+            domain: `Alianzas y capital`,
+            title: `Negociación estratégica con un potencial socio o inversor clave`,
+            scenario: `Te reunís para definir participación en el negocio, visión a cinco años, reglas de salida y acuerdos de confianza mutua que marcarán el futuro de tu empresa.`,
+            input: `Visión personal, intuición y relación de confianza`,
+            frequency: `Puntual y decisiva`,
+            output: `Alianza estratégica acordada`,
+            expected: `bajo`,
+            criteria: { rules: `Abiertas`, digital: `Interpersonal`, repeat: `Irrepetible`, human: `Indelegable` },
+            reason: `Involucra visión fundacional, asunción de riesgo personal y lectura de valores compartidos con otra persona. No se delega en un sistema automático.`,
+            agentRole: `Podés pedirle al agente que resuma tus propios números antes de la reunión, pero la conversación y el acuerdo son 100% tuyos.`
+          },
+          {
+            id: `em-4`,
+            domain: `Rutina operativa`,
+            title: `Resumen semanal de novedades del sector y tablero de pendientes`,
+            scenario: `Todos los lunes revisás fuentes elegidas de tu rubro para detectar cambios relevantes y ordenás tus tareas pendientes de la semana según prioridad operativa.`,
+            input: `Notas, lista de tareas y fuentes seleccionadas`,
+            frequency: `Semanal (todos los lunes)`,
+            output: `Resumen ejecutivo semanal en 5 puntos y prioridades`,
+            expected: `alto`,
+            criteria: { rules: `Claras`, digital: `Digital`, repeat: `Alta (semanal)`, human: `Revisión de foco` },
+            reason: `Es una tarea de bajo riesgo, frecuencia fija y formato predecible. Incluso puede apoyarse en tareas programadas o ejecutarse en un solo paso al abrir tu espacio de trabajo.`,
+            agentRole: `El agente resume las novedades con fuentes verificadas y organiza tus pendientes semanales en una vista clara para arrancar la semana.`
+          },
+          {
+            id: `em-5`,
+            domain: `Finanzas y ventas`,
+            title: `Análisis mensual de planilla de ventas y detección de errores de carga`,
+            scenario: `Al cierre del mes bajás el Excel de facturación para calcular variación mensual, detectar los productos más vendidos y encontrar filas con datos incompletos o duplicados.`,
+            input: `Planilla CSV/Excel de ventas mensuales`,
+            frequency: `Mensual`,
+            output: `Tabla de indicadores y alertas de registros incompletos`,
+            expected: `medio`,
+            criteria: { rules: `Claras`, digital: `Digital`, repeat: `Media (mensual)`, human: `Verificación de cifras` },
+            reason: `La IA detecta patrones y anomalías con rapidez, pero como advierten las guías del seminario, nunca hay que asumir que un total o conclusión es correcto sin comprobar fórmulas y cifras críticas.`,
+            agentRole: `El agente procesa la planilla, señala registros incompletos y prepara un informe preliminar para que valides los números reales y decidas acciones comerciales.`
+          },
+          {
+            id: `em-6`,
+            domain: `Identidad`,
+            title: `Definición del propósito, diferenciación y límites éticos del negocio`,
+            scenario: `Definís qué hace única a tu propuesta frente a competidores y qué tipos de clientes o prácticas comerciales decidís rechazar aunque sean rentables a corto plazo.`,
+            input: `Valores del fundador e identidad del proyecto`,
+            frequency: `Fundacional / anual`,
+            output: `Manifiesto de posicionamiento y criterios propios`,
+            expected: `bajo`,
+            criteria: { rules: `Valóricas`, digital: `Reflexiva`, repeat: `Muy baja`, human: `Identitaria` },
+            reason: `Un agente necesita recibir tu ADN de negocio como contexto; no puede inventar por vos qué valores defendés ni cuál es tu propósito emprendedor.`,
+            agentRole: `Una vez que vos definís esas reglas, las guardás en contexto_negocio.md para que el agente las respete siempre.`
+          }
+        ],
+        agents: [
+          {
+            name: `Agente Presupuestador de Proyectos`,
+            task: `Elaborar presupuestos detallados por rubros cruzando pedidos de clientes con tarifas y catálogos vigentes.`,
+            objective: `Pasar de horas de armado manual a propuestas consistentes en minutos, aprendiendo de cada corrección en memoria/.`,
+            inputs: `Carpeta del cliente en proyectos/ (encargo, medidas) + contexto/tarifas.xlsx + contexto/catalogo_acabados.xlsx + contexto/tono_cliente.md.`,
+            processing: `Activa la Skill "crear-presupuestos": verifica si faltan datos (pregunta antes de inventar), agrupa por rubros, incluye suministro y colocación según tus reglas y guarda nuevos criterios en memoria/.`,
+            outputs: `Presupuesto detallado en formato tabla/HTML y archivo estructurado listo para revisión comercial.`,
+            human: `El emprendedor verifica márgenes, confirma supuestos marcados y autoriza el envío al cliente.`,
+            folder: `agente-mi-empresa/\n├── agents.md\n├── contexto/ (tarifas.xlsx, catalogo.xlsx, tono_cliente.md)\n├── skills/ (crear-presupuestos/SKILL.md)\n├── memoria/ (criterios_aprendidos.md)\n└── proyectos/ (01-cliente-garcia/)`
+          },
+          {
+            name: `Agente Copiloto de Consultas y Rutina Semanal`,
+            task: `Clasificar consultas entrantes con borradores en tu voz real y generar el resumen operativo de los lunes.`,
+            objective: `Sostener una atención rápida y humana sin perder control sobre mensajes sensibles ni empezar cada semana desde cero.`,
+            inputs: `Consultas de clientes + contexto/mi_voz_y_estilo.md (con lista de palabras prohibidas) + planilla de pendientes.`,
+            processing: `Activa las Skills "responder-consultas" y "resumen-semanal": clasifica por urgencia, redacta borradores con tu tono natural y señala exactamente qué datos requieren confirmación.`,
+            outputs: `Bandeja ordenada de borradores con alertas + tablero semanal de prioridades.`,
+            human: `Ningún correo o mensaje se envía automáticamente sin lectura y aprobación previa del dueño del negocio.`,
+            folder: `agente-mi-empresa/\n├── agents.md\n├── contexto/ (mi_voz_y_estilo.md, preguntas_frecuentes.md)\n├── skills/ (responder-consultas/SKILL.md, resumen-semanal/SKILL.md)\n├── memoria/ (casos_especiales.md)\n└── proyectos/ (rutina-lunes/)`
+          }
+        ]
+      }
+    };
+
+    const LEVEL_LABELS = {
+      alto: `Potencial Alto`,
+      medio: `Potencial Medio`,
+      bajo: `Potencial Bajo`
+    };
+
+    let appState = {
+      stage: `profile`, // 'profile' | 'eval' | 'report'
+      selectedProfile: null,
+      currentTaskIdx: 0,
+      answers: {}, // { [taskId]: 'alto' | 'medio' | 'bajo' }
+      reflectionTask: ``,
+      reflectionFreq: `Semanal`,
+      reflectionControl: ``
+    };
+
+    function getEl(id) {
+      return document.getElementById(id);
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Graceful fallback when previewed outside host
+        }
+      }
+    }
+
+    function updateStepperUI() {
+      const s1 = getEl(`step-ind-1`);
+      const s2 = getEl(`step-ind-2`);
+      const s3 = getEl(`step-ind-3`);
+      const resetHeaderBtn = getEl(`btn-header-reset`);
+
+      if (!s1 || !s2 || !s3) return;
+
+      s1.className = `stepper-item`;
+      s2.className = `stepper-item`;
+      s3.className = `stepper-item`;
+
+      if (appState.stage === `profile`) {
+        s1.classList.add(`is-active`);
+      } else if (appState.stage === `eval`) {
+        s1.classList.add(`is-done`);
+        s2.classList.add(`is-active`);
+      } else {
+        s1.classList.add(`is-done`);
+        s2.classList.add(`is-done`);
+        s3.classList.add(`is-active`);
+      }
+
+      if (resetHeaderBtn) {
+        if (appState.selectedProfile || Object.keys(appState.answers).length > 0) {
+          resetHeaderBtn.classList.remove(`is-hidden`);
+        } else {
+          resetHeaderBtn.classList.add(`is-hidden`);
+        }
+        resetHeaderBtn.dataset.armed = `false`;
+        resetHeaderBtn.textContent = `Reiniciar`;
+        resetHeaderBtn.classList.remove(`btn-danger-arm`);
+      }
+    }
+
+    function showStage(stageName) {
+      appState.stage = stageName;
+      const p1 = getEl(`stage-profile`);
+      const p2 = getEl(`stage-evaluator`);
+      const p3 = getEl(`stage-report`);
+      if (p1) p1.classList.toggle(`is-hidden`, stageName !== `profile`);
+      if (p2) p2.classList.toggle(`is-hidden`, stageName !== `eval`);
+      if (p3) p3.classList.toggle(`is-hidden`, stageName !== `report`);
+      updateStepperUI();
+    }
+
+    function renderProfileSelectionUI() {
+      const keys = Object.keys(PROFILES);
+      keys.forEach((k) => {
+        const btn = getEl(`prof-btn-` + k);
+        if (btn) {
+          btn.classList.toggle(`is-selected`, appState.selectedProfile === k);
+          btn.setAttribute(`aria-pressed`, appState.selectedProfile === k ? `true` : `false`);
+        }
+      });
+
+      const summaryEl = getEl(`selected-profile-summary`);
+      const startBtn = getEl(`btn-start-eval`);
+      if (appState.selectedProfile && PROFILES[appState.selectedProfile]) {
+        const prof = PROFILES[appState.selectedProfile];
+        if (summaryEl) {
+          summaryEl.textContent = `${prof.name} (${prof.contextLabel}) · ${prof.tasks.length} situaciones listas para clasificar.`;
+        }
+        if (startBtn) startBtn.disabled = false;
+      } else {
+        if (summaryEl) summaryEl.textContent = `Elegí una de las cinco tarjetas para habilitar el análisis.`;
+        if (startBtn) startBtn.disabled = true;
+      }
+    }
+
+    function selectProfile(profileId) {
+      if (!PROFILES[profileId]) return;
+      if (appState.selectedProfile !== profileId) {
+        appState.selectedProfile = profileId;
+        appState.currentTaskIdx = 0;
+        appState.answers = {};
+      }
+      renderProfileSelectionUI();
+      updateStepperUI();
+      persistState();
+    }
+
+    function startEvaluation() {
+      if (!appState.selectedProfile || !PROFILES[appState.selectedProfile]) return;
+      showStage(`eval`);
+      renderCurrentTask();
+      persistState();
+    }
+
+    function jumpToTask(idx) {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof || idx < 0 || idx >= prof.tasks.length) return;
+      appState.currentTaskIdx = idx;
+      renderCurrentTask();
+      persistState();
+    }
+
+    function renderCurrentTask() {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof) return;
+      const tasks = prof.tasks;
+      const idx = Math.max(0, Math.min(appState.currentTaskIdx, tasks.length - 1));
+      const task = tasks[idx];
+      const userAnswer = appState.answers[task.id] || null;
+      const answeredCount = tasks.filter((t) => Boolean(appState.answers[t.id])).length;
+
+      const badge = getEl(`eval-profile-badge`);
+      if (badge) badge.textContent = `Perfil: ${prof.name}`;
+      const prog = getEl(`eval-progress-text`);
+      if (prog) prog.textContent = `Situación ${idx + 1} de ${tasks.length} · ${answeredCount} respondidas`;
+
+      // Update dots
+      for (let i = 0; i < tasks.length; i += 1) {
+        const dot = getEl(`dot-` + i);
+        if (!dot) continue;
+        const ans = appState.answers[tasks[i].id];
+        dot.className = `task-dot-btn`;
+        if (i === idx) dot.classList.add(`is-current`);
+        if (ans === `alto`) dot.classList.add(`is-alto`);
+        else if (ans === `medio`) dot.classList.add(`is-medio`);
+        else if (ans === `bajo`) dot.classList.add(`is-bajo`);
+      }
+
+      const idxLabel = getEl(`task-index-label`);
+      if (idxLabel) idxLabel.textContent = `SITUACIÓN 0${idx + 1} / 0${tasks.length}`;
+      const domainTag = getEl(`task-domain-tag`);
+      if (domainTag) domainTag.textContent = task.domain;
+      const titleEl = getEl(`task-title`);
+      if (titleEl) titleEl.textContent = task.title;
+      const scenEl = getEl(`task-scenario`);
+      if (scenEl) scenEl.textContent = task.scenario;
+      const inEl = getEl(`task-input-val`);
+      if (inEl) inEl.textContent = task.input;
+      const freqEl = getEl(`task-freq-val`);
+      if (freqEl) freqEl.textContent = task.frequency;
+      const outEl = getEl(`task-output-val`);
+      if (outEl) outEl.textContent = task.output;
+
+      // Update choice buttons
+      [`alto`, `medio`, `bajo`].forEach((lvl) => {
+        const btn = getEl(`choice-btn-` + lvl);
+        if (btn) {
+          btn.classList.toggle(`is-picked`, userAnswer === lvl);
+          btn.setAttribute(`aria-pressed`, userAnswer === lvl ? `true` : `false`);
+        }
+      });
+
+      // Render feedback panel
+      const fbEmpty = getEl(`feedback-empty`);
+      const fbFilled = getEl(`feedback-filled`);
+      if (!userAnswer) {
+        if (fbEmpty) fbEmpty.classList.remove(`is-hidden`);
+        if (fbFilled) fbFilled.classList.add(`is-hidden`);
+      } else {
+        if (fbEmpty) fbEmpty.classList.add(`is-hidden`);
+        if (fbFilled) fbFilled.classList.remove(`is-hidden`);
+
+        const isMatch = userAnswer === task.expected;
+        const banner = getEl(`fb-verdict-banner`);
+        const bannerText = getEl(`fb-verdict-text`);
+        const expectedBadge = getEl(`fb-expected-badge`);
+
+        if (banner) {
+          banner.className = `feedback-verdict ` + (isMatch ? `verdict-match` : `verdict-nuance`);
+        }
+        if (bannerText) {
+          bannerText.textContent = isMatch
+            ? `Coincide con la orientación didáctica`
+            : `Tu elección: ${LEVEL_LABELS[userAnswer]} · Orientación sugerida:`;
+        }
+        if (expectedBadge) {
+          expectedBadge.textContent = LEVEL_LABELS[task.expected];
+          expectedBadge.className = `level-badge level-` + task.expected;
+        }
+
+        const reasonEl = getEl(`fb-reason-text`);
+        if (reasonEl) reasonEl.textContent = task.reason;
+
+        const cRules = getEl(`fb-crit-rules`);
+        if (cRules) cRules.textContent = task.criteria.rules;
+        const cDig = getEl(`fb-crit-digital`);
+        if (cDig) cDig.textContent = task.criteria.digital;
+        const cRep = getEl(`fb-crit-repeat`);
+        if (cRep) cRep.textContent = task.criteria.repeat;
+        const cHum = getEl(`fb-crit-human`);
+        if (cHum) cHum.textContent = task.criteria.human;
+
+        const roleEl = getEl(`fb-agent-role`);
+        if (roleEl) roleEl.textContent = task.agentRole;
+
+        const prevBtn = getEl(`btn-prev-task`);
+        if (prevBtn) prevBtn.disabled = idx === 0;
+
+        const nextBtn = getEl(`btn-next-task`);
+        if (nextBtn) {
+          const allAnswered = answeredCount === tasks.length;
+          if (idx === tasks.length - 1) {
+            nextBtn.textContent = allAnswered
+              ? `Generar informe personalizado →`
+              : `Completar faltantes (${tasks.length - answeredCount}) →`;
+          } else {
+            nextBtn.textContent = `Siguiente situación →`;
+          }
+        }
+      }
+    }
+
+    function classifyCurrentTask(level) {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof) return;
+      const task = prof.tasks[appState.currentTaskIdx];
+      if (!task) return;
+      appState.answers[task.id] = level;
+      renderCurrentTask();
+      persistState();
+    }
+
+    function prevTask() {
+      if (appState.currentTaskIdx > 0) {
+        appState.currentTaskIdx -= 1;
+        renderCurrentTask();
+        persistState();
+      }
+    }
+
+    function nextTask() {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof) return;
+      const tasks = prof.tasks;
+      if (appState.currentTaskIdx < tasks.length - 1) {
+        appState.currentTaskIdx += 1;
+        renderCurrentTask();
+        persistState();
+      } else {
+        // Check if any unanswered task remains
+        const firstMissing = tasks.findIndex((t) => !appState.answers[t.id]);
+        if (firstMissing !== -1) {
+          appState.currentTaskIdx = firstMissing;
+          renderCurrentTask();
+          persistState();
+          return;
+        }
+        showStage(`report`);
+        renderReport();
+        persistState();
+      }
+    }
+
+    function backToEvaluator() {
+      showStage(`eval`);
+      renderCurrentTask();
+      persistState();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderReport() {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof) return;
+      const tasks = prof.tasks;
+
+      let userAlto = 0;
+      let userMedio = 0;
+      let userBajo = 0;
+      let expAlto = 0;
+      let expMedio = 0;
+      let expBajo = 0;
+      let matches = 0;
+
+      tasks.forEach((t) => {
+        const u = appState.answers[t.id] || t.expected;
+        if (u === `alto`) userAlto += 1;
+        else if (u === `medio`) userMedio += 1;
+        else userBajo += 1;
+
+        if (t.expected === `alto`) expAlto += 1;
+        else if (t.expected === `medio`) expMedio += 1;
+        else expBajo += 1;
+
+        if (u === t.expected) matches += 1;
+      });
+
+      const kpiProf = getEl(`kpi-profile`);
+      if (kpiProf) kpiProf.textContent = prof.name;
+      const kpiAn = getEl(`kpi-analyzed`);
+      if (kpiAn) kpiAn.textContent = `${tasks.length} situaciones · ${prof.contextLabel}`;
+      const kpiAlto = getEl(`kpi-alto`);
+      if (kpiAlto) kpiAlto.textContent = `${userAlto} / ${expAlto}`;
+      const kpiMedio = getEl(`kpi-medio`);
+      if (kpiMedio) kpiMedio.textContent = `${userMedio} / ${expMedio}`;
+      const kpiMatch = getEl(`kpi-match`);
+      if (kpiMatch) kpiMatch.textContent = `${matches} / ${tasks.length}`;
+      const kpiBajoSub = getEl(`kpi-bajo-sub`);
+      if (kpiBajoSub) kpiBajoSub.textContent = `Potencial bajo (tuyo / guía): ${userBajo} / ${expBajo}`;
+
+      // Distribution bar & legend
+      const total = tasks.length || 1;
+      const legAlto = getEl(`leg-alto`);
+      const legMedio = getEl(`leg-medio`);
+      const legBajo = getEl(`leg-bajo`);
+      if (legAlto) legAlto.textContent = String(userAlto);
+      if (legMedio) legMedio.textContent = String(userMedio);
+      if (legBajo) legBajo.textContent = String(userBajo);
+
+      const barAlto = getEl(`bar-alto`);
+      const barMedio = getEl(`bar-medio`);
+      const barBajo = getEl(`bar-bajo`);
+      if (barAlto) barAlto.style.width = `${(userAlto / total) * 100}%`;
+      if (barMedio) barMedio.style.width = `${(userMedio / total) * 100}%`;
+      if (barBajo) barBajo.style.width = `${(userBajo / total) * 100}%`;
+
+      // Matrix table
+      const tbody = getEl(`report-table-body`);
+      if (tbody) {
+        tbody.innerHTML = tasks
+          .map((t, i) => {
+            const u = appState.answers[t.id] || t.expected;
+            const same = u === t.expected;
+            return `<tr>
+              <td><span class="index-num">0${i + 1}</span></td>
+              <td><strong>${escapeHtml(t.title)}</strong><br><span style="color: var(--on-surface-variant); font-size: 0.8rem;">${escapeHtml(t.domain)}</span></td>
+              <td><span class="level-badge level-${u}">${escapeHtml(LEVEL_LABELS[u])}</span></td>
+              <td><span class="level-badge level-${t.expected}">${escapeHtml(LEVEL_LABELS[t.expected])}</span></td>
+              <td>${same ? `<span style="color: var(--positive); font-weight: 600;">Coincide</span>` : `<span style="color: var(--secondary); font-weight: 600;">Revisar matiz</span>`}</td>
+            </tr>`;
+          })
+          .join(``);
+      }
+
+      // Opportunities (High + Medium priority tasks)
+      const oppsGrid = getEl(`opportunities-grid`);
+      if (oppsGrid) {
+        const candidates = tasks.filter((t) => t.expected === `alto` || t.expected === `medio`);
+        oppsGrid.innerHTML = candidates
+          .map((t) => {
+            const isMed = t.expected === `medio`;
+            return `<article class="opp-card ${isMed ? `is-medium` : ``}">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+                <span class="level-badge level-${t.expected}">${escapeHtml(LEVEL_LABELS[t.expected])}</span>
+                <span class="index-num">${escapeHtml(t.domain)}</span>
+              </div>
+              <h4 style="margin: 0; font-family: var(--font-headline); font-size: 1.15rem;">${escapeHtml(t.title)}</h4>
+              <dl class="opp-dl">
+                <div class="opp-row"><dt>Tarea manual actual</dt><dd>${escapeHtml(t.scenario)}</dd></div>
+                <div class="opp-row"><dt>Qué parte automatizar</dt><dd>${escapeHtml(t.agentRole)}</dd></div>
+                <div class="opp-row"><dt>Información de entrada</dt><dd>${escapeHtml(t.input)}</dd></div>
+                <div class="opp-row"><dt>Resultado esperado</dt><dd>${escapeHtml(t.output)}</dd></div>
+                <div class="opp-row"><dt>Supervisión humana necesaria</dt><dd>${escapeHtml(t.criteria.human)} — verificar datos críticos antes de aceptar o enviar.</dd></div>
+              </dl>
+            </article>`;
+          })
+          .join(``);
+      }
+
+      // Initial AI Agent Proposals
+      const agentsGrid = getEl(`agents-grid`);
+      if (agentsGrid) {
+        agentsGrid.innerHTML = prof.agents
+          .map((ag, idx) => {
+            return `<article class="agent-card">
+              <div class="agent-card-head">
+                <div>
+                  <span class="index-num">PROPUESTA DE AGENTE 0${idx + 1}</span>
+                  <h4 class="agent-name">${escapeHtml(ag.name)}</h4>
+                </div>
+                <span class="dossier-pill">Sin código</span>
+              </div>
+              <dl class="agent-spec-list">
+                <div class="agent-spec-item"><dt>Tarea que resolvería</dt><dd>${escapeHtml(ag.task)}</dd></div>
+                <div class="agent-spec-item"><dt>Objetivo del agente</dt><dd>${escapeHtml(ag.objective)}</dd></div>
+                <div class="agent-spec-item"><dt>Entradas necesarias</dt><dd>${escapeHtml(ag.inputs)}</dd></div>
+                <div class="agent-spec-item"><dt>Procesamiento y Skill</dt><dd>${escapeHtml(ag.processing)}</dd></div>
+                <div class="agent-spec-item"><dt>Salida esperada</dt><dd>${escapeHtml(ag.outputs)}</dd></div>
+                <div class="agent-spec-item"><dt>Supervisión humana obligatoria</dt><dd>${escapeHtml(ag.human)}</dd></div>
+              </dl>
+              <div>
+                <span class="io-item-label">Estructura sugerida de carpeta</span>
+                <div class="folder-tree">${escapeHtml(ag.folder)}</div>
+              </div>
+            </article>`;
+          })
+          .join(``);
+      }
+
+      // Restore reflection fields
+      const rTask = getEl(`reflection-task`);
+      const rFreq = getEl(`reflection-freq`);
+      const rCtrl = getEl(`reflection-control`);
+      if (rTask) rTask.value = appState.reflectionTask || ``;
+      if (rFreq) rFreq.value = appState.reflectionFreq || `Semanal`;
+      if (rCtrl) rCtrl.value = appState.reflectionControl || ``;
+      renderReflectionPreview();
+
+      // Clear previous status
+      const st = getEl(`action-status`);
+      if (st) st.classList.add(`is-hidden`);
+      const resetReportBtn = getEl(`btn-reset-report`);
+      if (resetReportBtn) {
+        resetReportBtn.dataset.armed = `false`;
+        resetReportBtn.textContent = `Reiniciar diagnóstico`;
+        resetReportBtn.classList.remove(`btn-danger-arm`);
+      }
+    }
+
+    function renderReflectionPreview() {
+      const box = getEl(`reflection-preview-body`);
+      if (!box) return;
+      const taskText = (appState.reflectionTask || ``).trim();
+      const ctrlText = (appState.reflectionControl || ``).trim();
+      const freqText = appState.reflectionFreq || `Semanal`;
+
+      if (!taskText) {
+        box.innerHTML = `Escribí a la izquierda una tarea repetitiva de tu trabajo para ver cómo traducirla en tu primer agente sin código.`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div style="display: grid; gap: var(--space-xs); color: var(--on-surface);">
+          <div><strong>Tarea elegida:</strong> ${escapeHtml(taskText)}</div>
+          <div><strong>Cadencia:</strong> ${escapeHtml(freqText)}</div>
+          <div><strong>Skill inicial recomendada:</strong> Convertir tus pasos en un archivo <code>SKILL.md</code> con reglas de formato y la regla <em>"si falta un dato, preguntar antes de inventar"</em>.</div>
+          <div><strong>Control humano:</strong> ${escapeHtml(ctrlText || `Revisar datos, cifras y tono antes de usar o enviar el resultado.`)}</div>
+        </div>
+      `;
+    }
+
+    function handleReflectionChange() {
+      const rTask = getEl(`reflection-task`);
+      const rFreq = getEl(`reflection-freq`);
+      const rCtrl = getEl(`reflection-control`);
+      appState.reflectionTask = rTask ? rTask.value : ``;
+      appState.reflectionFreq = rFreq ? rFreq.value : `Semanal`;
+      appState.reflectionControl = rCtrl ? rCtrl.value : ``;
+      renderReflectionPreview();
+      persistState();
+    }
+
+    function buildReportText() {
+      const prof = PROFILES[appState.selectedProfile];
+      if (!prof) return ``;
+      const tasks = prof.tasks;
+      let alto = 0;
+      let medio = 0;
+      let bajo = 0;
+      let matches = 0;
+
+      const lines = [];
+      lines.push(`WEBINARIA — ENCUENTRO CREACIÓN DE AGENTES`);
+      lines.push(`INFORME: DETECTOR DE OPORTUNIDADES DE AUTOMATIZACIÓN`);
+      lines.push(`======================================================`);
+      lines.push(`Perfil analizado: ${prof.name} (${prof.contextLabel})`);
+      lines.push(`Situaciones evaluadas: ${tasks.length}`);
+      lines.push(``);
+
+      lines.push(`1. RESUMEN DE CLASIFICACIÓN`);
+      tasks.forEach((t, i) => {
+        const u = appState.answers[t.id] || t.expected;
+        if (u === `alto`) alto += 1;
+        else if (u === `medio`) medio += 1;
+        else bajo += 1;
+        if (u === t.expected) matches += 1;
+        lines.push(`  0${i + 1}. ${t.title}`);
+        lines.push(`      Tu elección: ${LEVEL_LABELS[u]} | Orientación: ${LEVEL_LABELS[t.expected]}`);
+      });
+      lines.push(``);
+      lines.push(`Totales según tu selección -> Alto: ${alto} | Medio: ${medio} | Bajo: ${bajo}`);
+      lines.push(`Coincidencia diagnóstica: ${matches} de ${tasks.length}`);
+      lines.push(``);
+
+      lines.push(`2. MEJORES OPORTUNIDADES IDENTIFICADAS`);
+      tasks
+        .filter((t) => t.expected === `alto` || t.expected === `medio`)
+        .forEach((t) => {
+          lines.push(`  * [${LEVEL_LABELS[t.expected]}] ${t.title}`);
+          lines.push(`    - Qué automatizar: ${t.agentRole}`);
+          lines.push(`    - Entradas: ${t.input}`);
+          lines.push(`    - Salida esperada: ${t.output}`);
+          lines.push(`    - Control humano: ${t.criteria.human}`);
+        });
+      lines.push(``);
+
+      lines.push(`3. PROPUESTAS DE AGENTES IA INICIALES`);
+      prof.agents.forEach((ag, idx) => {
+        lines.push(`  Agente 0${idx + 1}: ${ag.name}`);
+        lines.push(`    - Tarea: ${ag.task}`);
+        lines.push(`    - Objetivo: ${ag.objective}`);
+        lines.push(`    - Entradas: ${ag.inputs}`);
+        lines.push(`    - Procesamiento: ${ag.processing}`);
+        lines.push(`    - Salidas: ${ag.outputs}`);
+        lines.push(`    - Supervisión humana: ${ag.human}`);
+        lines.push(``);
+      });
+
+      lines.push(`4. CIERRE REFLEXIVO PERSONAL`);
+      lines.push(`Pregunta: ¿Qué tarea sigues haciendo manualmente que podrías automatizar con un agente de IA?`);
+      lines.push(`  - Tarea candidata: ${appState.reflectionTask.trim() || `(Sin completar aún)`}`);
+      lines.push(`  - Frecuencia: ${appState.reflectionFreq || `Semanal`}`);
+      lines.push(`  - Supervisión humana prevista: ${appState.reflectionControl.trim() || `Verificación humana antes de aprobar o enviar`}`);
+      lines.push(``);
+      lines.push(`Nota: Diagnóstico didáctico orientativo — WebinarIA (MoreMkt & AG).`);
+      return lines.join(`\n`);
+    }
+
+    function showActionStatus(msg) {
+      const st = getEl(`action-status`);
+      if (!st) return;
+      st.textContent = msg;
+      st.classList.remove(`is-hidden`);
+    }
+
+    async function copyReportSummary() {
+      const text = buildReportText();
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement(`textarea`);
+          ta.value = text;
+          ta.style.position = `fixed`;
+          ta.style.opacity = `0`;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand(`copy`);
+          document.body.removeChild(ta);
+        }
+        showActionStatus(`Resumen copiado al portapapeles`);
+      } catch (err) {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        ta.style.position = `fixed`;
+        ta.style.opacity = `0`;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand(`copy`);
+        document.body.removeChild(ta);
+        showActionStatus(`Resumen copiado al portapapeles`);
+      }
+    }
+
+    function downloadFullReport() {
+      const text = buildReportText();
+      if (!text) return;
+      const slug = appState.selectedProfile || `perfil`;
+      const filename = `informe-detector-automatizacion-${slug}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        try {
+          window.notebookAppApi.triggerFileDownload({
+            content: text,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+          showActionStatus(`Informe descargado: ${filename}`);
+          return;
+        } catch (err) {
+          // Fallback below
+        }
+      }
+
+      const blob = new Blob([text], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showActionStatus(`Informe descargado: ${filename}`);
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-arm`);
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-arm`);
+      appState = {
+        stage: `profile`,
+        selectedProfile: null,
+        currentTaskIdx: 0,
+        answers: {},
+        reflectionTask: ``,
+        reflectionFreq: `Semanal`,
+        reflectionControl: ``
+      };
+      renderProfileSelectionUI();
+      showStage(`profile`);
+      persistState();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              stage: saved.stage || `profile`,
+              selectedProfile: saved.selectedProfile && PROFILES[saved.selectedProfile] ? saved.selectedProfile : null,
+              currentTaskIdx: Number.isInteger(saved.currentTaskIdx) ? saved.currentTaskIdx : 0,
+              answers: saved.answers && typeof saved.answers === `object` ? saved.answers : {},
+              reflectionTask: typeof saved.reflectionTask === `string` ? saved.reflectionTask : ``,
+              reflectionFreq: typeof saved.reflectionFreq === `string` ? saved.reflectionFreq : `Semanal`,
+              reflectionControl: typeof saved.reflectionControl === `string` ? saved.reflectionControl : ``
+            };
+          }
+        } catch (err) {
+          // Proceed with fresh state
+        }
+      }
+
+      renderProfileSelectionUI();
+      if (appState.stage === `eval` && appState.selectedProfile) {
+        showStage(`eval`);
+        renderCurrentTask();
+      } else if (appState.stage === `report` && appState.selectedProfile) {
+        showStage(`report`);
+        renderReport();
+      } else {
+        showStage(`profile`);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
