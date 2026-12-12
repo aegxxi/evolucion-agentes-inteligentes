@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>¿Chat o agente? — Diferencias entre un prompt y un agente operativo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --button-outline: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-tint: #edf3f5;
+      --tertiary: #785008;
+      --tertiary-tint: #f5e6c4;
+      --error: #b42318;
+      --error-tint: #fef3f2;
+      --on-error: #ffffff;
+
+      /* Semantic tokens */
+      --positive: #2b6e52;
+      --positive-tint: #eef6f2;
+      --warning: #8a5a00;
+      --warning-tint: #fdf5e4;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --thin-rule: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Dossier Header */
+    .dossier-header {
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--badge-radius);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .header-identity {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .brand-emblem {
+      width: 56px;
+      height: 56px;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+
+    .brand-emblem svg {
+      width: 38px;
+      height: 38px;
+      display: block;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      line-height: 1.4;
+      max-width: 68ch;
+    }
+
+    .intro-lede {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+    }
+
+    /* Stage Stepper */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .stage-tab {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-tab:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .stage-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .stage-tab.is-active .stage-tab-num {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .stage-tab.is-active .stage-tab-sub {
+      color: var(--surface-container-high);
+    }
+
+    .stage-tab-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      background: var(--surface-container);
+      color: var(--secondary);
+      border-radius: var(--badge-radius);
+      flex-shrink: 0;
+    }
+
+    .stage-tab-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .stage-tab-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1.25;
+    }
+
+    .stage-tab-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Views */
+    .stage-view {
+      display: none;
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    .stage-view.is-visible {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-xs);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    /* Cards & Grids */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .figure-card--prompt {
+      border-top: 3px solid var(--secondary);
+    }
+
+    .figure-card--agent {
+      border-top: 3px solid var(--primary-container);
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+    }
+
+    .tag-chip--prompt {
+      background: var(--secondary-tint);
+      color: var(--secondary);
+    }
+
+    .tag-chip--agent {
+      background: var(--tertiary-tint);
+      color: var(--tertiary);
+    }
+
+    .tag-chip--positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+    }
+
+    .tag-chip--error {
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    .card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .card-copy {
+      margin: 0 0 var(--space-sm) 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .card-note {
+      margin: var(--space-sm) 0 0 0;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .card-note--gold {
+      border-left-color: var(--primary-container);
+    }
+
+    /* Aside / Anatomy Box */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+
+    .aside-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .anatomy-item {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .anatomy-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+    }
+
+    .briefing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+
+    .briefing-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-bottom: var(--section-rule);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+
+    .briefing-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--thin-rule);
+      vertical-align: top;
+    }
+
+    .briefing-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .briefing-table td:first-child {
+      font-weight: 600;
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+
+    /* Signals strip */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .signal-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .signal-card strong {
+      display: block;
+      font-size: 0.9375rem;
+      margin-bottom: var(--space-xs);
+    }
+
+    .signal-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--button-outline);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+
+    .btn-accent {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--tertiary-tint);
+      border-color: var(--tertiary);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface-container-low);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--error-tint);
+    }
+
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Stage 2: Challenge Interface */
+    .challenge-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .progress-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .dot-btn {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0 0.4rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      border-radius: var(--rounded);
+      border: 1px solid var(--button-outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .dot-btn:hover {
+      border-color: var(--on-surface);
+      color: var(--on-surface);
+    }
+
+    .dot-btn.is-current {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary);
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .dot-btn.is-correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .dot-btn.is-wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .scenario-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .scenario-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .scenario-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--thin-rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .profile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--badge-radius);
+    }
+
+    .scenario-block {
+      margin-bottom: var(--space-md);
+    }
+
+    .scenario-block-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    .scenario-question {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: var(--space-md) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      min-height: 88px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--button-outline);
+      border-radius: var(--rounded-lg);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+
+    .choice-btn.is-selected {
+      background: var(--secondary-tint);
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-btn-title {
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    .choice-btn-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    .feedback-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .feedback-panel--empty {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+    }
+
+    .feedback-panel--correct {
+      border-left: 4px solid var(--positive);
+    }
+
+    .feedback-panel--wrong {
+      border-left: 4px solid var(--error);
+    }
+
+    .feedback-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+
+    .signal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0;
+    }
+
+    .signal-pill {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 0.2rem 0.5rem;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--badge-radius);
+    }
+
+    .condition-box {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+    }
+
+    /* Stage 3: Summary & Export */
+    .summary-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 2rem;
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    .diagnostic-banner {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .diagnostic-banner h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      margin: var(--space-xs) 0;
+    }
+
+    .profile-breakdown-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .profile-row {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr) 72px;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--thin-rule);
+    }
+
+    .profile-row:last-child {
+      border-bottom: none;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-container);
+      border-radius: var(--badge-radius);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+    }
+
+    .text-area {
+      width: 100%;
+      min-height: 112px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--button-outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .export-status {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      display: none;
+    }
+
+    .export-status.is-visible {
+      display: block;
+    }
+
+    .export-status--ok {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-left: 3px solid var(--positive);
+    }
+
+    .export-status--warn {
+      background: var(--warning-tint);
+      color: var(--warning);
+      border-left: 3px solid var(--warning);
+    }
+
+    .clipboard-fallback {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      display: none;
+    }
+
+    .clipboard-fallback.is-visible {
+      display: block;
+    }
+
+    .clipboard-fallback textarea {
+      width: 100%;
+      min-height: 180px;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: var(--space-sm);
+      border: 1px solid var(--button-outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+
+    .dossier-footer {
+      border-top: var(--thin-rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .concept-grid,
+      .scenario-layout,
+      .aside-grid,
+      .summary-kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .signals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .stage-nav,
+      .choice-grid,
+      .signals-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .header-identity {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .profile-row {
+        grid-template-columns: minmax(0, 1fr) 64px;
+      }
+      .profile-row .bar-track {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Print / PDF Styles */
+    .print-only-reflection {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        margin: 14mm;
+        size: A4 portrait;
+      }
+      html, body {
+        background: var(--surface-container-low) !important;
+        color: var(--on-surface) !important;
+        font-size: 10.5pt;
+      }
+      .page-grid {
+        max-width: 100%;
+        padding: 0;
+        gap: var(--space-md);
+      }
+      .stage-nav,
+      .no-print,
+      .clipboard-fallback,
+      .export-status {
+        display: none !important;
+      }
+      .stage-view {
+        display: grid !important;
+        gap: var(--space-md);
+      }
+      #view-stage-2 {
+        display: none !important;
+      }
+      .figure-card,
+      .kpi-card,
+      .diagnostic-banner,
+      .table-wrap {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+      .text-area {
+        display: none;
+      }
+      .print-only-reflection {
+        display: block;
+        padding: var(--space-sm) var(--space-md);
+        border: var(--card-border);
+        border-radius: var(--rounded);
+        white-space: pre-wrap;
+        background: var(--surface-container-low);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="dossier-header">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Desafío interactivo</span>
+          <span class="dossier-meta">Criterio operativo · Prompt vs. Agente</span>
+        </div>
+        <span class="dossier-meta" id="header-progress-meta">Etapa 1 de 3 · 0/9 resueltas</span>
+      </div>
+
+      <div class="header-identity">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+            <rect x="4" y="4" width="40" height="40" rx="6" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="16" cy="17" r="4" fill="currentColor"/>
+            <circle cx="32" cy="17" r="4" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M16 21v6c0 3 2.5 5 6 5h4c3.5 0 6-2 6-5v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M24 32v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="24" cy="39" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">¿Chat o agente?</h1>
+          <p class="standfirst">Diferencias entre un prompt convencional y un agente operativo</p>
+          <p class="intro-lede">
+            No todas las tareas necesitan un agente. Algunas se resuelven con un buen prompt; otras requieren un proceso que combine instrucciones, herramientas y varios pasos. Analizá situaciones profesionales reales y decidí qué enfoque resulta más adecuado.
+          </p>
+        </div>
+      </div>
+
+      <nav class="stage-nav no-print" aria-label="Etapas de la actividad">
+        <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+          <span class="stage-tab-num">01</span>
+          <span class="stage-tab-text">
+            <span class="stage-tab-title">Marco conceptual</span>
+            <span class="stage-tab-sub">Comparativa y señales</span>
+          </span>
+        </button>
+        <button type="button" class="stage-tab" id="tab-stage-2" onclick="goToStage(2)">
+          <span class="stage-tab-num">02</span>
+          <span class="stage-tab-text">
+            <span class="stage-tab-title">Desafío práctico</span>
+            <span class="stage-tab-sub" id="tab-stage-2-sub">9 situaciones · 5 perfiles</span>
+          </span>
+        </button>
+        <button type="button" class="stage-tab" id="tab-stage-3" onclick="goToStage(3)">
+          <span class="stage-tab-num">03</span>
+          <span class="stage-tab-text">
+            <span class="stage-tab-title">Diagnóstico y ficha</span>
+            <span class="stage-tab-sub">Puntaje y exportación</span>
+          </span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ETAPA 1: PRESENTACIÓN CONCEPTUAL -->
+    <main>
+      <section class="stage-view is-visible" id="view-stage-1" aria-labelledby="heading-stage-1">
+        <div class="section-head">
+          <h2 class="section-title" id="heading-stage-1">Etapa 1. Dos enfoques distintos para resolver trabajo</h2>
+          <span class="index-num">Objetivo: decidir según la tarea</span>
+        </div>
+
+        <div class="concept-grid">
+          <article class="figure-card figure-card--prompt">
+            <div class="card-kicker">
+              <span class="tag-chip tag-chip--prompt">Prompt convencional</span>
+              <span class="index-num">Concepto 01</span>
+            </div>
+            <h3 class="card-title">Una instrucción para una respuesta o tarea puntual</h3>
+            <p class="card-copy">
+              Consiste en escribir un pedido directo a una herramienta de inteligencia artificial para obtener una explicación, un borrador, una síntesis o un análisis en esa conversación.
+            </p>
+            <div class="card-note">
+              <strong>Aclaración clave:</strong> un prompt puede ser largo, detallado, tener estructura (Rol + Tarea + Contexto + Condiciones + Formato) y reutilizarse manualmente. Eso <strong>no</strong> lo convierte automáticamente en un agente.
+            </div>
+          </article>
+
+          <article class="figure-card figure-card--agent">
+            <div class="card-kicker">
+              <span class="tag-chip tag-chip--agent">Agente operativo</span>
+              <span class="index-num">Concepto 02</span>
+            </div>
+            <h3 class="card-title">Un sistema configurado para cumplir un objetivo mediante un proceso</h3>
+            <p class="card-copy">
+              Integra instrucciones globales, contexto del negocio o proyecto, herramientas autorizadas, habilidades reutilizables (<em>skills</em>) y una secuencia de varios pasos que puede repetirse bajo ciertas condiciones.
+            </p>
+            <div class="card-note card-note--gold">
+              <strong>Límites reales:</strong> un agente no es automáticamente superior ni infalible, ni funciona con autonomía ilimitada. Requiere configuración, fuentes compatibles y supervisión humana.
+            </div>
+          </article>
+        </div>
+
+        <aside class="aside-box" aria-label="Anatomía de un agente operativo">
+          <span class="index-num">Cómo se organiza por dentro un agente moderno (analogía del ordenador)</span>
+          <div class="aside-grid">
+            <div class="anatomy-item">
+              <span class="anatomy-label">01 · Procesador (Modelo de IA)</span>
+              Aporta la capacidad de comprender lenguaje, razonar y generar salidas, pero no conoce las reglas internas de tu trabajo.
+            </div>
+            <div class="anatomy-item">
+              <span class="anatomy-label">02 · Sistema operativo (Agente)</span>
+              Orquesta instrucciones generales (como un archivo <em>agents.md</em>), memoria, herramientas y pasos hacia un objetivo.
+            </div>
+            <div class="anatomy-item">
+              <span class="anatomy-label">03 · Aplicaciones (Skills y contexto)</span>
+              Procedimientos paso a paso reutilizables que se cargan solo cuando la tarea los exige para mantener limpio el contexto.
+            </div>
+          </div>
+        </aside>
+
+        <div>
+          <div class="section-head" style="margin-bottom: var(--space-md);">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Tabla comparativa operativa</h3>
+            <span class="index-num">7 dimensiones de decisión</span>
+          </div>
+          <div class="table-wrap">
+            <table class="briefing-table">
+              <thead>
+                <tr>
+                  <th scope="col">Característica</th>
+                  <th scope="col">Prompt convencional</th>
+                  <th scope="col">Agente operativo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Uso habitual</td>
+                  <td>Consulta o tarea puntual dentro de una conversación.</td>
+                  <td>Cumplimiento de un objetivo mediante un proceso definido.</td>
+                </tr>
+                <tr>
+                  <td>Instrucciones</td>
+                  <td>Sí; define qué hacer en ese pedido concreto.</td>
+                  <td>Sí; combina reglas globales, contexto y procedimientos.</td>
+                </tr>
+                <tr>
+                  <td>Herramientas</td>
+                  <td>Uso manual desde la plataforma según el caso.</td>
+                  <td>Integra herramientas, archivos y fuentes autorizadas.</td>
+                </tr>
+                <tr>
+                  <td>Varios pasos</td>
+                  <td>Pueden pedirse en una misma instrucción, pero los controla el usuario.</td>
+                  <td>Organiza, ejecuta y encadena varios pasos hacia el objetivo.</td>
+                </tr>
+                <tr>
+                  <td>Repetición</td>
+                  <td>Generalmente requiere volver a pedirlo o copiar datos cada vez.</td>
+                  <td>Puede diseñarse para repetirse ante disparadores o frecuencias.</td>
+                </tr>
+                <tr>
+                  <td>Seguimiento</td>
+                  <td>Depende de nuevas interacciones iniciadas por la persona.</td>
+                  <td>Puede incorporar alertas, registros y seguimiento si está configurado.</td>
+                </tr>
+                <tr>
+                  <td>Complejidad y control</td>
+                  <td>Simple, rápido y de bajo costo operativo; validación directa.</td>
+                  <td>Mayor preparación técnica o de flujo; requiere límites y aprobación humana.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head" style="margin-bottom: var(--space-md);">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Cuatro señales para decidir antes de construir</h3>
+            <span class="index-num">Regla práctica</span>
+          </div>
+          <div class="signals-grid">
+            <div class="signal-card">
+              <strong>1. ¿Es puntual o recurrente?</strong>
+              <p>Si ya tenés el texto o archivo listo y lo necesitás hoy una sola vez, un buen prompt alcanza.</p>
+            </div>
+            <div class="signal-card">
+              <strong>2. ¿Hay varios pasos encadenados?</strong>
+              <p>Si implica buscar, filtrar, comparar, registrar y preparar salidas distintas, conviene un agente.</p>
+            </div>
+            <div class="signal-card">
+              <strong>3. ¿Necesita fuentes o herramientas?</strong>
+              <p>Cuando debe consultar carpetas, tableros o webs externas de forma autónoma, se requiere plataforma compatible.</p>
+            </div>
+            <div class="signal-card">
+              <strong>4. ¿Qué riesgo tiene el error?</strong>
+              <p>Cuanto mayor sea el impacto (enviar correos, borrar datos, cotizar), más necesaria es la pausa de verificación humana.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" onclick="goToStage(2)">
+            Comenzar desafío (9 situaciones)
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: DESAFÍO INTERACTIVO (9 SITUACIONES) -->
+      <section class="stage-view" id="view-stage-2" aria-labelledby="heading-stage-2">
+        <div class="section-head">
+          <h2 class="section-title" id="heading-stage-2">Etapa 2. Desafío profesional: ¿Prompt o agente?</h2>
+          <span class="index-num" id="stage2-counter">Situación 1 de 9</span>
+        </div>
+
+        <div class="challenge-topbar no-print">
+          <div class="progress-dots" id="progress-dots" role="group" aria-label="Navegación por situaciones"></div>
+          <span class="dossier-meta" id="stage2-score-live">Confirmadas: 0/9 · Aciertos: 0</span>
+        </div>
+
+        <div class="scenario-layout">
+          <article class="scenario-card" id="scenario-card">
+            <div class="scenario-meta-row">
+              <span class="profile-badge" id="scenario-profile">Perfil</span>
+              <span class="index-num" id="scenario-index">Caso 01 / 09</span>
+            </div>
+
+            <div class="scenario-block">
+              <span class="scenario-block-label">Contexto profesional</span>
+              <p class="card-copy" id="scenario-context"></p>
+            </div>
+
+            <div class="scenario-block">
+              <span class="scenario-block-label">Tarea que se desea resolver</span>
+              <p class="card-copy" id="scenario-task"></p>
+            </div>
+
+            <h3 class="scenario-question">¿Cómo resolverías esta situación?</h3>
+
+            <div class="choice-grid" role="radiogroup" aria-label="Elegí entre Prompt convencional o Agente operativo">
+              <button type="button" class="choice-btn" id="choice-prompt" onclick="selectChoice('prompt')">
+                <span class="choice-btn-title">Prompt convencional</span>
+                <span class="choice-btn-desc">Instrucción puntual en el chat sobre la información que aporto ahora.</span>
+              </button>
+              <button type="button" class="choice-btn" id="choice-agent" onclick="selectChoice('agent')">
+                <span class="choice-btn-title">Agente operativo</span>
+                <span class="choice-btn-desc">Proceso configurado con pasos, fuentes o herramientas y controles definidos.</span>
+              </button>
+            </div>
+
+            <div class="btn-row no-print">
+              <button type="button" class="btn btn-secondary" id="btn-prev-case" onclick="prevScenario()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>
+                Anterior
+              </button>
+              <button type="button" class="btn btn-primary" id="btn-confirm-choice" onclick="confirmChoice()" disabled>
+                Confirmar decisión
+              </button>
+              <button type="button" class="btn btn-accent" id="btn-next-case" onclick="nextScenario()">
+                Siguiente situación
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <aside class="feedback-panel feedback-panel--empty" id="feedback-panel" aria-live="polite">
+            <span class="index-num">Retroalimentación</span>
+            <h3 class="feedback-title" id="feedback-title">Seleccioná una alternativa y confirmá</h3>
+            <p class="card-copy" id="feedback-body">
+              Evaluá si la tarea es una interacción puntual sobre datos ya disponibles o si exige repetición, herramientas externas y un proceso de varios pasos.
+            </p>
+            <div class="signal-pills" id="feedback-signals"></div>
+            <div class="condition-box" id="feedback-condition" style="display: none;"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ETAPA 3: DIAGNÓSTICO FINAL Y EXPORTACIÓN -->
+      <section class="stage-view" id="view-stage-3" aria-labelledby="heading-stage-3">
+        <div class="section-head">
+          <h2 class="section-title" id="heading-stage-3">Etapa 3. Diagnóstico final y ficha personal</h2>
+          <span class="index-num" id="stage3-completion-tag">Resumen operativo</span>
+        </div>
+
+        <div class="summary-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Puntaje obtenido</span>
+            <div class="kpi-value" id="kpi-score">0 / 9</div>
+            <span class="dossier-meta" id="kpi-percent">0 % de aciertos</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Situaciones confirmadas</span>
+            <div class="kpi-value" id="kpi-completed">0 / 9</div>
+            <span class="dossier-meta" id="kpi-pending-note">Completá las 9 para un diagnóstico completo</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Nivel de diagnóstico</span>
+            <div class="kpi-value" id="kpi-level" style="font-size: 1.45rem;">Sin completar</div>
+            <span class="dossier-meta">Criterio pedagógico</span>
+          </div>
+        </div>
+
+        <div class="diagnostic-banner" id="diagnostic-banner">
+          <span class="index-num">Lectura del resultado</span>
+          <h3 id="diagnostic-heading">Diagnóstico pendiente</h3>
+          <p class="card-copy" id="diagnostic-desc">
+            Resolvé las situaciones de la Etapa 2 para obtener tu nivel de comprensión y el desglose detallado por perfil profesional.
+          </p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="figure-card">
+            <div class="card-kicker">
+              <span class="index-num">Desglose por perfil profesional</span>
+            </div>
+            <div class="profile-breakdown-list" id="profile-breakdown"></div>
+          </div>
+
+          <div class="figure-card">
+            <div class="card-kicker">
+              <span class="index-num">Reflexión aplicada al trabajo cotidiano</span>
+            </div>
+            <label class="field-label" for="reflection-input">
+              En tu trabajo cotidiano, ¿qué tarea seguís realizando manualmente que podría beneficiarse de un agente, en lugar de resolverse con un simple prompt?
+            </label>
+            <span class="field-hint">
+              Tu respuesta se guarda en la sesión y se incluye al descargar el archivo TXT, copiar al portapapeles o imprimir en PDF.
+            </span>
+            <textarea
+              id="reflection-input"
+              class="text-area"
+              placeholder="Ej.: Revisar cada lunes las planillas de consultas recibidas, clasificarlas por prioridad y preparar el resumen semanal para supervisión..."
+              oninput="handleReflectionInput(this.value)"></textarea>
+            <div class="print-only-reflection" id="reflection-print-mirror">Sin respuesta registrada.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head" style="margin-bottom: var(--space-md);">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Detalle de las 9 situaciones</h3>
+            <span class="index-num">Comparativa de decisiones</span>
+          </div>
+          <div class="table-wrap">
+            <table class="briefing-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Perfil</th>
+                  <th scope="col">Situación</th>
+                  <th scope="col">Tu elección</th>
+                  <th scope="col">Recomendada</th>
+                  <th scope="col">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="figure-card no-print">
+          <div class="card-kicker">
+            <span class="index-num">Exportación y reinicio de la actividad</span>
+          </div>
+          <p class="card-copy">
+            Generá una ficha descargable con tu puntaje, diagnóstico, respuestas por perfil y reflexión personal.
+          </p>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-download-txt" onclick="downloadTxtSummary()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar TXT
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btn-copy-summary" onclick="copySummaryToClipboard()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar al portapapeles
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btn-print-pdf" onclick="printSummaryPdf()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Exportar a PDF / Imprimir
+            </button>
+
+            <button type="button" class="btn btn-secondary" id="btn-toggle-fallback" onclick="toggleManualCopyBox()">
+              Ver texto copiable
+            </button>
+
+            <button type="button" class="btn btn-danger-outline" id="btn-reset-activity" onclick="resetActivity(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              Reiniciar actividad
+            </button>
+          </div>
+
+          <div class="export-status" id="export-status" role="status" aria-live="polite"></div>
+
+          <div class="clipboard-fallback" id="clipboard-fallback">
+            <label class="field-label" for="clipboard-fallback-text">
+              Copia manual (recomendado en entornos locales file:// si el navegador restringe el portapapeles):
+            </label>
+            <textarea id="clipboard-fallback-text" readonly></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" onclick="selectFallbackText()">
+                Seleccionar todo el texto
+              </button>
+              <span class="dossier-meta">Luego presioná Ctrl+C (Windows/Linux) o Cmd+C (Mac)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="dossier-footer">
+      <span>Aprendizaje central: un prompt instruye una consulta o tarea; un agente combina instrucciones, herramientas y proceso bajo supervisión humana.</span>
+      <span>Funciona 100 % offline · Compatible con file:// y GitHub Pages</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const SCENARIOS = [
+      {
+        id: 1,
+        profile: `Abogado`,
+        shortTitle: `Revisión puntual de una cláusula contractual`,
+        context: `Acabás de recibir un contrato de prestación de servicios de un cliente en PDF y necesitás responder hoy mismo sobre una cláusula de confidencialidad específica.`,
+        task: `Analizar únicamente la cláusula adjunta, señalar tres riesgos legales posibles y redactar una propuesta de redacción alternativa en tono profesional.`,
+        correct: `prompt`,
+        signals: [`Interacción puntual`, `Información ya disponible`, `Sin repetición automática`],
+        explanation: `Un prompt convencional bien estructurado resuelve con rapidez el análisis y la redacción alternativa porque toda la información está presente en esa única consulta y vos revisás el resultado jurídico antes de enviarlo.`,
+        conditionNote: `¿Cuándo cambiaría a agente? Si cada semana recibieras decenas de contratos nuevos y necesitaras que un flujo los clasifique, compare contra políticas internas y registre alertas automáticamente.`
+      },
+      {
+        id: 2,
+        profile: `Abogado`,
+        shortTitle: `Vigilancia normativa y cruce semanal con causas`,
+        context: `Cada semana se publican nuevas resoluciones en boletines oficiales y entran consultas de clientes por un formulario web del estudio.`,
+        task: `Revisar periódicamente las fuentes normativas, detectar cambios que afecten a expedientes activos, clasificarlos por materia y preparar un reporte semanal para aprobación del abogado.`,
+        correct: `agent`,
+        signals: [`Tarea repetitiva`, `Varias fuentes`, `Seguimiento`, `Supervisión humana`],
+        explanation: `Aquí no alcanza con un prompt aislado: se requiere consultar fuentes externas de manera periódica, cruzar criterios con el estado de causas activas y organizar un reporte recurrente con instancias claras de control humano.`,
+        conditionNote: `Requisito operativo: el agente necesita conectores o plataforma compatible con acceso autorizado a esas fuentes y reglas explícitas sobre qué hacer si un portal no responde.`
+      },
+      {
+        id: 3,
+        profile: `Diseñador`,
+        shortTitle: `Exploración creativa de eslóganes y tono visual`,
+        context: `Estás cerrando la presentación de una nueva identidad gráfica para un estudio de arquitectura y querés sumar propuestas de texto breve para las láminas.`,
+        task: `Generar cinco variantes de eslogan y una breve descripción del tono comunicacional a partir del resumen creativo que ya pegaste en el chat.`,
+        correct: `prompt`,
+        signals: [`Interacción puntual`, `Criterio estético humano`, `Sin herramientas externas`],
+        explanation: `Es un pedido creativo único que parte de datos ya entregados en la conversación. Un prompt con rol, contexto y formato produce las variantes al instante para que vos decidas cuál encaja con tu diseño.`,
+        conditionNote: `¿Cuándo cambiaría? Si tuvieras que auditar automáticamente cada pieza nueva subida a una carpeta compartida frente a un manual de marca.`
+      },
+      {
+        id: 4,
+        profile: `Diseñador`,
+        shortTitle: `Control continuo de piezas contra la guía de marca`,
+        context: `Un equipo multidisciplinario sube cada día piezas gráficas y borradores de presentaciones a una carpeta compartida antes de publicar.`,
+        task: `Detectar cada archivo nuevo, verificar mediante una skill de diseño si respeta paleta, tipografía y márgenes corporativos, registrar los desvíos y preparar un aviso al autor para su revisión.`,
+        correct: `agent`,
+        signals: [`Proceso de varios pasos`, `Disparador por archivo nuevo`, `Uso de herramientas`],
+        explanation: `Implica monitorear entradas nuevas, aplicar un procedimiento estandarizado (skill de diseño), registrar resultados y notificar desvíos. Un agente operativo automatiza la verificación repetitiva sin eliminar la aprobación final del diseñador.`,
+        conditionNote: `Importante: el agente debe tener permisos acotados de lectura y notificación, sin modificar ni publicar archivos por su cuenta.`
+      },
+      {
+        id: 5,
+        profile: `Project Manager`,
+        shortTitle: `Transformar notas de una reunión en tabla de acciones`,
+        context: `Terminaste una reunión extraordinaria de arranque de proyecto y tenés un bloque de notas desordenadas en texto plano.`,
+        task: `Convertir esas notas en una tabla con cuatro columnas (tarea, responsable, fecha y estado), indicando "No informado" donde falte algún dato sin inventar información.`,
+        correct: `prompt`,
+        signals: [`Interacción puntual`, `Entrada única`, `Validación directa`],
+        explanation: `Aunque el pedido incluye reglas estrictas y formato tabular, se ejecuta una sola vez sobre un texto que proporcionás manualmente en el chat. Un buen prompt es más simple, rápido y suficiente.`,
+        conditionNote: `¿Cuándo cambiaría a agente? Si tras cada reunión automática el sistema debiera extraer acuerdos, crear tarjetas en el gestor de proyectos y enviar recordatorios según calendario.`
+      },
+      {
+        id: 6,
+        profile: `Project Manager`,
+        shortTitle: `Seguimiento semanal de hitos, bloqueos y alertas`,
+        context: `Gestionás cuatro proyectos simultáneos con entregas semanales y querés evitar revisar manualmente cada tablero todos los lunes.`,
+        task: `Consultar semanalmente el estado de las tareas, detectar atrasos o bloqueos respecto al cronograma base, clasificar prioridades y preparar borradores de alerta para validar antes de enviar.`,
+        correct: `agent`,
+        signals: [`Repetición programada`, `Uso de herramientas`, `Seguimiento`, `Varios pasos`],
+        explanation: `Requiere periodicidad, acceso a herramientas de gestión, comparación contra criterios de cronograma y generación de alertas ordenadas. Es un proceso continuo de varios pasos que justifica un agente bajo supervisión.`,
+        conditionNote: `Límite necesario: los mensajes a clientes o equipo no deben enviarse automáticamente sin confirmación previa del Project Manager.`
+      },
+      {
+        id: 7,
+        profile: `Programador`,
+        shortTitle: `Explicar y corregir un error en una función aislada`,
+        context: `Durante el desarrollo local, una función de 40 líneas para formatear fechas lanza un resultado incorrecto con husos horarios.`,
+        task: `Analizar el fragmento de código pegado en la conversación, explicar la causa del fallo y proponer dos opciones de corrección para probarlas en tu editor.`,
+        correct: `prompt`,
+        signals: [`Consulta puntual`, `Código ya aportado`, `Sin flujo autónomo`],
+        explanation: `Es una consulta técnica acotada donde ya aportaste el fragmento y vos mismo ejecutarás y verificarás la solución en tu entorno. No hace falta configurar un agente ni herramientas externas.`,
+        conditionNote: `¿Cuándo cambiaría a agente? Si necesitaras que revise automáticamente cada nuevo pull request del repositorio, ejecute pruebas y reporte incidencias.`
+      },
+      {
+        id: 8,
+        profile: `Emprendedor`,
+        shortTitle: `Redactar respuesta comercial para un pedido especial`,
+        context: `Un cliente te escribió pidiendo condiciones para un pedido único fuera de catálogo y ya recopilaste los costos y plazos en una nota.`,
+        task: `Redactar un correo cordial y claro usando solo los datos que adjuntaste, dejando marcados entre corchetes los importes finales que debés confirmar antes de enviar.`,
+        correct: `prompt`,
+        signals: [`Interacción puntual`, `Datos manuales`, `Control humano inmediato`],
+        explanation: `Un prompt bien definido (rol, contexto, restricciones y formato de correo) resuelve en segundos este borrador único sin necesidad de montar integraciones ni procesos automatizados.`,
+        conditionNote: `Recuerda: un prompt detallado y reutilizable sigue siendo un prompt, no un agente.`
+      },
+      {
+        id: 9,
+        profile: `Emprendedor`,
+        shortTitle: `Monitoreo periódico de precios de proveedores y márgenes`,
+        context: `Trabajás con insumos cuyos costos cambian con frecuencia en catálogos web de tres proveedores distintos y querés cuidar tu margen.`,
+        task: `Extraer semanalmente los precios de esos tres sitios, compararlos con la lista anterior, actualizar tu planilla de referencia y emitir una alerta cuando un insumo suba más de 5 %.`,
+        correct: `agent`,
+        signals: [`Recopilación periódica`, `Múltiples fuentes`, `Proceso de varios pasos`, `Alertas`],
+        explanation: `Exige recolectar datos de varias fuentes externas de forma recurrente, compararlos bajo reglas definidas y actualizar registros con alertas. Un agente recolector y comparador resulta mucho más adecuado que repetir consultas manuales.`,
+        conditionNote: `Resguardo clave: el agente debe prever qué hacer si una página no está disponible y nunca modificar precios de venta al público sin aprobación humana.`
+      }
+    ];
+
+    const PROFILES = [`Abogado`, `Diseñador`, `Project Manager`, `Programador`, `Emprendedor`];
+
+    const APP_STATE = {
+      stage: 1,
+      currentIdx: 0,
+      draftChoices: {},
+      confirmed: {},
+      reflection: ``
+    };
+
+    function getScenarioById(id) {
+      for (let i = 0; i < SCENARIOS.length; i += 1) {
+        if (SCENARIOS[i].id === id) return SCENARIOS[i];
+      }
+      return null;
+    }
+
+    function computeMetrics() {
+      let confirmedCount = 0;
+      let correctCount = 0;
+      for (let i = 0; i < SCENARIOS.length; i += 1) {
+        const sc = SCENARIOS[i];
+        const ans = APP_STATE.confirmed[sc.id];
+        if (ans) {
+          confirmedCount += 1;
+          if (ans === sc.correct) {
+            correctCount += 1;
+          }
+        }
+      }
+      const percent = confirmedCount > 0 ? Math.round((correctCount / SCENARIOS.length) * 100) : 0;
+      let levelTitle = `Sin completar`;
+      let levelHeading = `Diagnóstico pendiente`;
+      let levelDesc = `Resolvé las 9 situaciones de la Etapa 2 para obtener tu nivel de comprensión y revisar qué criterios conviene reforzar.`;
+
+      if (confirmedCount > 0) {
+        if (confirmedCount < SCENARIOS.length) {
+          levelTitle = `Parcial (${confirmedCount}/9)`;
+          levelHeading = `Actividad en curso (${confirmedCount} de 9 confirmadas)`;
+          levelDesc = `Llevás ${correctCount} aciertos parciales. Completá las situaciones restantes en la Etapa 2 para obtener tu diagnóstico definitivo.`;
+        } else if (correctCount >= 7) {
+          levelTitle = `Comprensión sólida`;
+          levelHeading = `Comprensión sólida (${correctCount}/9)`;
+          levelDesc = `Reconocés adecuadamente cuándo una tarea se resuelve con una interacción puntual mediante prompt y cuándo conviene estructurar un proceso operativo mediante agente con herramientas y supervisión.`;
+        } else if (correctCount >= 4) {
+          levelTitle = `En proceso`;
+          levelHeading = `Comprensión en proceso (${correctCount}/9)`;
+          levelDesc = `Identificás varias diferencias clave, pero conviene revisar las situaciones ligadas a repetición periódica, integración de herramientas o procesos de varios pasos.`;
+        } else {
+          levelTitle = `Necesita reforzar`;
+          levelHeading = `Conviene reforzar los criterios (${correctCount}/9)`;
+          levelDesc = `Te sugerimos repasar la tabla comparativa de la Etapa 1 y analizar en cada caso si hay una consulta puntual o un proceso recurrente con herramientas y control humano.`;
+        }
+      }
+
+      return {
+        confirmedCount: confirmedCount,
+        correctCount: correctCount,
+        total: SCENARIOS.length,
+        percent: percent,
+        levelTitle: levelTitle,
+        levelHeading: levelHeading,
+        levelDesc: levelDesc
+      };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            stage: APP_STATE.stage,
+            currentIdx: APP_STATE.currentIdx,
+            draftChoices: APP_STATE.draftChoices,
+            confirmed: APP_STATE.confirmed,
+            reflection: APP_STATE.reflection
+          });
+        } catch (err) {
+          // Safe ignore in offline/local environments
+        }
+      }
+    }
+
+    function goToStage(stageNum) {
+      if (stageNum < 1 || stageNum > 3) return;
+      APP_STATE.stage = stageNum;
+
+      for (let s = 1; s <= 3; s += 1) {
+        const tab = document.getElementById(`tab-stage-${s}`);
+        const view = document.getElementById(`view-stage-${s}`);
+        if (tab) {
+          if (s === stageNum) tab.classList.add(`is-active`);
+          else tab.classList.remove(`is-active`);
+        }
+        if (view) {
+          if (s === stageNum) view.classList.add(`is-visible`);
+          else view.classList.remove(`is-visible`);
+        }
+      }
+
+      if (stageNum === 2) {
+        renderScenario();
+      } else if (stageNum === 3) {
+        renderSummary();
+      }
+      updateHeaderMeta();
+      persistState();
+    }
+
+    function updateHeaderMeta() {
+      const metrics = computeMetrics();
+      const headerMeta = document.getElementById(`header-progress-meta`);
+      if (headerMeta) {
+        headerMeta.textContent = `Etapa ${APP_STATE.stage} de 3 · ${metrics.confirmedCount}/9 resueltas`;
+      }
+      const tab2Sub = document.getElementById(`tab-stage-2-sub`);
+      if (tab2Sub) {
+        tab2Sub.textContent = `${metrics.confirmedCount}/9 resueltas · 5 perfiles`;
+      }
+    }
+
+    function renderDots() {
+      const container = document.getElementById(`progress-dots`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      for (let i = 0; i < SCENARIOS.length; i += 1) {
+        const sc = SCENARIOS[i];
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `dot-btn`;
+        btn.textContent = String(i + 1);
+        btn.setAttribute(`aria-label`, `Ir a situación ${i + 1}: ${sc.profile}`);
+        if (i === APP_STATE.currentIdx) {
+          btn.classList.add(`is-current`);
+        }
+        const confirmedAns = APP_STATE.confirmed[sc.id];
+        if (confirmedAns) {
+          if (confirmedAns === sc.correct) btn.classList.add(`is-correct`);
+          else btn.classList.add(`is-wrong`);
+        }
+        btn.onclick = (function (index) {
+          return function () {
+            jumpToScenario(index);
+          };
+        })(i);
+        container.appendChild(btn);
+      }
+    }
+
+    function jumpToScenario(index) {
+      if (index < 0 || index >= SCENARIOS.length) return;
+      APP_STATE.currentIdx = index;
+      renderScenario();
+      persistState();
+    }
+
+    function renderScenario() {
+      const sc = SCENARIOS[APP_STATE.currentIdx];
+      if (!sc) return;
+
+      const metrics = computeMetrics();
+      const counter = document.getElementById(`stage2-counter`);
+      if (counter) counter.textContent = `Situación ${APP_STATE.currentIdx + 1} de ${SCENARIOS.length}`;
+
+      const liveScore = document.getElementById(`stage2-score-live`);
+      if (liveScore) liveScore.textContent = `Confirmadas: ${metrics.confirmedCount}/${SCENARIOS.length} · Aciertos: ${metrics.correctCount}`;
+
+      const profileEl = document.getElementById(`scenario-profile`);
+      if (profileEl) profileEl.textContent = `Perfil: ${sc.profile}`;
+
+      const indexEl = document.getElementById(`scenario-index`);
+      if (indexEl) indexEl.textContent = `Caso 0${APP_STATE.currentIdx + 1} / 0${SCENARIOS.length}`;
+
+      const contextEl = document.getElementById(`scenario-context`);
+      if (contextEl) contextEl.textContent = sc.context;
+
+      const taskEl = document.getElementById(`scenario-task`);
+      if (taskEl) taskEl.textContent = sc.task;
+
+      const confirmedAns = APP_STATE.confirmed[sc.id];
+      const activeChoice = confirmedAns || APP_STATE.draftChoices[sc.id] || ``;
+
+      const btnPrompt = document.getElementById(`choice-prompt`);
+      const btnAgent = document.getElementById(`choice-agent`);
+      const btnConfirm = document.getElementById(`btn-confirm-choice`);
+      const btnPrev = document.getElementById(`btn-prev-case`);
+      const btnNext = document.getElementById(`btn-next-case`);
+
+      if (btnPrompt) {
+        btnPrompt.classList.toggle(`is-selected`, activeChoice === `prompt`);
+        btnPrompt.disabled = Boolean(confirmedAns);
+        btnPrompt.setAttribute(`aria-checked`, activeChoice === `prompt` ? `true` : `false`);
+      }
+      if (btnAgent) {
+        btnAgent.classList.toggle(`is-selected`, activeChoice === `agent`);
+        btnAgent.disabled = Boolean(confirmedAns);
+        btnAgent.setAttribute(`aria-checked`, activeChoice === `agent` ? `true` : `false`);
+      }
+      if (btnConfirm) {
+        btnConfirm.disabled = Boolean(confirmedAns) || !activeChoice;
+        btnConfirm.textContent = confirmedAns ? `Decisión confirmada` : `Confirmar decisión`;
+      }
+      if (btnPrev) {
+        btnPrev.disabled = APP_STATE.currentIdx === 0;
+      }
+      if (btnNext) {
+        if (APP_STATE.currentIdx === SCENARIOS.length - 1) {
+          btnNext.innerHTML = `Ver diagnóstico final <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
+        } else {
+          btnNext.innerHTML = `Siguiente situación <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`;
+        }
+      }
+
+      renderFeedbackPanel(sc, confirmedAns);
+      renderDots();
+      updateHeaderMeta();
+    }
+
+    function renderFeedbackPanel(sc, confirmedAns) {
+      const panel = document.getElementById(`feedback-panel`);
+      const title = document.getElementById(`feedback-title`);
+      const body = document.getElementById(`feedback-body`);
+      const signals = document.getElementById(`feedback-signals`);
+      const cond = document.getElementById(`feedback-condition`);
+      if (!panel || !title || !body || !signals || !cond) return;
+
+      panel.classList.remove(`feedback-panel--empty`, `feedback-panel--correct`, `feedback-panel--wrong`);
+      signals.innerHTML = ``;
+
+      if (!confirmedAns) {
+        panel.classList.add(`feedback-panel--empty`);
+        title.textContent = `Seleccioná una alternativa y confirmá`;
+        body.textContent = `Evaluá si la tarea es una interacción puntual sobre datos ya disponibles o si exige repetición, herramientas externas y un proceso de varios pasos.`;
+        cond.style.display = `none`;
+        return;
+      }
+
+      const isCorrect = confirmedAns === sc.correct;
+      const expectedLabel = sc.correct === `prompt` ? `Prompt convencional` : `Agente operativo`;
+
+      panel.classList.add(isCorrect ? `feedback-panel--correct` : `feedback-panel--wrong`);
+      title.innerHTML = isCorrect
+        ? `<span class="tag-chip tag-chip--positive">Decisión acertada · ${expectedLabel}</span>`
+        : `<span class="tag-chip tag-chip--error">Para revisar · Conviene: ${expectedLabel}</span>`;
+
+      body.textContent = sc.explanation;
+
+      for (let i = 0; i < sc.signals.length; i += 1) {
+        const pill = document.createElement(`span`);
+        pill.className = `signal-pill`;
+        pill.textContent = sc.signals[i];
+        signals.appendChild(pill);
+      }
+
+      cond.textContent = sc.conditionNote;
+      cond.style.display = `block`;
+    }
+
+    function selectChoice(choice) {
+      const sc = SCENARIOS[APP_STATE.currentIdx];
+      if (!sc || APP_STATE.confirmed[sc.id]) return;
+      APP_STATE.draftChoices[sc.id] = choice;
+      renderScenario();
+      persistState();
+    }
+
+    function confirmChoice() {
+      const sc = SCENARIOS[APP_STATE.currentIdx];
+      if (!sc || APP_STATE.confirmed[sc.id]) return;
+      const choice = APP_STATE.draftChoices[sc.id];
+      if (!choice) return;
+      APP_STATE.confirmed[sc.id] = choice;
+      renderScenario();
+      persistState();
+    }
+
+    function prevScenario() {
+      if (APP_STATE.currentIdx > 0) {
+        APP_STATE.currentIdx -= 1;
+        renderScenario();
+        persistState();
+      }
+    }
+
+    function nextScenario() {
+      if (APP_STATE.currentIdx < SCENARIOS.length - 1) {
+        APP_STATE.currentIdx += 1;
+        renderScenario();
+        persistState();
+      } else {
+        goToStage(3);
+      }
+    }
+
+    function labelForChoice(val) {
+      if (val === `prompt`) return `Prompt convencional`;
+      if (val === `agent`) return `Agente operativo`;
+      return `Pendiente`;
+    }
+
+    function renderSummary() {
+      const metrics = computeMetrics();
+
+      const kpiScore = document.getElementById(`kpi-score`);
+      if (kpiScore) kpiScore.textContent = `${metrics.correctCount} / ${metrics.total}`;
+
+      const kpiPercent = document.getElementById(`kpi-percent`);
+      if (kpiPercent) kpiPercent.textContent = `${metrics.percent} % sobre el total`;
+
+      const kpiCompleted = document.getElementById(`kpi-completed`);
+      if (kpiCompleted) kpiCompleted.textContent = `${metrics.confirmedCount} / ${metrics.total}`;
+
+      const kpiPending = document.getElementById(`kpi-pending-note`);
+      if (kpiPending) {
+        kpiPending.textContent = metrics.confirmedCount === metrics.total
+          ? `Todas las situaciones confirmadas`
+          : `Faltan ${metrics.total - metrics.confirmedCount} situaciones por confirmar`;
+      }
+
+      const kpiLevel = document.getElementById(`kpi-level`);
+      if (kpiLevel) kpiLevel.textContent = metrics.levelTitle;
+
+      const diagHeading = document.getElementById(`diagnostic-heading`);
+      if (diagHeading) diagHeading.textContent = metrics.levelHeading;
+
+      const diagDesc = document.getElementById(`diagnostic-desc`);
+      if (diagDesc) diagDesc.textContent = metrics.levelDesc;
+
+      // Profile breakdown
+      const breakdownEl = document.getElementById(`profile-breakdown`);
+      if (breakdownEl) {
+        breakdownEl.innerHTML = ``;
+        for (let p = 0; p < PROFILES.length; p += 1) {
+          const prof = PROFILES[p];
+          let totalProf = 0;
+          let correctProf = 0;
+          let confirmedProf = 0;
+          for (let i = 0; i < SCENARIOS.length; i += 1) {
+            if (SCENARIOS[i].profile === prof) {
+              totalProf += 1;
+              const ans = APP_STATE.confirmed[SCENARIOS[i].id];
+              if (ans) {
+                confirmedProf += 1;
+                if (ans === SCENARIOS[i].correct) correctProf += 1;
+              }
+            }
+          }
+          const pct = totalProf > 0 ? Math.round((correctProf / totalProf) * 100) : 0;
+
+          const row = document.createElement(`div`);
+          row.className = `profile-row`;
+
+          const nameSpan = document.createElement(`span`);
+          nameSpan.style.fontWeight = `600`;
+          nameSpan.textContent = prof;
+
+          const track = document.createElement(`div`);
+          track.className = `bar-track`;
+          const fill = document.createElement(`div`);
+          fill.className = `bar-fill`;
+          fill.style.width = `${pct}%`;
+          track.appendChild(fill);
+
+          const countSpan = document.createElement(`span`);
+          countSpan.className = `index-num`;
+          countSpan.style.textAlign = `right`;
+          countSpan.textContent = confirmedProf === 0 ? `0/${totalProf} pend.` : `${correctProf}/${totalProf} ok`;
+
+          row.appendChild(nameSpan);
+          row.appendChild(track);
+          row.appendChild(countSpan);
+          breakdownEl.appendChild(row);
+        }
+      }
+
+      // Summary table
+      const tbody = document.getElementById(`summary-table-body`);
+      if (tbody) {
+        tbody.innerHTML = ``;
+        for (let i = 0; i < SCENARIOS.length; i += 1) {
+          const sc = SCENARIOS[i];
+          const ans = APP_STATE.confirmed[sc.id];
+          const tr = document.createElement(`tr`);
+
+          const tdNum = document.createElement(`td`);
+          tdNum.textContent = `0${i + 1}`;
+
+          const tdProf = document.createElement(`td`);
+          tdProf.textContent = sc.profile;
+
+          const tdTitle = document.createElement(`td`);
+          tdTitle.textContent = sc.shortTitle;
+
+          const tdUser = document.createElement(`td`);
+          tdUser.textContent = labelForChoice(ans);
+
+          const tdExpected = document.createElement(`td`);
+          tdExpected.textContent = ans ? labelForChoice(sc.correct) : `Confirmar en Etapa 2`;
+
+          const tdStatus = document.createElement(`td`);
+          if (!ans) {
+            tdStatus.textContent = `Pendiente`;
+          } else if (ans === sc.correct) {
+            tdStatus.innerHTML = `<span class="tag-chip tag-chip--positive">Acierto</span>`;
+          } else {
+            tdStatus.innerHTML = `<span class="tag-chip tag-chip--error">Revisar</span>`;
+          }
+
+          tr.appendChild(tdNum);
+          tr.appendChild(tdProf);
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdUser);
+          tr.appendChild(tdExpected);
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        }
+      }
+
+      // Sync reflection field & print mirror
+      const reflInput = document.getElementById(`reflection-input`);
+      if (reflInput && reflInput.value !== APP_STATE.reflection) {
+        reflInput.value = APP_STATE.reflection;
+      }
+      const reflMirror = document.getElementById(`reflection-print-mirror`);
+      if (reflMirror) {
+        reflMirror.textContent = APP_STATE.reflection.trim() ? APP_STATE.reflection : `Sin respuesta registrada.`;
+      }
+
+      const fallbackBox = document.getElementById(`clipboard-fallback-text`);
+      if (fallbackBox) {
+        fallbackBox.value = buildExportText();
+      }
+      updateHeaderMeta();
+    }
+
+    function handleReflectionInput(val) {
+      APP_STATE.reflection = val;
+      const reflMirror = document.getElementById(`reflection-print-mirror`);
+      if (reflMirror) {
+        reflMirror.textContent = val.trim() ? val : `Sin respuesta registrada.`;
+      }
+      const fallbackBox = document.getElementById(`clipboard-fallback-text`);
+      if (fallbackBox) {
+        fallbackBox.value = buildExportText();
+      }
+      persistState();
+    }
+
+    function buildExportText() {
+      const metrics = computeMetrics();
+      const lines = [
+        `====================================================================`,
+        `FICHA DE RESULTADOS — ¿CHAT O AGENTE?`,
+        `Diferencias entre un prompt convencional y un agente operativo`,
+        `====================================================================`,
+        `Fecha de emisión: ${new Date().toLocaleDateString('es-AR')}`,
+        `Situaciones confirmadas: ${metrics.confirmedCount} de ${metrics.total}`,
+        `Puntaje obtenido: ${metrics.correctCount} de ${metrics.total} (${metrics.percent} %)`,
+        `Nivel de diagnóstico: ${metrics.levelTitle}`,
+        ``,
+        `LECTURA DEL DIAGNÓSTICO:`,
+        `${metrics.levelDesc}`,
+        ``,
+        `--------------------------------------------------------------------`,
+        `DESGLOSE POR PERFIL PROFESIONAL:`,
+        `--------------------------------------------------------------------`
+      ];
+
+      for (let p = 0; p < PROFILES.length; p += 1) {
+        const prof = PROFILES[p];
+        let totalProf = 0;
+        let correctProf = 0;
+        let confirmedProf = 0;
+        for (let i = 0; i < SCENARIOS.length; i += 1) {
+          if (SCENARIOS[i].profile === prof) {
+            totalProf += 1;
+            const ans = APP_STATE.confirmed[SCENARIOS[i].id];
+            if (ans) {
+              confirmedProf += 1;
+              if (ans === SCENARIOS[i].correct) correctProf += 1;
+            }
+          }
+        }
+        lines.push(`- ${prof}: ${correctProf}/${totalProf} aciertos (${confirmedProf}/${totalProf} confirmadas)`);
+      }
+
+      lines.push(``);
+      lines.push(`--------------------------------------------------------------------`);
+      lines.push(`DETALLE DE RESPUESTAS POR SITUACIÓN:`);
+      lines.push(`--------------------------------------------------------------------`);
+
+      for (let i = 0; i < SCENARIOS.length; i += 1) {
+        const sc = SCENARIOS[i];
+        const ans = APP_STATE.confirmed[sc.id];
+        const statusText = !ans ? `Pendiente` : (ans === sc.correct ? `Acierto` : `Revisar`);
+        lines.push(`${i + 1}. [${sc.profile}] ${sc.shortTitle}`);
+        lines.push(`   Tu elección: ${labelForChoice(ans)} | Recomendada: ${labelForChoice(sc.correct)} | Estado: ${statusText}`);
+      }
+
+      lines.push(``);
+      lines.push(`--------------------------------------------------------------------`);
+      lines.push(`REFLEXIÓN PERSONAL:`);
+      lines.push(`En tu trabajo cotidiano, ¿qué tarea seguís realizando manualmente que podría beneficiarse de un agente, en lugar de resolverse con un simple prompt?`);
+      lines.push(APP_STATE.reflection.trim() ? APP_STATE.reflection.trim() : `(Sin respuesta registrada)`);
+      lines.push(``);
+      lines.push(`Aprendizaje central: Un prompt permite instruir a una IA para resolver una consulta o tarea puntual. Un agente integra instrucciones, herramientas y un proceso definido para cumplir un objetivo con varios pasos bajo supervisión humana.`);
+      lines.push(`====================================================================`);
+
+      return lines.join(`\n`);
+    }
+
+    function showExportStatus(message, isWarning) {
+      const statusEl = document.getElementById(`export-status`);
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.className = `export-status is-visible ` + (isWarning ? `export-status--warn` : `export-status--ok`);
+    }
+
+    function downloadTxtSummary() {
+      const content = buildExportText();
+      try {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = `diagnostico-chat-o-agente.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        showExportStatus(`Archivo "diagnostico-chat-o-agente.txt" descargado correctamente.`, false);
+      } catch (err) {
+        showExportStatus(`No fue posible iniciar la descarga automática. Usá el cuadro de copia manual debajo.`, true);
+        const fallback = document.getElementById(`clipboard-fallback`);
+        if (fallback) fallback.classList.add(`is-visible`);
+      }
+    }
+
+    async function copySummaryToClipboard() {
+      const content = buildExportText();
+      const fallback = document.getElementById(`clipboard-fallback`);
+      const fallbackArea = document.getElementById(`clipboard-fallback-text`);
+      if (fallbackArea) fallbackArea.value = content;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        try {
+          await navigator.clipboard.writeText(content);
+          showExportStatus(`Ficha copiada al portapapeles correctamente.`, false);
+          return;
+        } catch (err) {
+          // Fall through to manual fallback
+        }
+      }
+
+      if (fallback) fallback.classList.add(`is-visible`);
+      if (fallbackArea) {
+        fallbackArea.focus();
+        fallbackArea.select();
+      }
+      showExportStatus(`Tu navegador restringe el portapapeles automático en file://. Se abrió el cuadro de copia manual seleccionado: presioná Ctrl+C o Cmd+C.`, true);
+    }
+
+    function toggleManualCopyBox() {
+      const fallback = document.getElementById(`clipboard-fallback`);
+      const fallbackArea = document.getElementById(`clipboard-fallback-text`);
+      if (!fallback) return;
+      const isVisible = fallback.classList.toggle(`is-visible`);
+      if (isVisible && fallbackArea) {
+        fallbackArea.value = buildExportText();
+      }
+    }
+
+    function selectFallbackText() {
+      const fallbackArea = document.getElementById(`clipboard-fallback-text`);
+      if (!fallbackArea) return;
+      fallbackArea.focus();
+      fallbackArea.select();
+      showExportStatus(`Texto seleccionado. Presioná Ctrl+C (Windows/Linux) o Cmd+C (Mac) para copiar.`, false);
+    }
+
+    function printSummaryPdf() {
+      renderSummary();
+      window.print();
+    }
+
+    function resetActivity(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        showExportStatus(`Hacé clic nuevamente en "Confirmar reinicio" para borrar las respuestas y empezar desde cero.`, true);
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Reiniciar actividad`;
+          }
+        }, 4500);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Reiniciar actividad`;
+
+      APP_STATE.stage = 1;
+      APP_STATE.currentIdx = 0;
+      APP_STATE.draftChoices = {};
+      APP_STATE.confirmed = {};
+      APP_STATE.reflection = ``;
+
+      const reflInput = document.getElementById(`reflection-input`);
+      if (reflInput) reflInput.value = ``;
+
+      const statusEl = document.getElementById(`export-status`);
+      if (statusEl) statusEl.className = `export-status`;
+
+      const fallback = document.getElementById(`clipboard-fallback`);
+      if (fallback) fallback.classList.remove(`is-visible`);
+
+      renderScenario();
+      renderSummary();
+      goToStage(1);
+      persistState();
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.stage === `number` && saved.stage >= 1 && saved.stage <= 3) {
+              APP_STATE.stage = saved.stage;
+            }
+            if (typeof saved.currentIdx === `number` && saved.currentIdx >= 0 && saved.currentIdx < SCENARIOS.length) {
+              APP_STATE.currentIdx = saved.currentIdx;
+            }
+            if (saved.draftChoices && typeof saved.draftChoices === `object`) {
+              APP_STATE.draftChoices = saved.draftChoices;
+            }
+            if (saved.confirmed && typeof saved.confirmed === `object`) {
+              APP_STATE.confirmed = saved.confirmed;
+            }
+            if (typeof saved.reflection === `string`) {
+              APP_STATE.reflection = saved.reflection;
+            }
+          }
+        } catch (err) {
+          // Graceful fallback when running standalone via file://
+        }
+      }
+
+      renderScenario();
+      renderSummary();
+      goToStage(APP_STATE.stage);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        try {
+          window.notebookAppApi.notifyAppReady();
+        } catch (err) {
+          // Ignore in standalone browser
+        }
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
