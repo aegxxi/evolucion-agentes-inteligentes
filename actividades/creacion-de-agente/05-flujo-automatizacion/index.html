@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Arquitectura de trabajo con IA — Diseñador visual de flujos de trabajo</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic containers */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+      --collab-container: #e8daff;
+      --human-container: #d9fbfb;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      border-top: 3px solid var(--primary);
+      border-bottom: var(--rule);
+      padding: var(--space-md) 0 var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      max-width: 72ch;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--surface-container);
+      border: var(--rule);
+      display: grid;
+      place-items: center;
+      padding: var(--space-xs);
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.15;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .header-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons (Carbon) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-danger-armed {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Inline status notification */
+    .status-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .status-strip.is-visible { display: flex; }
+    .status-strip.is-success { border-left-color: var(--positive); }
+    .status-strip.is-warning { border-left-color: var(--warning); }
+    .status-strip.is-error { border-left-color: var(--error); }
+
+    /* Carbon labels & sections */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0;
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    /* Top Task Setup + KPI Row */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer-nested {
+      background: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid transparent;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    .task-fields-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      line-height: 1.45;
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .field-input, .field-select {
+      min-height: 44px;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      box-shadow: inset 0 -2px 0 0 var(--primary);
+    }
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* KPI Tiles (Carbon) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Flowchart Panel */
+    .diagram-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .diagram-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-human { background: var(--data-3); }
+    .swatch-ai { background: var(--primary); }
+    .swatch-collab { background: var(--data-2); }
+    .swatch-gov { background: var(--positive); }
+
+    .flow-svg-wrap {
+      width: 100%;
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      min-height: 210px;
+    }
+    .flow-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-node-group {
+      cursor: pointer;
+    }
+    .svg-node-group:focus-visible {
+      outline: 2px solid var(--focus);
+    }
+
+    /* Main Designer Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stages-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .stage-card {
+      container-type: inline-size;
+      background: var(--surface-container);
+      border-left: 3px solid var(--outline-variant);
+      padding: var(--space-md);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    @container (max-width: 440px) {
+      .role-selector { grid-template-columns: 1fr; }
+    }
+    .stage-card.is-selected {
+      border-left: 3px solid var(--primary);
+      background: var(--background);
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+    .stage-card.is-complete {
+      border-left-color: var(--positive);
+    }
+    .stage-card.is-selected.is-complete {
+      border-left-color: var(--primary);
+    }
+
+    .stage-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .stage-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--on-surface);
+      color: var(--background);
+    }
+    .stage-card.is-selected .stage-num {
+      background: var(--primary);
+    }
+
+    .stage-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .stage-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .tag-ai { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-human { background: var(--human-container); color: var(--on-surface); }
+    .tag-collab { background: var(--collab-container); color: var(--on-surface); }
+    .tag-gov { background: var(--positive-container); color: var(--on-surface); }
+    .tag-warn { background: var(--warning-container); color: var(--on-surface); }
+
+    .stage-question {
+      margin: 0 0 var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      font-style: italic;
+    }
+
+    /* Responsibility Segmented Control */
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .role-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .role-btn:hover { background: var(--surface-container-high); }
+    .role-btn.is-active-human {
+      background: var(--human-container);
+      border-color: var(--data-3);
+      border-bottom: 2px solid var(--data-3);
+      font-weight: 600;
+    }
+    .role-btn.is-active-ai {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+      font-weight: 600;
+    }
+    .role-btn.is-active-collab {
+      background: var(--collab-container);
+      border-color: var(--data-2);
+      border-bottom: 2px solid var(--data-2);
+      font-weight: 600;
+    }
+
+    .stage-fields {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .governance-box {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .governance-box.is-enabled {
+      border-left-color: var(--positive);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--positive);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .inline-helper-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Right Panel: Diagnostics, Dependencies, Export Preview, Reflection */
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .diag-list, .dep-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .diag-list > li + li, .dep-list > li + li {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .diag-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .diag-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 0.875rem;
+      text-decoration: underline;
+    }
+    .diag-badge {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .diag-ok { background: var(--positive-container); color: var(--on-surface); }
+    .diag-warn { background: var(--warning-container); color: var(--on-surface); }
+    .diag-err { background: var(--error-container); color: var(--error); }
+
+    /* Tabs (Carbon) */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--outline-variant);
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .tab-btn {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) 0;
+      min-height: 44px;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .preview-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 380px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    /* Reflection & Conceptual Table */
+    .reflection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .guide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .guide-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .guide-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .guide-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      body { background: var(--background); color: var(--on-surface); }
+      .page-grid { max-width: 100%; padding: 0; gap: var(--space-md); }
+      .header-actions, .preset-row, .role-selector, .inline-helper-row, .no-print, .status-strip { display: none !important; }
+      .workspace-grid, .setup-grid { grid-template-columns: 1fr !important; }
+      .stage-card { break-inside: avoid; border: var(--rule); background: var(--background); }
+      .preview-box { max-height: none; overflow: visible; }
+      .field-input, .field-textarea, .field-select { border-bottom: var(--field-rule); padding-left: 0; }
+    }
+
+    @media (max-width: 960px) {
+      .setup-grid, .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .task-fields-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .role-selector { grid-template-columns: 1fr; }
+      .header-actions { width: 100%; }
+      .btn { flex: 1 1 auto; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-logo" aria-label="Emblema WebinarIA Automatización">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="42" height="42" stroke="var(--on-surface)" stroke-width="2" fill="var(--background)"/>
+            <rect x="8" y="19" width="7" height="10" fill="var(--data-3)"/>
+            <rect x="20.5" y="12" width="7" height="10" fill="var(--primary)"/>
+            <rect x="20.5" y="26" width="7" height="10" fill="var(--data-2)"/>
+            <rect x="33" y="19" width="7" height="10" fill="var(--positive)"/>
+            <path d="M15 24H18M18 24L20.5 17M18 24L20.5 31M27.5 17L33 24M27.5 31L33 24" stroke="var(--on-surface)" stroke-width="1.75"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-eyebrow">WebinarIA · Encuentro Automatización</p>
+          <h1 class="headline">Arquitectura de trabajo con IA — <strong>Diseñador visual de flujos</strong></h1>
+          <p class="header-subtitle">Transformá una tarea profesional en un proceso estructurado en cinco etapas, asignando responsabilidades entre personas e IA y definiendo puntos de control humano antes de pasar a una Skill o automatización.</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button type="button" id="btn-export-txt" class="btn btn-primary" onclick="exportFlowTxt()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 11.5v2h11v-2"/></svg>
+          Exportar (.txt)
+        </button>
+        <button type="button" id="btn-copy-flow" class="btn btn-secondary" onclick="copyFlowToClipboard()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5"/><path d="M11 5V2.5H2.5V11H5"/></svg>
+          Copiar flujo
+        </button>
+        <button type="button" id="btn-print-flow" class="btn btn-ghost" onclick="printFlow()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 5.5V2h8v3.5M4 11.5H2.5V6.5h11v5H12M4 9.5h8V14H4V9.5z"/></svg>
+          Imprimir
+        </button>
+        <button type="button" id="btn-reset-flow" class="btn btn-ghost" onclick="handleResetClick(this)">
+          Reiniciar
+        </button>
+      </div>
+    </header>
+
+    <!-- INLINE STATUS BANNER -->
+    <div id="status-banner" class="status-strip" role="status" aria-live="polite">
+      <span id="status-banner-text"></span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="hideStatusBanner()">Cerrar</button>
+    </div>
+
+    <!-- SECTION 1: TASK SELECTION & TELEMETRY -->
+    <section aria-labelledby="sec-setup-title">
+      <div class="section-head">
+        <h2 id="sec-setup-title" class="section-title">1. Tarea profesional y alcance del proceso</h2>
+        <span class="mono-label">Paso previo a crear un asistente, Skill o automatización</span>
+      </div>
+
+      <div class="setup-grid">
+        <div class="layer">
+          <span class="mono-label" style="margin-bottom: var(--space-sm);">Casos profesionales de referencia o tarea propia</span>
+          <div id="preset-buttons" class="preset-row no-print"></div>
+
+          <div class="task-fields-grid">
+            <div class="field-group">
+              <label for="input-task-name" class="field-label">Nombre de la tarea profesional</label>
+              <input type="text" id="input-task-name" class="field-input" oninput="updateTaskMeta()" placeholder="Ej. Preparar informe semanal de avance">
+            </div>
+            <div class="field-group">
+              <label for="input-task-area" class="field-label">Área o ámbito</label>
+              <select id="input-task-area" class="field-select" onchange="updateTaskMeta()">
+                <option value="Administración y Gestión">Administración y Gestión</option>
+                <option value="Ventas y Propuestas">Ventas y Propuestas</option>
+                <option value="Atención y Comunicaciones">Atención y Comunicaciones</option>
+                <option value="Capacitación y Contenidos">Capacitación y Contenidos</option>
+                <option value="Operaciones y Seguimiento">Operaciones y Seguimiento</option>
+                <option value="Tecnología y Documentación">Tecnología y Documentación</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-task-goal" class="field-label">Objetivo operativo y criterio de éxito</label>
+            <input type="text" id="input-task-goal" class="field-input" oninput="updateTaskMeta()" placeholder="Qué problema resuelve este flujo y cómo sabremos que está bien hecho">
+          </div>
+        </div>
+
+        <div class="kpi-grid" aria-label="Indicadores del diseño">
+          <div class="kpi-tile key-tile">
+            <span class="mono-label">Etapas definidas</span>
+            <span id="kpi-completeness" class="kpi-value">0 / 5</span>
+            <span class="kpi-sub">Entrada, Instrucciones, IA, Validación, Salida</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Gobernanza humana</span>
+            <span id="kpi-governance" class="kpi-value">0</span>
+            <span class="kpi-sub">Puntos de control y autorización activos</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Distribución de roles</span>
+            <span id="kpi-roles" class="kpi-value">0H · 0IA · 0C</span>
+            <span class="kpi-sub">Humano · IA · Colaborativo</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Madurez para Skill</span>
+            <span id="kpi-skill-readiness" class="kpi-value">Inicial</span>
+            <span class="kpi-sub">Listo para documentar en SKILL.md</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LIVE DYNAMIC FLOWCHART -->
+    <section class="diagram-panel" aria-labelledby="sec-diagram-title">
+      <div class="diagram-legend">
+        <div>
+          <span class="mono-label">Diagrama dinámico e interactivo</span>
+          <h2 id="sec-diagram-title" class="section-title" style="margin-top: var(--space-xs);">2. Mapa visual del flujo de trabajo</h2>
+        </div>
+        <div class="legend-items" aria-label="Leyenda de responsabilidades">
+          <span class="legend-item"><span class="swatch swatch-human"></span>Humano</span>
+          <span class="legend-item"><span class="swatch swatch-ai"></span>IA</span>
+          <span class="legend-item"><span class="swatch swatch-collab"></span>Colaborativo</span>
+          <span class="legend-item"><span class="swatch swatch-gov"></span>Control humano activo</span>
+        </div>
+      </div>
+
+      <div id="flow-svg-container" class="flow-svg-wrap" role="region" aria-label="Diagrama de flujo de cinco etapas"></div>
+      <p class="field-hint" style="margin-top: var(--space-sm);">Seleccioná cualquier nodo del diagrama para enfocar y editar esa etapa abajo. Las flechas muestran las dependencias operativas entre componentes.</p>
+    </section>
+
+    <!-- SECTION 3: 5-COMPONENT BUILDER + GOVERNANCE & EXPORT -->
+    <section class="workspace-grid" aria-label="Constructor de componentes y diagnóstico">
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">3. Diseño de los 5 componentes del flujo</h2>
+          <span class="mono-label">Editá responsable, contenido y control humano</span>
+        </div>
+        <div id="stages-container" class="stages-list"></div>
+      </div>
+
+      <aside class="side-stack" aria-label="Diagnóstico, dependencias y exportación">
+        <!-- Diagnostics -->
+        <div class="layer">
+          <div class="section-head">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Diagnóstico de diseño y gobernanza</h3>
+            <span class="mono-label">Validación en vivo</span>
+          </div>
+          <ul id="diagnostics-list" class="diag-list"></ul>
+        </div>
+
+        <!-- Dependencies -->
+        <div class="layer">
+          <div class="section-head">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Dependencias entre etapas</h3>
+            <span class="mono-label">Coherencia operativa</span>
+          </div>
+          <ul id="dependencies-list" class="dep-list"></ul>
+        </div>
+
+        <!-- Live Preview: TXT vs SKILL.md -->
+        <div class="layer">
+          <div class="section-head" style="margin-bottom: var(--space-sm);">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">Salida documentada y puente a Skill</h3>
+            <span class="mono-label">Reutilización</span>
+          </div>
+          <div class="tab-bar no-print" role="tablist">
+            <button type="button" id="tab-preview-txt" class="tab-btn is-active" role="tab" aria-selected="true" onclick="setPreviewTab('txt')">Ficha de flujo (.txt)</button>
+            <button type="button" id="tab-preview-skill" class="tab-btn" role="tab" aria-selected="false" onclick="setPreviewTab('skill')">Borrador SKILL.md</button>
+          </div>
+          <pre id="preview-content" class="preview-box"></pre>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SECTION 4: REFLECTION & REFERENCE CONCEPTS -->
+    <section aria-labelledby="sec-reflect-title">
+      <div class="section-head">
+        <h2 id="sec-reflect-title" class="section-title">4. Cierre reflexivo y transición a Skill o automatización</h2>
+        <span class="mono-label">Se incluye en la exportación e impresión</span>
+      </div>
+
+      <div class="layer" style="margin-bottom: var(--space-lg);">
+        <div class="reflection-grid">
+          <div class="field-group">
+            <label for="reflect-q1" class="field-label">¿Qué etapa necesitó más definición?</label>
+            <textarea id="reflect-q1" class="field-textarea" oninput="updateReflection()" placeholder="Ej. Delimitar qué datos de entrada faltan con frecuencia..."></textarea>
+          </div>
+          <div class="field-group">
+            <label for="reflect-q2" class="field-label">¿Qué parte exige supervisión humana obligatoria?</label>
+            <textarea id="reflect-q2" class="field-textarea" oninput="updateReflection()" placeholder="Ej. Aprobación de cifras, precios y tono antes de enviar al cliente..."></textarea>
+          </div>
+          <div class="field-group">
+            <label for="reflect-q3" class="field-label">¿Qué información conviene guardar para repetir el método?</label>
+            <textarea id="reflect-q3" class="field-textarea" oninput="updateReflection()" placeholder="Ej. Catálogo vigente, guía de estilo y plantilla de salida..."></textarea>
+          </div>
+          <div class="field-group">
+            <label for="reflect-q4" class="field-label">¿Qué parte puede convertirse en Skill o asistente?</label>
+            <textarea id="reflect-q4" class="field-textarea" oninput="updateReflection()" placeholder="Ej. Reglas de clasificación y checklist de validación en SKILL.md..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3 class="section-title" style="font-size: var(--subhead-size);">Referencia rápida: del diseño del flujo a la automatización</h3>
+        <span class="mono-label">Marco conceptual WebinarIA</span>
+      </div>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Concepto</th>
+            <th>Qué es en la práctica</th>
+            <th>Relación con tu flujo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Flujo de trabajo</strong></td>
+            <td>Secuencia organizada de etapas, entradas, reglas, controles y salidas para completar una tarea.</td>
+            <td>Es el mapa completo que acabás de diseñar arriba.</td>
+          </tr>
+          <tr>
+            <td><strong>Skill (Habilidad)</strong></td>
+            <td>Carpeta con archivo SKILL.md (nombre, descripción y pasos reutilizables) que estandariza una tarea probada.</td>
+            <td>Nace de tus etapas de Instrucciones, Procesamiento y Validación una vez probadas.</td>
+          </tr>
+          <tr>
+            <td><strong>Asistente / Proyecto</strong></td>
+            <td>Espacio o configuración que reúne contexto, documentos de referencia y conversaciones de un mismo trabajo.</td>
+            <td>Aloja la Información de Entrada estable y las Skills de tu área.</td>
+          </tr>
+          <tr>
+            <td><strong>Automatización / Agente</strong></td>
+            <td>Sistema que ejecuta pasos ante un disparador o planifica acciones con herramientas bajo límites y supervisión humana.</td>
+            <td>Requiere que el flujo y los puntos de gobernanza estén definidos antes de conectar herramientas.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="app-footer">
+      <span>WebinarIA · Encuentro Automatización — Arquitectura de trabajo con IA</span>
+      <span>Fuentes base: Guía práctica de IA para mejorar tu trabajo (Seminario introductorio) y Manual práctico de organización de proyectos y creación de Skills.</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    const STAGE_META = [
+      {
+        id: `input`,
+        num: `01`,
+        title: `Información de Entrada`,
+        question: `¿Qué información, documentos o disparador necesita el proceso para comenzar?`,
+        detailLabel: `Datos, archivos y origen de entrada`,
+        ruleLabel: `Formato esperado y restricción de privacidad`,
+        govHint: `Verificar que los datos estén completos y anonimizados o autorizados antes de procesarlos.`
+      },
+      {
+        id: `instructions`,
+        num: `02`,
+        title: `Instrucciones`,
+        question: `¿Qué indicaciones, criterios y límites debe recibir la IA para trabajar correctamente?`,
+        detailLabel: `Rol, procedimiento paso a paso y condiciones`,
+        ruleLabel: `Regla crítica que nunca debe incumplirse`,
+        govHint: `Definir qué criterios dependen de decisión humana y prohibir inventar datos faltantes.`
+      },
+      {
+        id: `processing`,
+        num: `03`,
+        title: `Procesamiento IA`,
+        question: `¿Qué trabajo concreto realizará la IA (o en colaboración) con la información recibida?`,
+        detailLabel: `Operación de transformación, análisis o redacción`,
+        ruleLabel: `Límite operativo del procesamiento`,
+        govHint: `Confirmar si se requiere revisión intermedia antes de consolidar el borrador final.`
+      },
+      {
+        id: `validation`,
+        num: `04`,
+        title: `Validación`,
+        question: `¿Qué controles, verificaciones de exactitud y aprobaciones se aplican antes de aceptar el resultado?`,
+        detailLabel: `Lista de cotejo y criterios de calidad`,
+        ruleLabel: `Criterio de rechazo o corrección`,
+        govHint: `Instancia obligatoria de control humano sobre cifras, fechas, fuentes y acciones externas.`
+      },
+      {
+        id: `output`,
+        num: `05`,
+        title: `Resultado Esperado`,
+        question: `¿Qué entregable concreto, en qué formato y para quién se espera obtener al finalizar?`,
+        detailLabel: `Producto final y destinatario`,
+        ruleLabel: `Formato de entrega y destino del archivo`,
+        govHint: `Aprobación humana final previa a enviar correos, publicar o modificar registros.`
+      }
+    ];
+
+    const PRESETS = [
+      {
+        id: `presupuesto-propuesta`,
+        label: `Propuesta y presupuesto`,
+        taskName: `Preparar presupuesto y propuesta comercial desde encargo de cliente`,
+        taskArea: `Ventas y Propuestas`,
+        taskGoal: `Generar un presupuesto desglosado por rubros según tarifas vigentes sin inventar medidas ni omitir validación técnica.`,
+        stages: [
+          {
+            role: `human`,
+            detail: `Encargo escrito del cliente, planilla de mediciones reales, plano base y documentos de contexto de la empresa (catálogo y tarifas).`,
+            rule: `No cargar datos personales sensibles sin autorización; adjuntar solo archivos vigentes.`,
+            govEnabled: true,
+            govNote: `La persona confirma que las mediciones y el alcance del cliente están completos.`
+          },
+          {
+            role: `collab`,
+            detail: `Actuar como asistente de presupuestos. Clasificar partidas por capítulos de oficio, incluir suministro y colocación en una sola línea y aplicar tarifas oficiales.`,
+            rule: `Si falta una medida o definición constructiva, preguntar antes de presupuestar o asumir.`,
+            govEnabled: true,
+            govNote: `El responsable valida cualquier criterio permanente nuevo que se agregue al manual.`
+          },
+          {
+            role: `ai`,
+            detail: `Cruzar mediciones con el catálogo y tarifas, estructurar capítulos por oficio, calcular subtotales y redactar el borrador de propuesta para el cliente.`,
+            rule: `Usar únicamente precios del catálogo adjunto; señalar ítems sin tarifa encontrada.`,
+            govEnabled: false,
+            govNote: `Marcar partidas estimadas por defecto para revisión manual.`
+          },
+          {
+            role: `human`,
+            detail: `Verificar cálculos, unidades de medición, márgenes, inclusiones (por ejemplo contenedores o nivelación) y tono de la propuesta.`,
+            rule: `Rechazar cualquier línea con cifras estimadas sin marca explícita de confirmación.`,
+            govEnabled: true,
+            govNote: `Aprobación técnica y económica obligatoria del responsable del estudio.`
+          },
+          {
+            role: `collab`,
+            detail: `Presupuesto final estructurado en planilla y vista resumen lista para presentar al cliente junto con sus condiciones comerciales.`,
+            rule: `Formato tabular claro + resumen ejecutivo; envío ejecutado por la persona responsable.`,
+            govEnabled: true,
+            govNote: `Confirmación humana final antes de enviar la propuesta al cliente.`
+          }
+        ]
+      },
+      {
+        id: `informe-continuidad`,
+        label: `Continuidad de proyecto`,
+        taskName: `Consolidar informe maestro de continuidad (traspaso entre chats o equipos)`,
+        taskArea: `Administración y Gestión`,
+        taskGoal: `Reconstruir decisiones aprobadas, archivos vigentes y pendientes reales para retomar un proyecto sin pérdida de contexto.`,
+        stages: [
+          {
+            role: `human`,
+            detail: `Conversaciones relacionadas reunidas en un Proyecto, archivos de referencia vigentes y listado de documentos faltantes.`,
+            rule: `Declarar expresamente qué fuentes se pudieron consultar y cuáles no están disponibles.`,
+            govEnabled: true,
+            govNote: `Verificar que no falten actas o versiones finales antes de consolidar.`
+          },
+          {
+            role: `collab`,
+            detail: `Actuar como analista de continuidad. Extraer estado general, decisiones confirmadas, responsables, bloqueos y próximos pasos con evidencia de origen.`,
+            rule: `No confundir una propuesta o borrador con una decisión aprobada; citar fuente de cada punto.`,
+            govEnabled: false,
+            govNote: `Revisar criterios de clasificación entre vigente y obsoleto.`
+          },
+          {
+            role: `ai`,
+            detail: `Analizar los historiales y archivos adjuntos, detectar información duplicada o contradictoria y redactar el borrador del informe maestro.`,
+            rule: `Listar explícitamente contradicciones y datos no verificados al final del documento.`,
+            govEnabled: false,
+            govNote: `Señalar lagunas de información en una sección separada.`
+          },
+          {
+            role: `human`,
+            detail: `Validar la sección "Puntos que el responsable debe validar antes de transferir", confirmar fechas límite y verificar quién aprueba cada pendiente.`,
+            rule: `Ningún traspaso se da por válido sin confirmación del responsable del proyecto.`,
+            govEnabled: true,
+            govNote: `Firma o visto bueno humano sobre decisiones vigentes y riesgos.`
+          },
+          {
+            role: `collab`,
+            detail: `Documento portátil ESTADO_DEL_PROYECTO en formato Markdown o texto plano listo para adjuntar en otra cuenta, IA o equipo humano.`,
+            rule: `Formato estándar portable sin depender de memoria oculta del chat anterior.`,
+            govEnabled: true,
+            govNote: `El receptor confirma que comprende el primer paso seguro a ejecutar.`
+          }
+        ]
+      },
+      {
+        id: `notas-reunion`,
+        label: `Minuta de reunión`,
+        taskName: `Convertir notas de reunión en minuta y tabla de acciones verificable`,
+        taskArea: `Operaciones y Seguimiento`,
+        taskGoal: `Transformar apuntes dispersos en acuerdos claros con responsables y fechas sin inventar compromisos.`,
+        stages: [
+          {
+            role: `human`,
+            detail: `Notas crudas de la reunión (sin datos confidenciales críticos), fecha del encuentro y lista real de participantes.`,
+            rule: `Usar datos autorizados; omitir contraseñas o información reservada.`,
+            govEnabled: false,
+            govNote: `Comprobar que las notas correspondan a la versión correcta de la reunión.`
+          },
+          {
+            role: `human`,
+            detail: `Organizar la información en acuerdos tomados y tabla de cuatro columnas: tarea, responsable, fecha y estado. Si falta un dato, escribir "No informado".`,
+            rule: `Prohibido inventar responsables, fechas o compromisos no presentes en las notas.`,
+            govEnabled: true,
+            govNote: `Asegurar la regla de cero invención en la instrucción.`
+          },
+          {
+            role: `ai`,
+            detail: `Agrupar temas tratados, sintetizar acuerdos principales y extraer la tabla estructurada de tareas marcando los campos faltantes.`,
+            rule: `Conservar los nombres propios tal como figuran en el insumo original.`,
+            govEnabled: false,
+            govNote: `Separar claramente hechos acordados de temas abiertos.`
+          },
+          {
+            role: `human`,
+            detail: `Revisar que cada tarea corresponda al responsable correcto, completar los campos "No informado" y validar que no haya omisiones críticas.`,
+            rule: `Toda fecha o asignación nueva debe ser confirmada por el coordinador.`,
+            govEnabled: true,
+            govNote: `Validación humana obligatoria antes de distribuir la minuta.`
+          },
+          {
+            role: `collab`,
+            detail: `Minuta ejecutiva breve + tabla accionable lista para compartir con el equipo y cargar en el tablero de seguimiento.`,
+            rule: `Formato tabla + lista de 3 próximos pasos prioritarios.`,
+            govEnabled: true,
+            govNote: `Envío autorizado por quien moderó la reunión.`
+          }
+        ]
+      },
+      {
+        id: `consultas-frecuentes`,
+        label: `Consultas frecuentes`,
+        taskName: `Preparar respuestas cordiales a consultas frecuentes con voz institucional`,
+        taskArea: `Atención y Comunicaciones`,
+        taskGoal: `Acelerar la redacción de respuestas manteniendo tono institucional, exactitud documental y revisión previa al envío.`,
+        stages: [
+          {
+            role: `human`,
+            detail: `Mensaje de consulta recibido (anonimizado si corresponde) y documento oficial vigente de horarios, requisitos y condiciones.`,
+            rule: `No ingresar datos bancarios, médicos ni documentos de identidad.`,
+            govEnabled: true,
+            govNote: `Verificar que la base de preguntas frecuentes esté actualizada.`
+          },
+          {
+            role: `collab`,
+            detail: `Actuar como asistente de atención. Responder únicamente con la información oficial adjunta, con tono claro, breve y cordial.`,
+            rule: `No prometer excepciones ni inventar plazos; indicar qué punto debe confirmar la persona.`,
+            govEnabled: true,
+            govNote: `Reglas de estilo y palabras prohibidas revisadas por comunicación.`
+          },
+          {
+            role: `ai`,
+            detail: `Clasificar la consulta por tema y prioridad, redactar el borrador de respuesta y listar al final los datos pendientes de confirmación.`,
+            rule: `Incluir asunto sugerido y cuerpo menor a 150 palabras.`,
+            govEnabled: false,
+            govNote: `Resaltar casos sensibles o reclamos para derivación directa.`
+          },
+          {
+            role: `human`,
+            detail: `Comprobar destinatario, exactitud de fechas/aranceles, pertinencia del tono y resolver los puntos marcados para confirmar.`,
+            rule: `Los casos sensibles o con impacto legal/económico se redactan y aprueban manualmente.`,
+            govEnabled: true,
+            govNote: `Control humano obligatorio previo a cualquier respuesta saliente.`
+          },
+          {
+            role: `human`,
+            detail: `Correo electrónico verificado y enviado desde el canal oficial, registrando nuevas preguntas recurrentes para actualizar la guía.`,
+            rule: `Envío manual tras revisión; nunca envío automático sin aprobación.`,
+            govEnabled: true,
+            govNote: `Responsabilidad humana final sobre la comunicación enviada.`
+          }
+        ]
+      },
+      {
+        id: `solicitudes-formulario`,
+        label: `Flujo de solicitudes`,
+        taskName: `Clasificar y registrar solicitudes entrantes desde formulario`,
+        taskArea: `Administración y Gestión`,
+        taskGoal: `Organizar el registro y pre-clasificación de solicitudes de inscripción manteniendo control humano sobre aprobaciones.`,
+        stages: [
+          {
+            role: `ai`,
+            detail: `Datos estructurados enviados por una persona al completar un formulario de solicitud (nombre, motivo, área, fecha).`,
+            rule: `Validar campos obligatorios completos antes de continuar.`,
+            govEnabled: false,
+            govNote: `Si faltan campos obligatorios, detener y solicitar corrección.`
+          },
+          {
+            role: `human`,
+            detail: `Aplicar matriz de prioridades (Alta / Media / Baja), reglas de derivación por área y plantilla fija de confirmación de recepción.`,
+            rule: `Definir explícitamente qué acciones se ejecutan solas y cuáles requieren autorización.`,
+            govEnabled: true,
+            govNote: `Reglas de negocio y privacidad revisadas por el equipo.`
+          },
+          {
+            role: `ai`,
+            detail: `Normalizar los datos recibidos, asignar categoría y prioridad sugerida y preparar el borrador de notificación al responsable.`,
+            rule: `No modificar registros históricos ni emitir confirmaciones definitivas de cupo.`,
+            govEnabled: false,
+            govNote: `Mantener registro de cada ejecución y clasificación sugerida.`
+          },
+          {
+            role: `human`,
+            detail: `Revisar solicitudes marcadas como prioritarias o ambiguas, confirmar la derivación y autorizar la respuesta al solicitante.`,
+            rule: `Prohibido aprobar pagos, bajas o excepciones de forma automática.`,
+            govEnabled: true,
+            govNote: `Aprobación humana de admisión y casos especiales.`
+          },
+          {
+            role: `collab`,
+            detail: `Planilla o registro actualizado con estado "Verificado", notificación al responsable y acuse de recibo enviado.`,
+            rule: `Registro auditable con fecha, responsable y estado.`,
+            govEnabled: true,
+            govNote: `Control semanal humano de solicitudes pendientes.`
+          }
+        ]
+      },
+      {
+        id: `personalizada`,
+        label: `+ Tarea personalizada`,
+        taskName: ``,
+        taskArea: `Administración y Gestión`,
+        taskGoal: ``,
+        stages: [
+          { role: `human`, detail: ``, rule: ``, govEnabled: false, govNote: `` },
+          { role: `collab`, detail: ``, rule: ``, govEnabled: false, govNote: `` },
+          { role: `ai`, detail: ``, rule: ``, govEnabled: false, govNote: `` },
+          { role: `human`, detail: ``, rule: ``, govEnabled: true, govNote: `` },
+          { role: `collab`, detail: ``, rule: ``, govEnabled: true, govNote: `` }
+        ]
+      }
+    ];
+
+    let appState = {
+      activePresetId: `presupuesto-propuesta`,
+      taskName: ``,
+      taskArea: `Administración y Gestión`,
+      taskGoal: ``,
+      selectedStageIdx: 0,
+      previewTab: `txt`,
+      stages: [],
+      reflection: { q1: ``, q2: ``, q3: ``, q4: `` }
+    };
+
+    let persistTimer = null;
+
+    function clonePresetState(preset) {
+      return {
+        activePresetId: preset.id,
+        taskName: preset.taskName,
+        taskArea: preset.taskArea,
+        taskGoal: preset.taskGoal,
+        selectedStageIdx: 0,
+        previewTab: appState.previewTab || `txt`,
+        stages: preset.stages.map(function (s) {
+          return {
+            role: s.role,
+            detail: s.detail,
+            rule: s.rule,
+            govEnabled: Boolean(s.govEnabled),
+            govNote: s.govNote
+          };
+        }),
+        reflection: appState.reflection ? {
+          q1: appState.reflection.q1 || ``,
+          q2: appState.reflection.q2 || ``,
+          q3: appState.reflection.q3 || ``,
+          q4: appState.reflection.q4 || ``
+        } : { q1: ``, q2: ``, q3: ``, q4: `` }
+      };
+    }
+
+    function schedulePersist() {
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(function () {
+        saveAppStateNow();
+      }, 180);
+    }
+
+    async function saveAppStateNow() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState(appState);
+      } catch (err) {
+        // Silent fallback in restricted environments
+      }
+    }
+
+    function showStatusBanner(message, tone) {
+      const banner = document.getElementById(`status-banner`);
+      const textEl = document.getElementById(`status-banner-text`);
+      if (!banner || !textEl) return;
+      banner.className = `status-strip is-visible` + (tone ? ` is-` + tone : ``);
+      textEl.textContent = message;
+    }
+
+    function hideStatusBanner() {
+      const banner = document.getElementById(`status-banner`);
+      if (banner) banner.className = `status-strip`;
+    }
+
+    function roleLabel(role) {
+      if (role === `human`) return `Humano`;
+      if (role === `ai`) return `IA`;
+      return `Colaborativo`;
+    }
+
+    function roleShortLabel(role) {
+      if (role === `human`) return `HUMANO`;
+      if (role === `ai`) return `IA`;
+      return `COLAB.`;
+    }
+
+    function isStageComplete(stage) {
+      return Boolean(stage && stage.detail && stage.detail.trim().length >= 12);
+    }
+
+    function selectPreset(presetId) {
+      const found = PRESETS.find(function (p) { return p.id === presetId; });
+      if (!found) return;
+      appState = clonePresetState(found);
+      syncFormInputs();
+      renderAll();
+      schedulePersist();
+      if (presetId === `personalizada`) {
+        showStatusBanner(`Modo personalizado listo. Definí el nombre de tu tarea y completá los cinco componentes.`, `success`);
+      } else {
+        showStatusBanner(`Caso cargado: "` + found.label + `". Podés editar cada etapa o cambiar responsables.`, `success`);
+      }
+    }
+
+    function syncFormInputs() {
+      const nameEl = document.getElementById(`input-task-name`);
+      const areaEl = document.getElementById(`input-task-area`);
+      const goalEl = document.getElementById(`input-task-goal`);
+      if (nameEl) nameEl.value = appState.taskName || ``;
+      if (areaEl) areaEl.value = appState.taskArea || `Administración y Gestión`;
+      if (goalEl) goalEl.value = appState.taskGoal || ``;
+
+      const rq1 = document.getElementById(`reflect-q1`);
+      const rq2 = document.getElementById(`reflect-q2`);
+      const rq3 = document.getElementById(`reflect-q3`);
+      const rq4 = document.getElementById(`reflect-q4`);
+      if (rq1) rq1.value = (appState.reflection && appState.reflection.q1) || ``;
+      if (rq2) rq2.value = (appState.reflection && appState.reflection.q2) || ``;
+      if (rq3) rq3.value = (appState.reflection && appState.reflection.q3) || ``;
+      if (rq4) rq4.value = (appState.reflection && appState.reflection.q4) || ``;
+    }
+
+    function updateTaskMeta() {
+      const nameEl = document.getElementById(`input-task-name`);
+      const areaEl = document.getElementById(`input-task-area`);
+      const goalEl = document.getElementById(`input-task-goal`);
+      appState.taskName = nameEl ? nameEl.value : ``;
+      appState.taskArea = areaEl ? areaEl.value : `Administración y Gestión`;
+      appState.taskGoal = goalEl ? goalEl.value : ``;
+      renderDiagnostics();
+      renderKpis();
+      renderPreview();
+      schedulePersist();
+    }
+
+    function updateReflection() {
+      const rq1 = document.getElementById(`reflect-q1`);
+      const rq2 = document.getElementById(`reflect-q2`);
+      const rq3 = document.getElementById(`reflect-q3`);
+      const rq4 = document.getElementById(`reflect-q4`);
+      appState.reflection = {
+        q1: rq1 ? rq1.value : ``,
+        q2: rq2 ? rq2.value : ``,
+        q3: rq3 ? rq3.value : ``,
+        q4: rq4 ? rq4.value : ``
+      };
+      renderPreview();
+      schedulePersist();
+    }
+
+    function selectStage(idx, shouldScroll) {
+      if (idx < 0 || idx >= STAGE_META.length) return;
+      appState.selectedStageIdx = idx;
+      renderFlowSvg();
+      renderStages();
+      if (shouldScroll) {
+        const card = document.getElementById(`stage-card-` + idx);
+        if (card) card.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+      schedulePersist();
+    }
+
+    function setStageRole(idx, role) {
+      if (!appState.stages[idx]) return;
+      appState.stages[idx].role = role;
+      renderKpis();
+      renderFlowSvg();
+      renderStages();
+      renderDiagnostics();
+      renderDependencies();
+      renderPreview();
+      schedulePersist();
+    }
+
+    function updateStageField(idx, field, value) {
+      if (!appState.stages[idx]) return;
+      appState.stages[idx][field] = value;
+      renderKpis();
+      renderFlowSvg();
+      renderStageStatusBadges(idx);
+      renderDiagnostics();
+      renderDependencies();
+      renderPreview();
+      schedulePersist();
+    }
+
+    function toggleStageGovernance(idx, checked) {
+      if (!appState.stages[idx]) return;
+      appState.stages[idx].govEnabled = Boolean(checked);
+      renderKpis();
+      renderFlowSvg();
+      renderStages();
+      renderDiagnostics();
+      renderDependencies();
+      renderPreview();
+      schedulePersist();
+    }
+
+    function insertAntiHallucinationRule(idx) {
+      if (!appState.stages[idx]) return;
+      const ruleText = `Si falta un dato o hay ambigüedad, preguntar antes de asumir o inventar cifras, fechas o fuentes.`;
+      appState.stages[idx].rule = ruleText;
+      const inputEl = document.getElementById(`stage-rule-` + idx);
+      if (inputEl) inputEl.value = ruleText;
+      renderDiagnostics();
+      renderPreview();
+      showStatusBanner(`Regla anti-alucinación incorporada en Instrucciones.`, `success`);
+      schedulePersist();
+    }
+
+    function setPreviewTab(tab) {
+      appState.previewTab = tab === `skill` ? `skill` : `txt`;
+      const tabTxt = document.getElementById(`tab-preview-txt`);
+      const tabSkill = document.getElementById(`tab-preview-skill`);
+      if (tabTxt) {
+        tabTxt.classList.toggle(`is-active`, appState.previewTab === `txt`);
+        tabTxt.setAttribute(`aria-selected`, appState.previewTab === `txt` ? `true` : `false`);
+      }
+      if (tabSkill) {
+        tabSkill.classList.toggle(`is-active`, appState.previewTab === `skill`);
+        tabSkill.setAttribute(`aria-selected`, appState.previewTab === `skill` ? `true` : `false`);
+      }
+      renderPreview();
+      schedulePersist();
+    }
+
+    function renderPresetButtons() {
+      const container = document.getElementById(`preset-buttons`);
+      if (!container) return;
+      container.innerHTML = PRESETS.map(function (p) {
+        const activeCls = appState.activePresetId === p.id ? ` is-active` : ``;
+        return `<button type="button" class="preset-btn` + activeCls + `" onclick="selectPreset('` + p.id + `')">` + escapeHtml(p.label) + `</button>`;
+      }).join(``);
+    }
+
+    function computeDiagnostics() {
+      const issues = [];
+      const s = appState.stages;
+
+      if (!appState.taskName || appState.taskName.trim().length < 4) {
+        issues.push({ level: `err`, stageIdx: -1, text: `Tarea sin definir: indicá un nombre claro para el proceso.` });
+      }
+      if (!s[0] || !isStageComplete(s[0])) {
+        issues.push({ level: `err`, stageIdx: 0, text: `Información de entrada vacía o muy breve: detallá qué datos o archivos necesita el flujo.` });
+      }
+      if (!s[1] || !isStageComplete(s[1])) {
+        issues.push({ level: `err`, stageIdx: 1, text: `Instrucciones insuficientes: especificá reglas, tono o condiciones para la IA.` });
+      }
+      if (!s[2] || !isStageComplete(s[2])) {
+        issues.push({ level: `err`, stageIdx: 2, text: `Procesamiento no especificado: definí qué transformación realiza la IA o el equipo.` });
+      }
+      if (!s[3] || !isStageComplete(s[3])) {
+        issues.push({ level: `err`, stageIdx: 3, text: `Ausencia de criterios de validación: definí cómo se verifica la exactitud del resultado.` });
+      }
+      if (!s[4] || !isStageComplete(s[4])) {
+        issues.push({ level: `err`, stageIdx: 4, text: `Resultado esperado sin definir: indicá el formato y destinatario del entregable.` });
+      }
+
+      const govCount = s.filter(function (st) { return st && st.govEnabled; }).length;
+      if (govCount === 0) {
+        issues.push({ level: `err`, stageIdx: 3, text: `Sin gobernanza humana: activá al menos un punto de control humano (recomendado en Validación y Salida).` });
+      } else if (s[3] && s[3].role === `ai` && !s[3].govEnabled) {
+        issues.push({ level: `warn`, stageIdx: 3, text: `Riesgo en Validación: asignada solo a IA sin punto de control humano activo.` });
+      }
+
+      if (s[2] && s[2].role === `ai` && !s[2].govEnabled && (!s[3] || !s[3].govEnabled)) {
+        issues.push({ level: `warn`, stageIdx: 2, text: `Procesamiento IA sin validación posterior activa: la IA puede inventar datos o cifras.` });
+      }
+
+      if (issues.length === 0) {
+        issues.push({ level: `ok`, stageIdx: -1, text: `Flujo completo y gobernado: los cinco componentes cuentan con alcance, responsables y control humano.` });
+      }
+
+      return issues;
+    }
+
+    function renderKpis() {
+      const compEl = document.getElementById(`kpi-completeness`);
+      const govEl = document.getElementById(`kpi-governance`);
+      const rolesEl = document.getElementById(`kpi-roles`);
+      const readyEl = document.getElementById(`kpi-skill-readiness`);
+
+      const completedCount = appState.stages.filter(isStageComplete).length;
+      const govCount = appState.stages.filter(function (s) { return s.govEnabled; }).length;
+      let hCount = 0;
+      let aiCount = 0;
+      let cCount = 0;
+      appState.stages.forEach(function (s) {
+        if (s.role === `human`) hCount += 1;
+        else if (s.role === `ai`) aiCount += 1;
+        else cCount += 1;
+      });
+
+      if (compEl) compEl.textContent = completedCount + ` / 5`;
+      if (govEl) govEl.textContent = String(govCount);
+      if (rolesEl) rolesEl.textContent = hCount + `H · ` + aiCount + `IA · ` + cCount + `C`;
+
+      const hasTask = Boolean(appState.taskName && appState.taskName.trim().length >= 4);
+      let readiness = `Inicial`;
+      if (hasTask && completedCount === 5 && govCount >= 1) readiness = `Listo para SKILL.md`;
+      else if (completedCount >= 3) readiness = `En diseño`;
+
+      if (readyEl) readyEl.textContent = readiness;
+    }
+
+    function renderFlowSvg() {
+      const container = document.getElementById(`flow-svg-container`);
+      if (!container) return;
+
+      const isNarrow = container.clientWidth > 0 && container.clientWidth < 680;
+      const roleColors = {
+        human: { stroke: `var(--data-3)`, fill: `var(--human-container)` },
+        ai: { stroke: `var(--primary)`, fill: `var(--primary-container)` },
+        collab: { stroke: `var(--data-2)`, fill: `var(--collab-container)` }
+      };
+
+      function trunc(str, maxLen) {
+        const clean = (str || ``).trim();
+        if (!clean) return `Sin definir todavía…`;
+        return clean.length > maxLen ? clean.slice(0, maxLen - 1) + `…` : clean;
+      }
+
+      if (isNarrow) {
+        const w = 360;
+        const cardH = 84;
+        const gapY = 26;
+        const totalH = STAGE_META.length * cardH + (STAGE_META.length - 1) * gapY + 24;
+        const arrowLabels = [`alimenta`, `orienta`, `controla`, `define entrega`];
+        let svg = `<svg viewBox="0 0 ` + w + ` ` + totalH + `" role="img" aria-label="Diagrama vertical de flujo de 5 etapas">`;
+        svg += `<defs><marker id="arrow-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--on-surface-variant)"/></marker></defs>`;
+
+        STAGE_META.forEach(function (meta, idx) {
+          const st = appState.stages[idx] || { role: `human`, detail: ``, govEnabled: false };
+          const y = 12 + idx * (cardH + gapY);
+          const selected = appState.selectedStageIdx === idx;
+          const colors = roleColors[st.role] || roleColors.human;
+          const complete = isStageComplete(st);
+
+          svg += `<g class="svg-node-group" tabindex="0" role="button" aria-label="Etapa ` + meta.num + ` ` + escapeHtml(meta.title) + `" onclick="selectStage(` + idx + `, true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStage(` + idx + `, true);}">`;
+          svg += `<rect x="12" y="` + y + `" width="336" height="` + cardH + `" fill="var(--background)" stroke="` + (selected ? `var(--primary)` : `var(--outline-variant)`) + `" stroke-width="` + (selected ? `2.5` : `1`) + `"/>`;
+          svg += `<rect x="12" y="` + y + `" width="6" height="` + cardH + `" fill="` + colors.stroke + `"/>`;
+          svg += `<rect x="28" y="` + (y + 10) + `" width="82" height="20" fill="` + colors.fill + `"/>`;
+          svg += `<text x="69" y="` + (y + 24) + `" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--on-surface)">` + roleShortLabel(st.role) + `</text>`;
+          if (st.govEnabled) {
+            svg += `<rect x="220" y="` + (y + 10) + `" width="116" height="20" fill="var(--positive-container)"/>`;
+            svg += `<text x="278" y="` + (y + 24) + `" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" font-weight="600" fill="var(--on-surface)">CONTROL HUMANO</text>`;
+          }
+          svg += `<text x="28" y="` + (y + 48) + `" font-family="var(--font-headline)" font-size="13.5" font-weight="600" fill="var(--on-surface)">` + meta.num + `. ` + escapeHtml(meta.title) + `</text>`;
+          svg += `<text x="28" y="` + (y + 68) + `" font-family="var(--font-body)" font-size="11.5" fill="` + (complete ? `var(--on-surface-variant)` : `var(--error)`) + `">` + escapeHtml(trunc(st.detail, 42)) + `</text>`;
+          svg += `</g>`;
+
+          if (idx < STAGE_META.length - 1) {
+            const lineY1 = y + cardH;
+            const lineY2 = y + cardH + gapY - 2;
+            svg += `<line x1="180" y1="` + lineY1 + `" x2="180" y2="` + lineY2 + `" stroke="var(--on-surface-variant)" stroke-width="1.5" marker-end="url(#arrow-v)"/>`;
+            svg += `<text x="190" y="` + (lineY1 + 16) + `" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">` + arrowLabels[idx] + `</text>`;
+          }
+        });
+        svg += `</svg>`;
+        container.innerHTML = svg;
+        return;
+      }
+
+      const w = 1040;
+      const h = 230;
+      const boxW = 176;
+      const boxH = 128;
+      const gapX = 32;
+      const startX = 16;
+      const topY = 36;
+      const arrowLabels = [`alimenta`, `orienta`, `controla`, `entrega`];
+
+      let svg = `<svg viewBox="0 0 ` + w + ` ` + h + `" role="img" aria-label="Diagrama horizontal interactivo de 5 etapas">`;
+      svg += `<defs><marker id="arrow-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--on-surface-variant)"/></marker>`;
+      svg += `<marker id="arrow-dep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--primary)"/></marker></defs>`;
+
+      // Dependency arc: Entrada (0) -> Procesamiento (2)
+      const cx0 = startX + boxW / 2;
+      const cx2 = startX + 2 * (boxW + gapX) + boxW / 2;
+      svg += `<path d="M ` + cx0 + ` ` + (topY + boxH) + ` L ` + cx0 + ` 196 L ` + (cx2 - 14) + ` 196 L ` + (cx2 - 14) + ` ` + (topY + boxH + 4) + `" fill="none" stroke="var(--primary)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arrow-dep)"/>`;
+      svg += `<text x="` + ((cx0 + cx2) / 2) + `" y="212" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">ENTRADA ALIMENTA PROCESAMIENTO</text>`;
+
+      // Dependency arc: Validación (3) -> Resultado (4)
+      const cx3 = startX + 3 * (boxW + gapX) + boxW / 2;
+      const cx4 = startX + 4 * (boxW + gapX) + boxW / 2;
+      svg += `<path d="M ` + cx3 + ` ` + (topY + boxH) + ` L ` + cx3 + ` 196 L ` + cx4 + ` 196 L ` + cx4 + ` ` + (topY + boxH + 4) + `" fill="none" stroke="var(--positive)" stroke-width="1.25" stroke-dasharray="4 3" marker-end="url(#arrow-h)"/>`;
+      svg += `<text x="` + ((cx3 + cx4) / 2) + `" y="212" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">VALIDACIÓN APRUEBA SALIDA</text>`;
+
+      STAGE_META.forEach(function (meta, idx) {
+        const st = appState.stages[idx] || { role: `human`, detail: ``, govEnabled: false };
+        const x = startX + idx * (boxW + gapX);
+        const selected = appState.selectedStageIdx === idx;
+        const colors = roleColors[st.role] || roleColors.human;
+        const complete = isStageComplete(st);
+
+        svg += `<g class="svg-node-group" tabindex="0" role="button" aria-label="Etapa ` + meta.num + ` ` + escapeHtml(meta.title) + `" onclick="selectStage(` + idx + `, true)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStage(` + idx + `, true);}">`;
+        svg += `<rect x="` + x + `" y="` + topY + `" width="` + boxW + `" height="` + boxH + `" fill="` + (selected ? `var(--background)` : `var(--surface-container-low)`) + `" stroke="` + (selected ? `var(--primary)` : `var(--outline-variant)`) + `" stroke-width="` + (selected ? `2.5` : `1`) + `"/>`;
+        svg += `<rect x="` + x + `" y="` + topY + `" width="` + boxW + `" height="4" fill="` + colors.stroke + `"/>`;
+
+        // Stage num + Role tag
+        svg += `<text x="` + (x + 12) + `" y="` + (topY + 22) + `" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)">ETAPA ` + meta.num + `</text>`;
+        svg += `<rect x="` + (x + boxW - 74) + `" y="` + (topY + 10) + `" width="62" height="18" fill="` + colors.fill + `"/>`;
+        svg += `<text x="` + (x + boxW - 43) + `" y="` + (topY + 23) + `" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" font-weight="600" fill="var(--on-surface)">` + roleShortLabel(st.role) + `</text>`;
+
+        // Title
+        svg += `<text x="` + (x + 12) + `" y="` + (topY + 47) + `" font-family="var(--font-headline)" font-size="13" font-weight="600" fill="var(--on-surface)">` + escapeHtml(meta.title) + `</text>`;
+
+        // Two lines of preview text
+        const previewStr = (st.detail || ``).trim() || `Pendiente de completar`;
+        const line1 = trunc(previewStr, 23);
+        const line2 = previewStr.length > 23 ? trunc(previewStr.slice(23), 23) : ``;
+        svg += `<text x="` + (x + 12) + `" y="` + (topY + 69) + `" font-family="var(--font-body)" font-size="11" fill="` + (complete ? `var(--on-surface-variant)` : `var(--error)`) + `">` + escapeHtml(line1) + `</text>`;
+        if (line2) {
+          svg += `<text x="` + (x + 12) + `" y="` + (topY + 85) + `" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">` + escapeHtml(line2) + `</text>`;
+        }
+
+        // Governance shield badge at bottom
+        if (st.govEnabled) {
+          svg += `<rect x="` + (x + 12) + `" y="` + (topY + boxH - 28) + `" width="` + (boxW - 24) + `" height="18" fill="var(--positive-container)"/>`;
+          svg += `<text x="` + (x + boxW / 2) + `" y="` + (topY + boxH - 16) + `" text-anchor="middle" font-family="var(--font-label)" font-size="9" font-weight="600" fill="var(--on-surface)">CONTROL HUMANO ACTIVO</text>`;
+        } else {
+          svg += `<text x="` + (x + 12) + `" y="` + (topY + boxH - 14) + `" font-family="var(--font-label)" font-size="9" fill="var(--on-surface-variant)">` + (complete ? `COMPLETA` : `INCOMPLETA`) + `</text>`;
+        }
+        svg += `</g>`;
+
+        if (idx < STAGE_META.length - 1) {
+          const ax1 = x + boxW + 2;
+          const ax2 = x + boxW + gapX - 4;
+          const ay = topY + boxH / 2;
+          svg += `<line x1="` + ax1 + `" y1="` + ay + `" x2="` + ax2 + `" y2="` + ay + `" stroke="var(--on-surface-variant)" stroke-width="1.5" marker-end="url(#arrow-h)"/>`;
+          svg += `<text x="` + ((ax1 + ax2) / 2) + `" y="` + (topY - 8) + `" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" fill="var(--on-surface-variant)">` + arrowLabels[idx] + `</text>`;
+        }
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function renderStageStatusBadges(idx) {
+      const card = document.getElementById(`stage-card-` + idx);
+      const badgeWrap = document.getElementById(`stage-badges-` + idx);
+      const st = appState.stages[idx];
+      if (!card || !badgeWrap || !st) return;
+
+      const complete = isStageComplete(st);
+      card.classList.toggle(`is-complete`, complete);
+      const roleTagCls = st.role === `human` ? `tag-human` : (st.role === `ai` ? `tag-ai` : `tag-collab`);
+      let html = `<span class="tag ` + roleTagCls + `">` + roleLabel(st.role) + `</span>`;
+      if (st.govEnabled) {
+        html += `<span class="tag tag-gov">Control humano</span>`;
+      }
+      if (!complete) {
+        html += `<span class="tag tag-warn">Por definir</span>`;
+      }
+      badgeWrap.innerHTML = html;
+    }
+
+    function renderStages() {
+      const container = document.getElementById(`stages-container`);
+      if (!container) return;
+
+      container.innerHTML = STAGE_META.map(function (meta, idx) {
+        const st = appState.stages[idx] || { role: `human`, detail: ``, rule: ``, govEnabled: false, govNote: `` };
+        const selected = appState.selectedStageIdx === idx;
+        const complete = isStageComplete(st);
+        const cardCls = `stage-card` + (selected ? ` is-selected` : ``) + (complete ? ` is-complete` : ``);
+
+        const roleBtnHtml = [
+          { key: `human`, label: `Humano`, activeCls: `is-active-human` },
+          { key: `ai`, label: `IA`, activeCls: `is-active-ai` },
+          { key: `collab`, label: `Colaborativo`, activeCls: `is-active-collab` }
+        ].map(function (r) {
+          const isAct = st.role === r.key ? ` ` + r.activeCls : ``;
+          return `<button type="button" class="role-btn` + isAct + `" onclick="setStageRole(` + idx + `, '` + r.key + `')">` + r.label + `</button>`;
+        }).join(``);
+
+        const roleTagCls = st.role === `human` ? `tag-human` : (st.role === `ai` ? `tag-ai` : `tag-collab`);
+        let badgesHtml = `<span class="tag ` + roleTagCls + `">` + roleLabel(st.role) + `</span>`;
+        if (st.govEnabled) badgesHtml += `<span class="tag tag-gov">Control humano</span>`;
+        if (!complete) badgesHtml += `<span class="tag tag-warn">Por definir</span>`;
+
+        const helperAction = idx === 1
+          ? `<button type="button" class="btn btn-ghost btn-sm" onclick="insertAntiHallucinationRule(` + idx + `)">+ Insertar regla anti-alucinación</button>`
+          : ``;
+
+        return `
+          <article id="stage-card-` + idx + `" class="` + cardCls + `" onclick="if(appState.selectedStageIdx!==` + idx + `){selectStage(` + idx + `, false);}">
+            <div class="stage-card-header">
+              <div class="stage-title-wrap">
+                <span class="stage-num">` + meta.num + `</span>
+                <h3 class="stage-name">` + escapeHtml(meta.title) + `</h3>
+              </div>
+              <div id="stage-badges-` + idx + `" class="stage-badges">` + badgesHtml + `</div>
+            </div>
+
+            <p class="stage-question">` + escapeHtml(meta.question) + `</p>
+
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <span class="field-label">Responsable principal de la etapa</span>
+              <div class="role-selector no-print">` + roleBtnHtml + `</div>
+            </div>
+
+            <div class="stage-fields">
+              <div class="field-group">
+                <label for="stage-detail-` + idx + `" class="field-label">` + escapeHtml(meta.detailLabel) + `</label>
+                <textarea id="stage-detail-` + idx + `" class="field-textarea" oninput="updateStageField(` + idx + `, 'detail', this.value)" placeholder="Describí con claridad qué ocurre en esta etapa...">` + escapeHtml(st.detail) + `</textarea>
+              </div>
+
+              <div class="field-group">
+                <div class="inline-helper-row">
+                  <label for="stage-rule-` + idx + `" class="field-label">` + escapeHtml(meta.ruleLabel) + `</label>
+                  ` + helperAction + `
+                </div>
+                <input type="text" id="stage-rule-` + idx + `" class="field-input" value="` + escapeAttr(st.rule) + `" oninput="updateStageField(` + idx + `, 'rule', this.value)" placeholder="Condición, formato o límite concreto">
+              </div>
+
+              <div class="governance-box` + (st.govEnabled ? ` is-enabled` : ``) + `">
+                <label class="checkbox-row" for="stage-gov-` + idx + `">
+                  <input type="checkbox" id="stage-gov-` + idx + `" ` + (st.govEnabled ? `checked` : ``) + ` onchange="toggleStageGovernance(` + idx + `, this.checked)">
+                  <span>Activar punto de control y gobernanza humana en esta etapa</span>
+                </label>
+                <div class="field-group">
+                  <label for="stage-gov-note-` + idx + `" class="field-label">Qué verifica o autoriza la persona</label>
+                  <input type="text" id="stage-gov-note-` + idx + `" class="field-input" value="` + escapeAttr(st.govNote) + `" oninput="updateStageField(` + idx + `, 'govNote', this.value)" placeholder="` + escapeAttr(meta.govHint) + `">
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderDiagnostics() {
+      const listEl = document.getElementById(`diagnostics-list`);
+      if (!listEl) return;
+      const issues = computeDiagnostics();
+      listEl.innerHTML = issues.map(function (item) {
+        const badgeCls = item.level === `ok` ? `diag-ok` : (item.level === `warn` ? `diag-warn` : `diag-err`);
+        const badgeLabel = item.level === `ok` ? `OK` : (item.level === `warn` ? `Aviso` : `Falta`);
+        const textHtml = item.stageIdx >= 0
+          ? `<button type="button" class="diag-btn" onclick="selectStage(` + item.stageIdx + `, true)">` + escapeHtml(item.text) + `</button>`
+          : `<span>` + escapeHtml(item.text) + `</span>`;
+        return `<li class="diag-item"><span class="diag-badge ` + badgeCls + `">` + badgeLabel + `</span>` + textHtml + `</li>`;
+      }).join(``);
+    }
+
+    function renderDependencies() {
+      const listEl = document.getElementById(`dependencies-list`);
+      if (!listEl) return;
+      const s = appState.stages;
+      const deps = [
+        {
+          ok: isStageComplete(s[0]) && isStageComplete(s[2]),
+          label: `Entrada → Procesamiento`,
+          desc: `El procesamiento cuenta con datos e insumos definidos.`
+        },
+        {
+          ok: isStageComplete(s[1]) && isStageComplete(s[2]),
+          label: `Instrucciones → Procesamiento`,
+          desc: `Las reglas orientan explícitamente cómo actúa la IA.`
+        },
+        {
+          ok: isStageComplete(s[3]) && isStageComplete(s[4]),
+          label: `Validación → Resultado`,
+          desc: `El entregable final pasa por criterios claros de verificación.`
+        },
+        {
+          ok: s.some(function (st) { return st && st.govEnabled; }),
+          label: `Gobernanza humana`,
+          desc: `Existe al menos una instancia explícita de decisión o aprobación humana.`
+        }
+      ];
+
+      listEl.innerHTML = deps.map(function (d) {
+        const badgeCls = d.ok ? `diag-ok` : `diag-warn`;
+        const badgeTxt = d.ok ? `Cubierta` : `Pendiente`;
+        return `<li class="diag-item"><span class="diag-badge ` + badgeCls + `">` + badgeTxt + `</span><div><strong>` + escapeHtml(d.label) + `:</strong> <span style="color:var(--on-surface-variant);">` + escapeHtml(d.desc) + `</span></div></li>`;
+      }).join(``);
+    }
+
+    function buildFlowTextExport() {
+      const lines = [];
+      lines.push(`ARQUITECTURA DE TRABAJO CON IA — FLUJO DE TRABAJO ESTRUCTURADO`);
+      lines.push(`Proyecto WebinarIA · Encuentro AUTOMATIZACIÓN`);
+      lines.push(`====================================================================`);
+      lines.push(`Tarea profesional: ` + (appState.taskName || `(Sin definir)`));
+      lines.push(`Área / ámbito:     ` + (appState.taskArea || `-`));
+      lines.push(`Objetivo operativo:` + (appState.taskGoal ? ` ` + appState.taskGoal : ` (Sin definir)`));
+      lines.push(``);
+      lines.push(`1. COMPONENTES DEL FLUJO Y GOBERNANZA HUMANA`);
+      lines.push(`--------------------------------------------------------------------`);
+
+      STAGE_META.forEach(function (meta, idx) {
+        const st = appState.stages[idx] || {};
+        lines.push(meta.num + `. ` + meta.title.toUpperCase());
+        lines.push(`   Responsable:     ` + roleLabel(st.role));
+        lines.push(`   Detalle:         ` + (st.detail || `(Sin completar)`));
+        lines.push(`   Regla / Formato: ` + (st.rule || `(Sin especificar)`));
+        lines.push(`   Control humano:  ` + (st.govEnabled ? `ACTIVO — ` + (st.govNote || meta.govHint) : `No activado`));
+        lines.push(``);
+      });
+
+      lines.push(`2. DIAGNÓSTICO DE COHERENCIA`);
+      lines.push(`--------------------------------------------------------------------`);
+      computeDiagnostics().forEach(function (d) {
+        lines.push(`- [` + d.level.toUpperCase() + `] ` + d.text);
+      });
+      lines.push(``);
+
+      lines.push(`3. REFLEXIÓN Y PRÓXIMO PASO HACIA SKILL`);
+      lines.push(`--------------------------------------------------------------------`);
+      lines.push(`- Etapa que necesitó más definición: ` + ((appState.reflection && appState.reflection.q1) || `(Sin completar)`));
+      lines.push(`- Supervisión humana obligatoria:     ` + ((appState.reflection && appState.reflection.q2) || `(Sin completar)`));
+      lines.push(`- Conocimiento a conservar:           ` + ((appState.reflection && appState.reflection.q3) || `(Sin completar)`));
+      lines.push(`- Candidato a Skill o asistente:      ` + ((appState.reflection && appState.reflection.q4) || `(Sin completar)`));
+      return lines.join(`\n`);
+    }
+
+    function buildSkillDraft() {
+      const slug = (appState.taskName || `nueva-habilidad`)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``)
+        .replace(/[^a-z0-9]+/g, `-`)
+        .replace(/^-+|-+$/g, ``)
+        .slice(0, 42) || `flujo-trabajo-ia`;
+
+      const s0 = appState.stages[0] || {};
+      const s1 = appState.stages[1] || {};
+      const s2 = appState.stages[2] || {};
+      const s3 = appState.stages[3] || {};
+      const s4 = appState.stages[4] || {};
+
+      const govLines = STAGE_META.map(function (meta, idx) {
+        const st = appState.stages[idx];
+        if (!st || !st.govEnabled) return null;
+        return `- En ` + meta.title + `: ` + (st.govNote || meta.govHint);
+      }).filter(Boolean);
+
+      const out = [];
+      out.push(`---`);
+      out.push(`name: ` + slug);
+      out.push(`description: ` + (appState.taskGoal || `Ejecuta de forma consistente la tarea "${appState.taskName || slug}" con controles humanos definidos.`));
+      out.push(`---`);
+      out.push(``);
+      out.push(`# Objetivo`);
+      out.push((appState.taskName || `Tarea sin nombre`) + ` (` + (appState.taskArea || `General`) + `).`);
+      out.push(``);
+      out.push(`# Entradas necesarias`);
+      out.push(s0.detail || `(Definir archivos o datos en Etapa 01)`);
+      if (s0.rule) out.push(`Restricción de entrada: ` + s0.rule);
+      out.push(``);
+      out.push(`# Procedimiento y reglas`);
+      out.push(`1. ` + (s1.detail || `(Definir instrucciones en Etapa 02)`));
+      out.push(`2. ` + (s2.detail || `(Definir procesamiento en Etapa 03)`));
+      if (s1.rule) out.push(`Regla crítica: ` + s1.rule);
+      if (s2.rule) out.push(`Límite operativo: ` + s2.rule);
+      out.push(``);
+      out.push(`# Validación y control humano`);
+      out.push(s3.detail || `(Definir lista de control en Etapa 04)`);
+      if (govLines.length) {
+        out.push(`Puntos de aprobación obligatoria:`);
+        govLines.forEach(function (g) { out.push(g); });
+      }
+      out.push(``);
+      out.push(`# Salida esperada`);
+      out.push(s4.detail || `(Definir entregable en Etapa 05)`);
+      if (s4.rule) out.push(`Formato y entrega: ` + s4.rule);
+      return out.join(`\n`);
+    }
+
+    function renderPreview() {
+      const box = document.getElementById(`preview-content`);
+      if (!box) return;
+      box.textContent = appState.previewTab === `skill` ? buildSkillDraft() : buildFlowTextExport();
+    }
+
+    function renderAll() {
+      renderPresetButtons();
+      renderKpis();
+      renderFlowSvg();
+      renderStages();
+      renderDiagnostics();
+      renderDependencies();
+      setPreviewTab(appState.previewTab || `txt`);
+    }
+
+    function exportFlowTxt() {
+      const text = buildFlowTextExport();
+      const rawSlug = (appState.taskName || `flujo-trabajo-ia`)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``)
+        .replace(/[^a-z0-9]+/g, `-`)
+        .replace(/^-+|-+$/g, ``)
+        .slice(0, 40) || `flujo-trabajo-ia`;
+      const filename = `flujo-` + rawSlug + `.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: text,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showStatusBanner(`Archivo exportado: ` + filename, `success`);
+        return;
+      }
+
+      try {
+        const blob = new Blob([text], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showStatusBanner(`Archivo descargado: ` + filename, `success`);
+      } catch (err) {
+        showStatusBanner(`No se pudo descargar automáticamente. Podés copiar el texto desde "Copiar flujo".`, `warning`);
+      }
+    }
+
+    async function copyFlowToClipboard() {
+      const text = appState.previewTab === `skill` ? buildSkillDraft() : buildFlowTextExport();
+      const label = appState.previewTab === `skill` ? `Borrador SKILL.md` : `Ficha de flujo`;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showStatusBanner(label + ` copiado al portapapeles.`, `success`);
+          return;
+        } catch (err) {
+          // Fall through to textarea fallback
+        }
+      }
+
+      try {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        ta.setAttribute(`readonly`, `true`);
+        ta.style.position = `fixed`;
+        ta.style.left = `-9999px`;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand(`copy`);
+        document.body.removeChild(ta);
+        showStatusBanner(label + ` copiado al portapapeles.`, `success`);
+      } catch (err) {
+        showStatusBanner(`No se pudo copiar automáticamente; seleccioná el texto en el panel de vista previa.`, `warning`);
+      }
+    }
+
+    function printFlow() {
+      window.print();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.className = `btn btn-danger-armed`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.className = `btn btn-ghost`;
+            btn.textContent = `Reiniciar`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.className = `btn btn-ghost`;
+      btn.textContent = `Reiniciar`;
+      appState.reflection = { q1: ``, q2: ``, q3: ``, q4: `` };
+      selectPreset(`presupuesto-propuesta`);
+      showStatusBanner(`Flujo reiniciado al caso de referencia inicial.`, `success`);
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    async function initApp() {
+      let restored = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          restored = await window.notebookAppApi.getAppState();
+        } catch (err) {
+          restored = null;
+        }
+      }
+
+      if (restored && Array.isArray(restored.stages) && restored.stages.length === 5) {
+        appState = restored;
+      } else {
+        appState = clonePresetState(PRESETS[0]);
+      }
+
+      syncFormInputs();
+      renderAll();
+
+      window.addEventListener(`resize`, function () {
+        renderFlowSvg();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
