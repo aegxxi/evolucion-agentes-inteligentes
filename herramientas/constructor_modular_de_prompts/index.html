@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Constructor Modular de Prompts para Gemini Notebook — v4.0 Edición HD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon Light Tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic UI */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --on-positive-container: #0e4a1f;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --on-warning-container: #4d3800;
+      --error-container: #fff1f1;
+      --on-error-container: #750e13;
+      --focus: #0f62fe;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-left: 3px solid var(--primary);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      /* Carbon Dark (Gray 100) Tokens */
+      --background: #161616;
+      --surface-container-low: #1f1f1f;
+      --surface-container: #262626;
+      --surface-container-high: #393939;
+
+      --on-surface: #f4f4f4;
+      --on-surface-variant: #c6c6c6;
+
+      --outline: #6f6f6f;
+      --outline-variant: #393939;
+
+      --primary: #78a9ff;
+      --on-primary: #161616;
+      --primary-container: #002d9c;
+      --on-primary-container: #edf5ff;
+      --secondary: #a8a8a8;
+      --tertiary: #42be65;
+      --error: #ff8389;
+      --on-error: #161616;
+
+      --positive: #42be65;
+      --positive-container: #07190d;
+      --on-positive-container: #a7f0ba;
+      --warning: #f1c21b;
+      --warning-container: #261d00;
+      --on-warning-container: #fddc69;
+      --error-container: #2d0709;
+      --on-error-container: #ffd7d9;
+      --focus: #78a9ff;
+
+      --data-1: #78a9ff;
+      --data-2: #be95ff;
+      --data-3: #3ddbd9;
+      --data-4: #ff7eb6;
+      --data-context: #6f6f6f;
+
+      --shadow-1: 0 2px 8px rgb(0 0 0 / 0.45);
+      --shadow-2: 0 6px 16px rgb(0 0 0 / 0.55);
+    }
+
+    /* Base Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .app-shell * {
+      min-width: 0;
+    }
+
+    /* Typography Helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .headline-display strong {
+      font-weight: 600;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .section-subtitle {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 72ch;
+    }
+
+    /* Top Header */
+    .top-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .brand-eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .edition-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 18%);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .btn-icon {
+      padding: var(--space-sm);
+      min-width: 44px;
+    }
+
+    /* Status Strip */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      font-size: 0.875rem;
+      min-height: 44px;
+    }
+
+    .status-strip.is-positive {
+      border-left-color: var(--positive);
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .status-strip.is-warning {
+      border-left-color: var(--warning);
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+
+    .status-strip.is-error {
+      border-left-color: var(--error);
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* KPI Row & Quick Nav */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.875rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background-color: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .input-control,
+    .select-control,
+    .textarea-control {
+      width: 100%;
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      color: var(--on-surface);
+      border-radius: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .layer .input-control,
+    .layer .select-control,
+    .layer .textarea-control {
+      background-color: var(--background);
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .textarea-control {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.55;
+      font-size: 0.9375rem;
+    }
+
+    .input-control:focus,
+    .select-control:focus,
+    .textarea-control:focus {
+      background-color: var(--surface-container-high);
+      border-bottom: 2px solid var(--primary);
+      outline: none;
+    }
+
+    /* Layer Surfaces */
+    .layer {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border: var(--rule);
+    }
+
+    .layer-sub {
+      background-color: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+
+    /* Template Selector Section */
+    .template-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .template-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .template-mini-card {
+      text-align: left;
+      background-color: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .template-mini-card:hover {
+      background-color: var(--surface-container-high);
+      border-left-color: var(--primary);
+    }
+
+    .template-mini-card.is-selected {
+      border-left-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .template-mini-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+
+    .template-mini-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    .template-mini-card.is-selected .template-mini-desc {
+      color: var(--on-primary-container);
+    }
+
+    /* Main Workbench Grid: Variables (Left) + Modules (Right) */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Variables Panel */
+    .new-var-form {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .variables-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .var-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .var-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .var-token-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 2px var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+    }
+
+    .var-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .val-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 32px;
+      padding: 4px var(--space-sm);
+      background-color: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .val-chip:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .val-chip.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .var-add-inline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-xs);
+    }
+
+    /* Modules Panel */
+    .modules-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .quick-insert-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .modules-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .module-card {
+      background-color: var(--background);
+      border: var(--rule);
+      border-left: 4px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .module-card.is-active-module {
+      border-left-color: var(--primary);
+      box-shadow: var(--shadow-1);
+    }
+
+    .module-card-top {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 210px) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .module-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 44px;
+      background-color: var(--surface-container);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      border-bottom: var(--indicator);
+    }
+
+    .module-actions-row {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .module-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+      font-size: 0.8125rem;
+    }
+
+    .module-vars-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .tag-ok {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    .tag-orphan {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* 5 HD Diagrams Section */
+    .diagrams-stack {
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .diagram-panel {
+      background-color: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .diagram-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .diagram-canvas-wrap {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      overflow-x: auto;
+      min-height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 780px;
+    }
+
+    .svg-node-interactive {
+      cursor: pointer;
+    }
+
+    .svg-node-interactive:hover .node-box {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+
+    /* Context Budget Split */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .budget-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .budget-well {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* 5-Stage Governance Flow */
+    .governance-stages-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .gov-stage-card {
+      background-color: var(--background);
+      border: var(--rule);
+      border-top: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .gov-stage-card.owner-human {
+      border-top-color: var(--data-2);
+    }
+
+    .gov-stage-card.owner-ai {
+      border-top-color: var(--data-1);
+    }
+
+    .gov-stage-card.owner-shared {
+      border-top-color: var(--tertiary);
+    }
+
+    .gov-stage-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .gov-stage-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .gov-stage-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Quality & Security Audit Matrix */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .audit-card {
+      background-color: var(--background);
+      border: var(--rule);
+      border-left: 4px solid var(--outline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .audit-card.status-ok {
+      border-left-color: var(--positive);
+    }
+
+    .audit-card.status-warn {
+      border-left-color: var(--warning);
+    }
+
+    .audit-card.status-err {
+      border-left-color: var(--error);
+    }
+
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .audit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--rounded-full);
+    }
+
+    .audit-badge.ok {
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .audit-badge.warn {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+
+    .audit-badge.err {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Live Output Section */
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .output-view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+    }
+
+    .output-dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .output-dual-grid.single-view {
+      grid-template-columns: 1fr;
+    }
+
+    .output-pane {
+      background-color: var(--background);
+      border: var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-high);
+      border-bottom: var(--rule);
+    }
+
+    .output-pre {
+      margin: 0;
+      padding: var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 320px;
+      max-height: 620px;
+      overflow-y: auto;
+      color: var(--on-surface);
+    }
+
+    .output-pre.is-mono {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+
+    .hl-val {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 1px 6px;
+      font-weight: 600;
+      border-radius: var(--rounded);
+    }
+
+    .hl-var {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+      padding: 1px 6px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      border-radius: var(--rounded);
+    }
+
+    .hl-err {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+      padding: 1px 6px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      border-radius: var(--rounded);
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .top-header {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        justify-content: flex-start;
+      }
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+      .budget-grid {
+        grid-template-columns: 1fr;
+      }
+      .governance-stages-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .output-dual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .template-toolbar {
+        grid-template-columns: 1fr;
+      }
+      .module-card-top {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+      .governance-stages-grid {
+        grid-template-columns: 1fr;
+      }
+      .diagram-panel,
+      .layer {
+        padding: var(--space-md);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div>
+        <div class="brand-eyebrow">
+          <span class="mono-label">INGENIERÍA DE INSTRUCCIONES Y AGENTES</span>
+          <span class="edition-tag">v4.0 · Edición HD</span>
+        </div>
+        <h1 class="headline-display">Constructor Modular de Prompts para <strong>Gemini Notebook</strong></h1>
+        <p class="section-subtitle">
+          Diseñá prompts reutilizables con bloques modulares, variables <code>{variable}</code> multivalor, control de presupuesto de contexto, gobernanza Human-in-the-Loop de 5 etapas y auditoría automática de calidad y seguridad.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="btn-theme-header" onclick="toggleTheme()" aria-label="Alternar modo oscuro o claro">
+          <i data-lucide="moon" id="icon-theme-header" aria-hidden="true"></i>
+          <span id="label-theme-header">Modo Oscuro</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="saveStateLocal()">
+          <i data-lucide="save" aria-hidden="true"></i>
+          <span>Guardar local</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="loadStateLocal()">
+          <i data-lucide="folder-open" aria-hidden="true"></i>
+          <span>Cargar guardado</span>
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="exportConfigJson()">
+          <i data-lucide="file-down" aria-hidden="true"></i>
+          <span>Exportar JSON</span>
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="triggerImportJson()">
+          <i data-lucide="file-up" aria-hidden="true"></i>
+          <span>Importar JSON</span>
+        </button>
+        <input type="file" id="json-import-input" accept=".json,application/json" style="display:none" onchange="handleImportJson(event)">
+      </div>
+    </header>
+
+    <!-- INLINE STATUS FEEDBACK -->
+    <div id="status-banner" class="status-strip" role="status" aria-live="polite">
+      <span id="status-text">Espacio de trabajo listo. Elegí una plantilla del cuaderno o personalizá módulos y variables en tiempo real.</span>
+      <span class="mono-label" id="status-timestamp">LISTO</span>
+    </div>
+
+    <!-- KPI METRICS & NAVIGATION -->
+    <section aria-label="Resumen operativo y navegación">
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">Módulos Activos</span>
+          <span class="kpi-value" id="kpi-modules">0</span>
+          <span class="kpi-meta" id="kpi-words">0 palabras totales</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Variables {x}</span>
+          <span class="kpi-value" id="kpi-variables">0</span>
+          <span class="kpi-meta" id="kpi-values-count">0 valores configurados</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Context Budget</span>
+          <span class="kpi-value" id="kpi-tokens">0 tok</span>
+          <span class="kpi-meta" id="kpi-budget-status">0% de ventana</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Auditoría Semáforo</span>
+          <span class="kpi-value" id="kpi-audit-score">0 / 6</span>
+          <span class="kpi-meta" id="kpi-audit-meta">Sin alertas críticas</span>
+        </div>
+      </div>
+
+      <nav class="quick-nav" aria-label="Saltos de sección">
+        <span class="mono-label">Ir a:</span>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-templates')">1. Plantillas del Cuaderno</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-workbench')">2. Variables y Módulos</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('diag-sequence')">Diagrama Secuencia</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('diag-dependencies')">Red Dependencias</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('diag-budget')">Context Budget</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('diag-governance')">Gobernanza 5 Etapas</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('diag-audit')">Auditoría Semáforo</button>
+        <button type="button" class="nav-pill" onclick="scrollToSection('sec-output')">Salida en Tiempo Real</button>
+      </nav>
+    </section>
+
+    <!-- SECTION 1: TEMPLATE LIBRARY & BLANK CANVAS -->
+    <section id="sec-templates" class="layer">
+      <div class="section-header">
+        <div>
+          <span class="mono-label">01 · BIBLIOTECA OPERATIVA</span>
+          <h2 class="section-title">Plantillas Base del Cuaderno y Lienzo en Blanco</h2>
+          <p class="section-subtitle">
+            Seleccioná cualquiera de las 8 arquitecturas operativas extraídas del cuaderno o iniciá desde cero para construir un agente o skill modular.
+          </p>
+        </div>
+      </div>
+
+      <div class="template-toolbar">
+        <div class="field-group">
+          <label class="field-label" for="template-select">Arquitectura completa predefinida</label>
+          <select id="template-select" class="select-control" onchange="previewSelectedTemplate()"></select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="applySelectedTemplate(false)">
+          <i data-lucide="layers" aria-hidden="true"></i>
+          <span>Aplicar arquitectura</span>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="applySelectedTemplate(true)">
+          <i data-lucide="plus-circle" aria-hidden="true"></i>
+          <span>Agregar plantilla base del cuaderno (1 clic)</span>
+        </button>
+      </div>
+
+      <div id="template-cards-grid" class="template-cards-grid" aria-label="Galería rápida de plantillas"></div>
+    </section>
+
+    <!-- SECTION 2: VARIABLES & MODULES WORKBENCH -->
+    <section id="sec-workbench" class="workbench-grid">
+      <!-- LEFT COLUMN: VARIABLES -->
+      <div class="layer">
+        <div class="section-header">
+          <div>
+            <span class="mono-label">02 · PARÁMETROS DINÁMICOS</span>
+            <h2 class="section-title">Variables <code>{variable}</code> y Valores Múltiples</h2>
+            <p class="section-subtitle">
+              Creá variables con múltiples opciones <code>[valor]</code> para adaptar una misma plantilla sin reescribir instrucciones.
+            </p>
+          </div>
+        </div>
+
+        <!-- CREATE NEW VARIABLE PANEL -->
+        <div class="new-var-form">
+          <div class="field-group">
+            <label class="field-label" for="new-var-name">Nombre de variable (sin llaves)</label>
+            <input type="text" id="new-var-name" class="input-control" placeholder="Ej: nivel_detalle">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-var-values">Lista de valores iniciales (separados por coma)</label>
+            <input type="text" id="new-var-values" class="input-control" placeholder="Ej: Ejecutivo breve, Paso a paso detallado, Técnico exhaustivo">
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" onclick="createCustomVariable()">
+              <i data-lucide="plus" aria-hidden="true"></i>
+              <span>+ Crear variable</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="variables-list" class="variables-list"></div>
+      </div>
+
+      <!-- RIGHT COLUMN: MODULAR PROMPT EDITOR -->
+      <div class="layer">
+        <div class="section-header">
+          <div>
+            <span class="mono-label">03 · ESTRUCTURA DEL PROMPT</span>
+            <h2 class="section-title">Gestión Modular del Prompt</h2>
+            <p class="section-subtitle">
+              Dividí las instrucciones en módulos claros (Rol, Contexto, Entradas, Reglas, Gobernanza y Salida) para evitar fatiga de atención.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addNewModule()">
+            <i data-lucide="plus-square" aria-hidden="true"></i>
+            <span>+ Agregar Módulo</span>
+          </button>
+        </div>
+
+        <div id="quick-insert-bar" class="quick-insert-bar">
+          <span class="mono-label">Insertar en módulo activo:</span>
+          <div id="quick-insert-chips" class="var-chips-row"></div>
+        </div>
+
+        <div id="modules-stack" class="modules-stack"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FIVE (5) INTERACTIVE HD DIAGRAMS -->
+    <section aria-label="Diagramas interactivos de arquitectura">
+      <div class="section-header">
+        <div>
+          <span class="mono-label">04 · VISUALIZACIÓN EN ALTA DEFINICIÓN</span>
+          <h2 class="section-title">Cinco Diagramas Interactivos de Arquitectura, Dependencias y Gobernanza</h2>
+          <p class="section-subtitle">
+            Cada diagrama es totalmente interactivo: hacé clic en nodos para navegar a su editor, en valores <code>[valor]</code> para activarlos o en roles para ajustar la matriz de gobernanza.
+          </p>
+        </div>
+      </div>
+
+      <div class="diagrams-stack">
+        <!-- DIAGRAM 1: SECUENCIA MODULAR -->
+        <article id="diag-sequence" class="diagram-panel">
+          <div class="diagram-panel-head">
+            <div>
+              <span class="mono-label">DIAGRAMA 1 · FLUJO DE EJECUCIÓN</span>
+              <h3 class="section-title">Secuencia Modular — Grafo Interconectado de Módulos</h3>
+              <p class="section-subtitle">Hacé clic en cualquier nodo del grafo para enfocar y editar ese módulo directamente.</p>
+            </div>
+            <span class="edition-tag" id="seq-badge">0 nodos conectados</span>
+          </div>
+          <div class="diagram-canvas-wrap" id="seq-svg-wrap">
+            <svg id="svg-sequence" class="diagram-svg" viewBox="0 0 1120 340" role="img" aria-label="Diagrama de secuencia modular"></svg>
+          </div>
+        </article>
+
+        <!-- DIAGRAM 2: RED DE DEPENDENCIAS -->
+        <article id="diag-dependencies" class="diagram-panel">
+          <div class="diagram-panel-head">
+            <div>
+              <span class="mono-label">DIAGRAMA 2 · MAPA DE PARÁMETROS</span>
+              <h3 class="section-title">Red de Dependencias — <code>{variable}</code> → <code>[valores]</code> → Módulos</h3>
+              <p class="section-subtitle">Hacé clic en cualquier <code>[valor]</code> para activarlo al instante o en un módulo destino para abrir su editor.</p>
+            </div>
+            <span class="edition-tag" id="dep-badge">0 enlaces activos</span>
+          </div>
+          <div class="diagram-canvas-wrap" id="dep-svg-wrap">
+            <svg id="svg-dependencies" class="diagram-svg" viewBox="0 0 1120 380" role="img" aria-label="Red de dependencias de variables, valores y módulos"></svg>
+          </div>
+        </article>
+
+        <!-- DIAGRAM 3: CONTEXT BUDGET -->
+        <article id="diag-budget" class="diagram-panel">
+          <div class="diagram-panel-head">
+            <div>
+              <span class="mono-label">DIAGRAMA 3 · PRESUPUESTO DE ATENCIÓN</span>
+              <h3 class="section-title">Context Budget — Distribución de Tokens y Fatiga de Atención</h3>
+              <p class="section-subtitle">Estimación didáctica de carga por módulo frente a la ventana de contexto para prevenir amnesia operativa o alucinaciones.</p>
+            </div>
+            <div class="budget-controls">
+              <div class="field-group">
+                <label class="field-label" for="budget-window-select">Ventana objetivo</label>
+                <select id="budget-window-select" class="select-control" onchange="updateContextLimit(this.value)">
+                  <option value="2048">2,048 tokens (Regla corta &lt;40 líneas)</option>
+                  <option value="4096" selected>4,096 tokens (Skill / Prompt operativo)</option>
+                  <option value="8192">8,192 tokens (Proyecto estándar)</option>
+                  <option value="32768">32,768 tokens (Contexto extendido)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="budget-grid">
+            <div class="budget-well">
+              <svg id="svg-budget-ring" width="100%" height="290" viewBox="0 0 320 290" role="img" aria-label="Anillo de presupuesto de tokens"></svg>
+            </div>
+            <div class="budget-well">
+              <svg id="svg-budget-bars" width="100%" height="290" viewBox="0 0 720 290" role="img" aria-label="Distribución de tokens por módulo"></svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- DIAGRAM 4: GOBERNANZA OPERATIVA -->
+        <article id="diag-governance" class="diagram-panel">
+          <div class="diagram-panel-head">
+            <div>
+              <span class="mono-label">DIAGRAMA 4 · ARQUITECTURA DEL AGENTE</span>
+              <h3 class="section-title">Gobernanza Operativa — Flujo Operativo de 5 Etapas</h3>
+              <p class="section-subtitle">Al cambiar el responsable de una etapa (👤 Humano, 🤖 IA, 🤝 Colectivo), se actualiza automáticamente la cláusula de gobernanza en el módulo de Salida/Gobernanza.</p>
+            </div>
+            <div class="var-chips-row">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="applyGovPreset('hitl')">Preset Supervisado</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="applyGovPreset('auto')">Preset Semi-Autónomo</button>
+            </div>
+          </div>
+
+          <div class="diagram-canvas-wrap" style="min-height: 180px;">
+            <svg id="svg-governance" class="diagram-svg" viewBox="0 0 1120 175" role="img" aria-label="Flujo operativo de gobernanza en 5 etapas"></svg>
+          </div>
+
+          <div id="governance-stages-grid" class="governance-stages-grid"></div>
+        </article>
+
+        <!-- DIAGRAM 5: CONTROL DE CALIDAD Y SEGURIDAD -->
+        <article id="diag-audit" class="diagram-panel">
+          <div class="diagram-panel-head">
+            <div>
+              <span class="mono-label">DIAGRAMA 5 · AUDITORÍA DE REGLAS</span>
+              <h3 class="section-title">Control de Calidad y Seguridad — Matriz Visual de Semáforo</h3>
+              <p class="section-subtitle">Verificación automática de variables huérfanas, cláusula anti-invención, control humano, seguridad y formato de salida.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-autofix" onclick="autoFixAuditAlerts()">
+              <i data-lucide="wand-2" aria-hidden="true"></i>
+              <span>Auto-corregir alertas</span>
+            </button>
+          </div>
+
+          <div id="audit-grid" class="audit-grid"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIVE OUTPUT & DARK/LIGHT MODE SWITCHER -->
+    <section id="sec-output" class="layer">
+      <div class="section-header">
+        <div>
+          <span class="mono-label">05 · COMPILACIÓN EN TIEMPO REAL</span>
+          <h2 class="section-title">SALIDA EN TIEMPO REAL</h2>
+          <p class="section-subtitle">
+            Visualizá al instante el prompt compilado con los <code>[valores]</code> activos junto a la plantilla portable con etiquetas <code>{variable}</code>.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost" id="btn-theme-output" onclick="toggleTheme()" aria-label="Alternar modo oscuro o claro en salida">
+            <i data-lucide="moon" id="icon-theme-output" aria-hidden="true"></i>
+            <span id="label-theme-output">Modo Oscuro</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="copyOutputToClipboard()">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span id="btn-copy-label">Copiar al portapapeles</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadOutput('txt')">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Descargar .txt</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="downloadOutput('md')">
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            <span>Descargar .md</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="output-toolbar" style="margin-bottom: var(--space-md);">
+        <div class="output-view-tabs" role="tablist" aria-label="Modo de visualización de salida">
+          <button type="button" class="tab-btn is-active" id="tab-dual" onclick="setOutputView('dual')">Vista Dual (Compilado + Plantilla)</button>
+          <button type="button" class="tab-btn" id="tab-compiled" onclick="setOutputView('compiled')">Prompt Estructurado (Compilado)</button>
+          <button type="button" class="tab-btn" id="tab-template" onclick="setOutputView('template')">Plantilla con {variables}</button>
+        </div>
+        <span class="mono-label" id="output-stats-label">0 líneas · 0 caracteres</span>
+      </div>
+
+      <div id="output-dual-grid" class="output-dual-grid">
+        <div class="output-pane" id="pane-compiled">
+          <div class="output-pane-head">
+            <span class="mono-label">Prompt Estructurado (Compilado con [valores])</span>
+            <span class="edition-tag" id="compiled-token-tag">0 tokens</span>
+          </div>
+          <div id="output-compiled-view" class="output-pre"></div>
+        </div>
+
+        <div class="output-pane" id="pane-template">
+          <div class="output-pane-head">
+            <span class="mono-label">Plantilla con {variables} (Portable / Skill)</span>
+            <span class="edition-tag" id="template-vars-tag">0 variables</span>
+          </div>
+          <div id="output-template-view" class="output-pre is-mono"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Constructor Modular de Prompts v4.0 · Basado en las fuentes del cuaderno: Arquitectura de Agentes sin Código (X. Mitjana), Sistema de 4 Archivos (J. Márquez), Guía IA para Mejorar tu Trabajo, Manual Práctico de Proyectos y Skills, y Manual de Tokens y Gobernanza.</span>
+      <span class="mono-label">100% Vanilla JS · Autónomo · Persistencia NotebookAppApi</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODEL & NOTEBOOK SOURCE TEMPLATES (8 TEMPLATES + BLANK CANVAS)
+    // =========================================================================
+    const MODULE_CATEGORIES = [
+      `Rol y Contexto`,
+      `Entradas y Fuentes`,
+      `Instrucciones / Skill`,
+      `Restricciones y Límites`,
+      `Gobernanza y Validación`,
+      `Formato de Salida`
+    ];
+
+    const STAGE_DEFINITIONS = [
+      { id: `entrada`, num: `01`, name: `Entrada`, desc: `Recepción de archivos, planos, formularios o fuentes del proyecto.` },
+      { id: `instrucciones`, num: `02`, name: `Instrucciones`, desc: `Lectura de agents.md, contexto y activación de la Skill pertinente.` },
+      { id: `procesamiento`, num: `03`, name: `Procesamiento`, desc: `Análisis, clasificación, extracción o redacción estructurada.` },
+      { id: `validacion`, num: `04`, name: `Validación`, desc: `Auditoría de exactitud, datos faltantes y aprobación Human-in-the-Loop.` },
+      { id: `entregable`, num: `05`, name: `Entregable`, desc: `Generación del informe, presupuesto, tabla o actualización de memoria.` }
+    ];
+
+    const OWNER_META = {
+      human: { label: `👤 Humano`, short: `Humano`, colorVar: `var(--data-2)` },
+      ai: { label: `🤖 IA`, short: `IA`, colorVar: `var(--data-1)` },
+      shared: { label: `🤝 Colectivo`, short: `Colectivo`, colorVar: `var(--tertiary)` }
+    };
+
+    const NOTEBOOK_TEMPLATES = [
+      {
+        id: `automatizacion`,
+        name: `01 · Automatización (Carpeta de Agente y 4 Archivos)`,
+        source: `Mitjana + Márquez · agents.md / skills / memoria`,
+        desc: `Estructura de agente sin código por carpetas: contexto, skills, memoria y proyecto con regla anti-invención.`,
+        variables: [
+          { name: `nombre_proyecto`, values: [`01_Piso_Garcia`, `02_Atico_Ferrer`, `03_Campana_Trimestral`], activeIndex: 0 },
+          { name: `modo_ejecucion`, values: [`Primera ejecución asistida (aprender criterios)`, `Ejecución automática con Skill validada`, `Auditoría previa antes de enviar`], activeIndex: 0 },
+          { name: `formato_entregable`, values: [`Informe HTML + Tabla estructurada`, `Documento Markdown + Checklist`, `Resumen ejecutivo en 5 puntos`], activeIndex: 0 }
+        ],
+        governance: { entrada: `human`, instrucciones: `shared`, procesamiento: `ai`, validacion: `human`, entregable: `shared` },
+        modules: [
+          {
+            id: `m-auto-1`,
+            title: `Rol y Enrutador Maestro (agents.md)`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Agente Operativo de la organización. Leé primero el archivo maestro agents.md (<40 líneas) y consultá únicamente la carpeta contexto/ correspondiente al proyecto {nombre_proyecto} para mantener limpia la ventana de contexto.`
+          },
+          {
+            id: `m-auto-2`,
+            title: `Fuentes, Memoria y Entradas del Proyecto`,
+            category: `Entradas y Fuentes`,
+            text: `Recuperá las decisiones previas registradas en memoria/ y procesá únicamente los documentos de entrada cargados en proyectos/{nombre_proyecto}. No mezcles reglas de otras líneas de negocio.`
+          },
+          {
+            id: `m-auto-3`,
+            title: `Procedimiento Modular (Skill Activa)`,
+            category: `Instrucciones / Skill`,
+            text: `Ejecutá el trabajo bajo la modalidad: {modo_ejecucion}. Seguí paso a paso la receta de la carpeta skills/ aplicable, separando instrucciones fijas de datos variables y aplicando las correcciones históricas guardadas.`
+          },
+          {
+            id: `m-auto-4`,
+            title: `Reglas Anti-Invención y Seguridad`,
+            category: `Restricciones y Límites`,
+            text: `REGLA CRÍTICA: Si te falta un dato obligatorio, preguntá antes de inventar o asumir cifras. Prohibido incluir contraseñas, claves o enviar comunicaciones externas sin autorización humana.`
+          },
+          {
+            id: `m-auto-5`,
+            title: `Gobernanza Operativa y Formato de Salida`,
+            category: `Gobernanza y Validación`,
+            text: `Entregá el resultado final en formato {formato_entregable} e incluí un bloque final con aprendizajes verificados listos para registrar en memoria/.`
+          }
+        ]
+      },
+      {
+        id: `monitoreo-web`,
+        name: `02 · Monitoreo Web (Detección de Cambios)`,
+        source: `Cuaderno · Agente de Monitoreo Web`,
+        desc: `Compara versiones de una página web, filtra cambios secundarios y dispara alertas según relevancia.`,
+        variables: [
+          { name: `fuente_web`, values: [`Portal de licitaciones públicas`, `Catálogo de precios de proveedores`, `Normativa oficial vigente`], activeIndex: 0 },
+          { name: `frecuencia_revision`, values: [`Diaria (08:00 hs)`, `Semanal (Lunes)`, `Cada 6 horas en horario laboral`], activeIndex: 0 },
+          { name: `umbral_relevancia`, values: [`Solo cambios críticos en precios, fechas o requisitos`, `Cualquier modificación sustancial de contenido`, `Cambios críticos + resumen de modificaciones menores`], activeIndex: 0 }
+        ],
+        governance: { entrada: `ai`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `ai` },
+        modules: [
+          {
+            id: `m-mon-1`,
+            title: `Objetivo de Vigilancia Web`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Analista de Monitoreo Web encargado de vigilar cambios relevantes en {fuente_web} con una frecuencia de revisión {frecuencia_revision}.`
+          },
+          {
+            id: `m-mon-2`,
+            title: `Versiones a Comparar`,
+            category: `Entradas y Fuentes`,
+            text: `Compará la versión base anterior contra la captura actual extraída de {fuente_web}. Marcá explícitamente si algún bloque de la página no pudo cargarse.`
+          },
+          {
+            id: `m-mon-3`,
+            title: `Criterios de Relevancia y Filtrado`,
+            category: `Instrucciones / Skill`,
+            text: `Aplicá el criterio: {umbral_relevancia}. Ignorá cambios cosméticos (banners, pies de página, orden visual) y clasificá los hallazgos en Crítico, Informativo o Ruido.`
+          },
+          {
+            id: `m-mon-4`,
+            title: `Límites y Verificación Humana`,
+            category: `Gobernanza y Validación`,
+            text: `No ejecutes acciones irreversibles ni envíes alertas masivas automáticamente. Si un cambio es ambiguo, marcá "Requiere verificación humana" y adjuntá el fragmento exacto antes/después.`
+          },
+          {
+            id: `m-mon-5`,
+            title: `Tabla de Diferencias y Alerta`,
+            category: `Formato de Salida`,
+            text: `Presentá una tabla con columnas: Sección | Dato Anterior | Dato Nuevo | Nivel de Relevancia | Acción Recomendada.`
+          }
+        ]
+      },
+      {
+        id: `definicion-agente`,
+        name: `03 · Definición de Agente (Ficha de Especificación)`,
+        source: `Cuaderno · Constructor Ficha de Agente`,
+        desc: `Transforma una idea general de automatización en una especificación clara de 10 puntos antes de construir.`,
+        variables: [
+          { name: `area_trabajo`, values: [`Administración y Presupuestos`, `Atención al Cliente y Consultas`, `Capacitación y Contenidos`], activeIndex: 0 },
+          { name: `nivel_riesgo`, values: [`Bajo (borradores internos)`, `Medio (informes para dirección)`, `Alto (datos financieros o legales)`], activeIndex: 1 }
+        ],
+        governance: { entrada: `human`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `shared` },
+        modules: [
+          {
+            id: `m-def-1`,
+            title: `Rol de Arquitecto de Especificaciones`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Especialista en Diseño de Agentes sin Código para el área de {area_trabajo}. Tu tarea es transformar una idea general en una Ficha de Especificación clara antes de pasar a la construcción técnica.`
+          },
+          {
+            id: `m-def-2`,
+            title: `Diferenciación de Componentes`,
+            category: `Instrucciones / Skill`,
+            text: `Ayudame a completar y validar por separado: 1) Necesidad/Problema, 2) Objetivo concreto, 3) Tarea principal vs Funciones paso a paso, 4) Fuentes vs Datos exactos a obtener, 5) Frecuencia y 6) Resultado esperado.`
+          },
+          {
+            id: `m-def-3`,
+            title: `Restricciones según Riesgo`,
+            category: `Restricciones y Límites`,
+            text: `Considerando un nivel de riesgo {nivel_riesgo}, definí qué datos confidenciales quedan excluidos, qué ocurre si falta información y en qué paso se detiene para pedir aprobación humana.`
+          },
+          {
+            id: `m-def-4`,
+            title: `Ficha Estructurada Descargable`,
+            category: `Formato de Salida`,
+            text: `Entregá la especificación como una Ficha de 10 campos listos para revisar en equipo, señalando cualquier campo incompleto o ambiguo.`
+          }
+        ]
+      },
+      {
+        id: `identificacion-tareas`,
+        name: `04 · Identificación de Tareas Automatizables`,
+        source: `Cuaderno · Detector de Oportunidades`,
+        desc: `Evalúa tareas cotidianas según potencial (Alto/Medio/Bajo) y distingue automatización total, parcial o humana.`,
+        variables: [
+          { name: `perfil_profesional`, values: [`Coordinación Administrativa`, `Docente / Capacitador`, `Analista Comercial`], activeIndex: 0 },
+          { name: `criterio_prioridad`, values: [`Mayor ahorro de horas semanales`, `Menor riesgo de error`, `Implementación más rápida sin programar`], activeIndex: 0 }
+        ],
+        governance: { entrada: `human`, instrucciones: `shared`, procesamiento: `ai`, validacion: `human`, entregable: `human` },
+        modules: [
+          {
+            id: `m-id-1`,
+            title: `Evaluador de Oportunidades`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Consultor de Procesos evaluando tareas cotidianas del perfil {perfil_profesional} para detectar oportunidades realistas de automatización sin programación.`
+          },
+          {
+            id: `m-id-2`,
+            title: `Análisis por Matriz de 5 Preguntas`,
+            category: `Instrucciones / Skill`,
+            text: `Para cada tarea analizada, determiná: qué parte se hace manual hoy, qué parte es automatizable, qué entradas digitales necesita un agente, qué resultado entrega y qué control humano sigue siendo obligatorio.`
+          },
+          {
+            id: `m-id-3`,
+            title: `Clasificación y Criterio Anti-Hype`,
+            category: `Restricciones y Límites`,
+            text: `Priorizá según {criterio_prioridad}. Clasificá en Potencial Alto, Medio o Bajo. No recomiendes automatizar tareas que dependan de criterio ético, empatía compleja o datos sensibles sin revisión.`
+          },
+          {
+            id: `m-id-4`,
+            title: `Mapa de Propuestas de Agentes`,
+            category: `Formato de Salida`,
+            text: `Entregá una tabla comparativa y una propuesta concreta de primer agente piloto de bajo riesgo para implementar esta semana.`
+          }
+        ]
+      },
+      {
+        id: `auditor-resultados`,
+        name: `05 · Auditor de Resultados (Human-in-the-Loop)`,
+        source: `Cuaderno · 6 Criterios de Control`,
+        desc: `Audita entregas generadas por IA bajo 6 criterios (Exactitud, Integridad, Actualidad, Interpretación, Trazabilidad, Consistencia).`,
+        variables: [
+          { name: `tipo_entregable`, values: [`Presupuesto o Tabla de Costos`, `Informe Técnico con Cifras`, `Minuta de Reunión y Compromisos`], activeIndex: 0 },
+          { name: `rigor_auditoria`, values: [`Estricto (cero tolerancia a omisiones)`, `Estándar operativo`, `Revisión rápida de coherencia`], activeIndex: 0 }
+        ],
+        governance: { entrada: `shared`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `human` },
+        modules: [
+          {
+            id: `m-aud-1`,
+            title: `Rol de Auditor Independiente`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Auditor de Calidad Human-in-the-Loop revisando un entregable de tipo {tipo_entregable} bajo un nivel de rigor {rigor_auditoria}.`
+          },
+          {
+            id: `m-aud-2`,
+            title: `Fuentes de Contrastación`,
+            category: `Entradas y Fuentes`,
+            text: `Contrastá el borrador generado por el agente únicamente contra los documentos fuente adjuntos. Si falta la fuente original de una cifra o fecha, marcala como "No verificable".`
+          },
+          {
+            id: `m-aud-3`,
+            title: `Evaluación en 6 Dimensiones`,
+            category: `Instrucciones / Skill`,
+            text: `Evaluá explícitamente: 1. Exactitud numérica/textual, 2. Integridad de campos pedidos, 3. Actualidad de fechas, 4. Interpretación correcta (ej. cuotas vs total), 5. Trazabilidad a la fuente y 6. Consistencia interna sin contradicciones.`
+          },
+          {
+            id: `m-aud-4`,
+            title: `Dictamen ACEPTAR / CORREGIR / RECHAZAR`,
+            category: `Gobernanza y Validación`,
+            text: `Emití un dictamen fundamentado (ACEPTAR, CORREGIR o RECHAZAR) listando exactamente qué debe corregir la persona antes de aprobar su uso profesional.`
+          }
+        ]
+      },
+      {
+        id: `arquitectura-flujos`,
+        name: `06 · Arquitectura de Flujos y Rescate de Contexto`,
+        source: `Manual Organización + Tokens y Contexto`,
+        desc: `Purga ruido de chats largos, clasifica información por degradación y genera un ESTADO_DEL_PROYECTO.md portable.`,
+        variables: [
+          { name: `plataforma_destino`, values: [`Gemini Apps`, `ChatGPT Proyectos / Work`, `Claude Proyectos / Skills`], activeIndex: 0 },
+          { name: `nivel_sintesis`, values: [`Prompt de Rescate (10 secciones operativas)`, `Resumen Ejecutivo + Próximos Pasos`, `Extracción de Skills candidatas`], activeIndex: 0 }
+        ],
+        governance: { entrada: `human`, instrucciones: `shared`, procesamiento: `ai`, validacion: `human`, entregable: `shared` },
+        modules: [
+          {
+            id: `m-arq-1`,
+            title: `Analista de Continuidad Operativa`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Analista de Continuidad de Proyectos preparando el traspaso limpio de una conversación larga hacia {plataforma_destino}.`
+          },
+          {
+            id: `m-arq-2`,
+            title: `Purga por Matriz de Degradación`,
+            category: `Instrucciones / Skill`,
+            text: `Clasificá el historial en 4 capas: Imprescindible (conservar reglas y decisiones), Útil (sintetizar), Redundante (eliminar confirmaciones y saludos) y Prescindible (excluir borradores viejos).`
+          },
+          {
+            id: `m-arq-3`,
+            title: `Control de Alucinaciones y Omisiones`,
+            category: `Restricciones y Límites`,
+            text: `No inventes decisiones ni des por aprobados borradores sin confirmación explícita. Indicá claramente qué archivos o chats faltaron para completar la reconstrucción.`
+          },
+          {
+            id: `m-arq-4`,
+            title: `Entregable de Continuidad ({nivel_sintesis})`,
+            category: `Formato de Salida`,
+            text: `Generá el documento bajo el enfoque "{nivel_sintesis}", listo para pegar en un nuevo chat o guardar en la subcarpeta 02_Resumenes/ como ESTADO_DEL_PROYECTO.md.`
+          }
+        ]
+      },
+      {
+        id: `comparador-herramientas`,
+        name: `07 · Comparador de Herramientas para Agentes`,
+        source: `Cuaderno · Guía V2 + Comparador`,
+        desc: `Relaciona capacidades requeridas (extracción, monitoreo, flujo multi-paso) con la herramienta más simple y segura.`,
+        variables: [
+          { name: `presupuesto_herramienta`, values: [`Solo herramientas gratuitas`, `Plan pago existente (ChatGPT/Gemini/Claude)`, `Automatizadores externos (Make / n8n / Zapier)`], activeIndex: 0 },
+          { name: `capacidad_clave`, values: [`Extracción y monitoreo web`, `Estandarizar procedimiento con Skills`, `Flujo multi-paso entre correo y planillas`], activeIndex: 1 }
+        ],
+        governance: { entrada: `human`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `human` },
+        modules: [
+          {
+            id: `m-cmp-1`,
+            title: `Criterio: Empezar por la Necesidad`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Especialista en Selección de Herramientas de IA sin Código. Evaluá qué solución conviene para "{capacidad_clave}" considerando la restricción: {presupuesto_herramienta}.`
+          },
+          {
+            id: `m-cmp-2`,
+            title: `Matriz de Opciones del Ecosistema`,
+            category: `Instrucciones / Skill`,
+            text: `Compará las alternativas disponibles (Chat simple, Proyecto, GPT/Gem, Skill reutilizable, Tarea programada, Agente o Automatizador externo) explicando qué resuelve cada una y qué permisos exige.`
+          },
+          {
+            id: `m-cmp-3`,
+            title: `Regla de Simplicidad y Costo-Beneficio`,
+            category: `Gobernanza y Validación`,
+            text: `Elegí siempre la alternativa más simple que resuelva la necesidad con seguridad. Calculá si el ahorro mensual de horas justifica pagar una suscripción antes de recomendar planes pagos.`
+          },
+          {
+            id: `m-cmp-4`,
+            title: `Tabla de Recomendación y Checklist Previo`,
+            category: `Formato de Salida`,
+            text: `Presentá una matriz comparativa + 4 preguntas de verificación de privacidad y permisos que el usuario debe responder antes de conectar cuentas.`
+          }
+        ]
+      },
+      {
+        id: `prompt-vs-agente`,
+        name: `08 · Prompt vs Agente Operativo (Decisión)`,
+        source: `Cuaderno · Guía Ejecutiva y Matriz de Decisión`,
+        desc: `Evalúa las 4 señales (Frecuencia, Secuencia, Integración, Riesgo) para decidir entre Prompt, Skill o Agente.`,
+        variables: [
+          { name: `frecuencia_tarea`, values: [`Única vez / esporádica`, `Semanal con formato repetido`, `Diaria con múltiples fuentes`], activeIndex: 1 },
+          { name: `complejidad_pasos`, values: [`1 solo paso (redactar/resumir)`, `2-3 pasos estables con plantilla`, `Flujo encadenado con revisión externa`], activeIndex: 1 }
+        ],
+        governance: { entrada: `human`, instrucciones: `shared`, procesamiento: `ai`, validacion: `human`, entregable: `human` },
+        modules: [
+          {
+            id: `m-pva-1`,
+            title: `Evaluador Prompt vs Skill vs Agente`,
+            category: `Rol y Contexto`,
+            text: `Actuá como Arquitecto de Flujos de Trabajo con IA. Tu objetivo es diagnosticar si una tarea de frecuencia "{frecuencia_tarea}" y complejidad "{complejidad_pasos}" debe resolverse con un Prompt convencional, una Skill o un Agente operativo.`
+          },
+          {
+            id: `m-pva-2`,
+            title: `Diagnóstico por 4 Señales`,
+            category: `Instrucciones / Skill`,
+            text: `Analizá: 1) Frecuencia (puntual vs recurrente), 2) Secuencia (paso único vs pasos encadenados), 3) Integración (solo texto vs apps/web externas) y 4) Riesgo de error (impacto financiero, legal o comunicacional).`
+          },
+          {
+            id: `m-pva-3`,
+            title: `Límites de Autonomía`,
+            category: `Restricciones y Límites`,
+            text: `No presentes al agente como "un prompt más largo" ni como una opción siempre superior. Si alcanza con un prompt o una Skill ligera, recomendalo explícitamente para evitar complejidad innecesaria.`
+          },
+          {
+            id: `m-pva-4`,
+            title: `Veredicto y Plan de Implementación`,
+            category: `Formato de Salida`,
+            text: `Entregá: Veredicto recomendado, Justificación por cada señal, Riesgos a vigilar y Primer paso concreto de implementación supervisada.`
+          }
+        ]
+      },
+      {
+        id: `lienzo-blanco`,
+        name: `00 · Construir desde cero (Lienzo en blanco)`,
+        source: `Lienzo limpio`,
+        desc: `Comenzá con un esquema mínimo editable para diseñar tu propio prompt modular desde cero.`,
+        variables: [
+          { name: `rol_experto`, values: [`Asistente Administrativo`, `Analista de Procesos`, `Especialista en Comunicación`], activeIndex: 0 },
+          { name: `formato_salida`, values: [`Tabla comparativa`, `Lista de pasos accionables`, `Correo breve y cordial`], activeIndex: 0 }
+        ],
+        governance: { entrada: `human`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `human` },
+        modules: [
+          {
+            id: `m-blank-1`,
+            title: `Rol y Objetivo`,
+            category: `Rol y Contexto`,
+            text: `Actuá como {rol_experto}. Necesito resolver una tarea concreta siguiendo mis criterios y sin inventar datos.`
+          },
+          {
+            id: `m-blank-2`,
+            title: `Formato de Salida`,
+            category: `Formato de Salida`,
+            text: `Presentá el resultado en formato {formato_salida}. Si falta información esencial, preguntame antes de asumir.`
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      theme: `light`,
+      selectedTemplateId: `automatizacion`,
+      activeModuleId: null,
+      outputView: `dual`,
+      contextLimit: 4096,
+      modules: [],
+      variables: [],
+      governance: {
+        entrada: `human`,
+        instrucciones: `shared`,
+        procesamiento: `ai`,
+        validacion: `human`,
+        entregable: `shared`
+      }
+    };
+
+    let lastDeletedModule = null;
+
+    // =========================================================================
+    // INITIALIZATION & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function initApp() {
+      let restored = false;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.modules) && saved.modules.length > 0) {
+            hydrateState(saved);
+            restored = true;
+            setStatus(`Sesión anterior restaurada automáticamente (${saved.modules.length} módulos).`, `positive`);
+          }
+        }
+      } catch (err) {
+        setStatus(`No se pudo leer el estado guardado previo; se inició la plantilla por defecto.`, `warning`);
+      }
+
+      if (!restored) {
+        loadTemplateById(`automatizacion`, false, true);
+      }
+
+      applyTheme(appState.theme);
+      renderTemplateSelector();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function hydrateState(data) {
+      appState.theme = data.theme === `dark` ? `dark` : `light`;
+      appState.selectedTemplateId = data.selectedTemplateId || `automatizacion`;
+      appState.outputView = [`dual`, `compiled`, `template`].includes(data.outputView) ? data.outputView : `dual`;
+      appState.contextLimit = Number(data.contextLimit) || 4096;
+      appState.modules = (data.modules || []).map((m, idx) => ({
+        id: String(m.id || `mod-${Date.now()}-${idx}`),
+        title: String(m.title || `Módulo ${idx + 1}`),
+        category: MODULE_CATEGORIES.includes(m.category) ? m.category : `Instrucciones / Skill`,
+        text: String(m.text || ``)
+      }));
+      appState.variables = (data.variables || []).map(v => ({
+        name: sanitizeVarName(v.name || `variable`),
+        values: Array.isArray(v.values) && v.values.length ? v.values.map(String) : [`Valor 1`],
+        activeIndex: Math.min(Math.max(0, Number(v.activeIndex) || 0), Math.max(0, (v.values || []).length - 1))
+      }));
+      const gov = data.governance || {};
+      STAGE_DEFINITIONS.forEach(st => {
+        appState.governance[st.id] = [`human`, `ai`, `shared`].includes(gov[st.id]) ? gov[st.id] : `human`;
+      });
+      appState.activeModuleId = appState.modules[0] ? appState.modules[0].id : null;
+    }
+
+    async function persistStateSilent() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Silent background save error handled gracefully
+      }
+    }
+
+    async function saveStateLocal() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+          setStatus(`Configuración guardada localmente en el espacio de trabajo (${appState.modules.length} módulos, ${appState.variables.length} variables).`, `positive`);
+        } else {
+          setStatus(`Modo autónomo activo: usá "Exportar JSON" para conservar una copia descargable en tu equipo.`, `warning`);
+        }
+      } catch (err) {
+        setStatus(`Error al guardar el estado: ${err.message || err}`, `error`);
+      }
+    }
+
+    async function loadStateLocal() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (!saved || !Array.isArray(saved.modules)) {
+            setStatus(`No se encontró ningún guardado previo. Hacé clic en "Guardar local" primero o importá un archivo JSON.`, `warning`);
+            return;
+          }
+          hydrateState(saved);
+          applyTheme(appState.theme);
+          renderTemplateSelector();
+          renderAll();
+          setStatus(`Guardado local cargado correctamente (${appState.modules.length} módulos restaurados).`, `positive`);
+        } else {
+          setStatus(`La API de almacenamiento del cuaderno no está disponible fuera del visor; utilizá "Importar JSON".`, `warning`);
+        }
+      } catch (err) {
+        setStatus(`Error al cargar el guardado: ${err.message || err}`, `error`);
+      }
+    }
+
+    // =========================================================================
+    // THEME TOGGLE (CARBON LIGHT / DARK)
+    // =========================================================================
+    function applyTheme(theme) {
+      appState.theme = theme === `dark` ? `dark` : `light`;
+      document.documentElement.setAttribute(`data-theme`, appState.theme);
+      const isDark = appState.theme === `dark`;
+      const lblHeader = document.getElementById(`label-theme-header`);
+      const lblOutput = document.getElementById(`label-theme-output`);
+      const iconHeader = document.getElementById(`icon-theme-header`);
+      const iconOutput = document.getElementById(`icon-theme-output`);
+
+      if (lblHeader) lblHeader.textContent = isDark ? `Modo Claro` : `Modo Oscuro`;
+      if (lblOutput) lblOutput.textContent = isDark ? `Modo Claro` : `Modo Oscuro`;
+      if (iconHeader) iconHeader.setAttribute(`data-lucide`, isDark ? `sun` : `moon`);
+      if (iconOutput) iconOutput.setAttribute(`data-lucide`, isDark ? `sun` : `moon`);
+      refreshIcons();
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === `dark` ? `light` : `dark`);
+      persistStateSilent();
+      setStatus(`Tema visual cambiado a ${appState.theme === `dark` ? `Modo Oscuro (Carbon Gray 100)` : `Modo Claro (Carbon White)`}.`, `positive`);
+    }
+
+    // =========================================================================
+    // UTILITIES & HELPERS
+    // =========================================================================
+    function sanitizeVarName(raw) {
+      return String(raw || ``)
+        .replace(/[{}]/g, ``)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, `_`)
+        .replace(/[^a-z0-9_áéíóúñ]/gi, ``) || `variable`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function extractVarsFromText(text) {
+      const found = [];
+      const regex = /\{([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\}/g;
+      let match;
+      while ((match = regex.exec(text || ``)) !== null) {
+        if (!found.includes(match[1])) {
+          found.push(match[1]);
+        }
+      }
+      return found;
+    }
+
+    function estimateTokens(text) {
+      const clean = String(text || ``).trim();
+      if (!clean) return 0;
+      return Math.max(1, Math.ceil(clean.length / 3.8));
+    }
+
+    function getVariableByName(name) {
+      return appState.variables.find(v => v.name === name) || null;
+    }
+
+    function getActiveValue(variable) {
+      if (!variable || !variable.values.length) return ``;
+      const idx = Math.min(Math.max(0, variable.activeIndex || 0), variable.values.length - 1);
+      return variable.values[idx];
+    }
+
+    function buildGovernanceClause() {
+      const lines = STAGE_DEFINITIONS.map(st => {
+        const ownerKey = appState.governance[st.id] || `human`;
+        const meta = OWNER_META[ownerKey] || OWNER_META.human;
+        return `- Etapa ${st.num} (${st.name}): Responsable asignado -> ${meta.label}`;
+      });
+      return `MATRIZ DE GOBERNANZA OPERATIVA (5 ETAPAS):\n${lines.join(`\n`)}\nRegla de control: Ninguna etapa asignada a 🤖 IA puede omitir la verificación de la etapa asignada a 👤 Humano antes de emitir el entregable final.`;
+    }
+
+    function compileModuleText(text) {
+      return String(text || ``).replace(/\{([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\}/g, (full, varName) => {
+        const v = getVariableByName(varName);
+        if (!v) return `[FALTA DEFINIR: {${varName}}]`;
+        return getActiveValue(v);
+      });
+    }
+
+    function setStatus(message, tone) {
+      const banner = document.getElementById(`status-banner`);
+      const textEl = document.getElementById(`status-text`);
+      const timeEl = document.getElementById(`status-timestamp`);
+      if (!banner || !textEl || !timeEl) return;
+      banner.className = `status-strip${tone ? ` is-${tone}` : ``}`;
+      textEl.textContent = message;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, `0`);
+      const mm = String(now.getMinutes()).padStart(2, `0`);
+      const ss = String(now.getSeconds()).padStart(2, `0`);
+      timeEl.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // TEMPLATE MANAGEMENT
+    // =========================================================================
+    function renderTemplateSelector() {
+      const select = document.getElementById(`template-select`);
+      const grid = document.getElementById(`template-cards-grid`);
+      if (!select || !grid) return;
+
+      select.innerHTML = NOTEBOOK_TEMPLATES.map(t =>
+        `<option value="${escapeHtml(t.id)}" ${t.id === appState.selectedTemplateId ? `selected` : ``}>${escapeHtml(t.name)}</option>`
+      ).join(``);
+
+      grid.innerHTML = NOTEBOOK_TEMPLATES.map(t => {
+        const isSel = t.id === appState.selectedTemplateId;
+        return `
+          <button type="button" class="template-mini-card ${isSel ? `is-selected` : ``}" onclick="selectAndApplyTemplate('${escapeHtml(t.id)}')">
+            <div class="mono-label">${escapeHtml(t.source)}</div>
+            <div class="template-mini-title">${escapeHtml(t.name)}</div>
+            <div class="template-mini-desc">${escapeHtml(t.desc)}</div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function previewSelectedTemplate() {
+      const select = document.getElementById(`template-select`);
+      if (!select) return;
+      appState.selectedTemplateId = select.value;
+      renderTemplateSelector();
+    }
+
+    function selectAndApplyTemplate(id) {
+      appState.selectedTemplateId = id;
+      renderTemplateSelector();
+      loadTemplateById(id, false, false);
+    }
+
+    function applySelectedTemplate(appendMode) {
+      const select = document.getElementById(`template-select`);
+      const id = select ? select.value : appState.selectedTemplateId;
+      loadTemplateById(id, appendMode, false);
+    }
+
+    function loadTemplateById(id, appendMode, silent) {
+      const tpl = NOTEBOOK_TEMPLATES.find(t => t.id === id) || NOTEBOOK_TEMPLATES[0];
+      appState.selectedTemplateId = tpl.id;
+
+      if (!appendMode) {
+        appState.modules = tpl.modules.map((m, idx) => ({
+          id: `${tpl.id}-m-${Date.now()}-${idx}`,
+          title: m.title,
+          category: m.category,
+          text: m.text
+        }));
+        appState.variables = tpl.variables.map(v => ({
+          name: v.name,
+          values: [...v.values],
+          activeIndex: v.activeIndex || 0
+        }));
+        appState.governance = { ...tpl.governance };
+        appState.activeModuleId = appState.modules[0] ? appState.modules[0].id : null;
+        syncGovernanceModuleText(false);
+        if (!silent) {
+          setStatus(`Arquitectura "${tpl.name}" aplicada (${appState.modules.length} módulos y ${appState.variables.length} variables).`, `positive`);
+        }
+      } else {
+        const ts = Date.now();
+        const addedMods = tpl.modules.map((m, idx) => ({
+          id: `appended-${tpl.id}-${ts}-${idx}`,
+          title: m.title,
+          category: m.category,
+          text: m.text
+        }));
+        appState.modules = appState.modules.concat(addedMods);
+        tpl.variables.forEach(tv => {
+          const exists = getVariableByName(tv.name);
+          if (!exists) {
+            appState.variables.push({
+              name: tv.name,
+              values: [...tv.values],
+              activeIndex: tv.activeIndex || 0
+            });
+          } else {
+            tv.values.forEach(val => {
+              if (!exists.values.includes(val)) exists.values.push(val);
+            });
+          }
+        });
+        if (!appState.activeModuleId && appState.modules[0]) {
+          appState.activeModuleId = appState.modules[0].id;
+        }
+        setStatus(`Se agregaron ${addedMods.length} módulos de "${tpl.name}" al lienzo actual.`, `positive`);
+      }
+
+      renderTemplateSelector();
+      renderAll();
+      persistStateSilent();
+    }
+
+    // =========================================================================
+    // VARIABLES MANAGEMENT
+    // =========================================================================
+    function createCustomVariable() {
+      const nameInput = document.getElementById(`new-var-name`);
+      const valuesInput = document.getElementById(`new-var-values`);
+      if (!nameInput || !valuesInput) return;
+
+      const cleanName = sanitizeVarName(nameInput.value);
+      if (!nameInput.value.trim()) {
+        setStatus(`Escribí un nombre para la variable antes de crearla (ej: nivel_detalle).`, `error`);
+        nameInput.focus();
+        return;
+      }
+
+      const parsedValues = valuesInput.value
+        .split(`,`)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (parsedValues.length === 0) {
+        setStatus(`Ingresá al menos un valor inicial separado por comas para {${cleanName}}.`, `error`);
+        valuesInput.focus();
+        return;
+      }
+
+      const existing = getVariableByName(cleanName);
+      if (existing) {
+        parsedValues.forEach(val => {
+          if (!existing.values.includes(val)) existing.values.push(val);
+        });
+        setStatus(`Variable {${cleanName}} ya existía: se incorporaron los nuevos valores a su lista.`, `positive`);
+      } else {
+        appState.variables.push({
+          name: cleanName,
+          values: parsedValues,
+          activeIndex: 0
+        });
+        setStatus(`Variable {${cleanName}} creada con ${parsedValues.length} valores.`, `positive`);
+      }
+
+      nameInput.value = ``;
+      valuesInput.value = ``;
+      renderAll();
+      persistStateSilent();
+    }
+
+    function setVariableActiveIndex(varIndex, valIndex) {
+      const v = appState.variables[varIndex];
+      if (!v) return;
+      v.activeIndex = Math.min(Math.max(0, Number(valIndex)), v.values.length - 1);
+      renderAll();
+      persistStateSilent();
+      setStatus(`Valor activo para {${v.name}}: [${getActiveValue(v)}].`, `positive`);
+    }
+
+    function addValueToVariable(varIndex) {
+      const input = document.getElementById(`add-val-input-${varIndex}`);
+      const v = appState.variables[varIndex];
+      if (!input || !v) return;
+
+      const newVal = input.value.trim();
+      if (!newVal) {
+        setStatus(`Escribí un valor para agregar a {${v.name}}.`, `warning`);
+        input.focus();
+        return;
+      }
+      if (!v.values.includes(newVal)) {
+        v.values.push(newVal);
+      }
+      v.activeIndex = v.values.indexOf(newVal);
+      input.value = ``;
+      renderAll();
+      persistStateSilent();
+      setStatus(`Se agregó y activó [${newVal}] en {${v.name}}.`, `positive`);
+    }
+
+    function deleteVariable(varIndex) {
+      const v = appState.variables[varIndex];
+      if (!v) return;
+      const removedName = v.name;
+      appState.variables.splice(varIndex, 1);
+      renderAll();
+      persistStateSilent();
+      setStatus(`Variable {${removedName}} eliminada del diccionario.`, `warning`);
+    }
+
+    function renderVariables() {
+      const list = document.getElementById(`variables-list`);
+      const quickBar = document.getElementById(`quick-insert-chips`);
+      if (!list || !quickBar) return;
+
+      if (appState.variables.length === 0) {
+        list.innerHTML = `<div class="layer-sub">No hay variables definidas todavía. Creá una arriba (ej: <code>tono_comunicacion</code>) para parametrizar tus módulos.</div>`;
+        quickBar.innerHTML = `<span class="kpi-meta">Creá una variable para insertarla aquí.</span>`;
+        return;
+      }
+
+      quickBar.innerHTML = appState.variables.map(v =>
+        `<button type="button" class="val-chip" onclick="insertVarIntoActiveModule('${escapeHtml(v.name)}')" title="Insertar {${escapeHtml(v.name)}} en el módulo activo">{${escapeHtml(v.name)}}</button>`
+      ).join(``);
+
+      list.innerHTML = appState.variables.map((v, vIdx) => {
+        const activeVal = getActiveValue(v);
+        const optionsHtml = v.values.map((val, valIdx) =>
+          `<option value="${valIdx}" ${valIdx === v.activeIndex ? `selected` : ``}>${escapeHtml(val)}</option>`
+        ).join(``);
+
+        const chipsHtml = v.values.map((val, valIdx) =>
+          `<button type="button" class="val-chip ${valIdx === v.activeIndex ? `is-active` : ``}" onclick="setVariableActiveIndex(${vIdx}, ${valIdx})">[${escapeHtml(val)}]</button>`
+        ).join(``);
+
+        return `
+          <div class="var-card">
+            <div class="var-card-head">
+              <span class="var-token-badge">{${escapeHtml(v.name)}}</span>
+              <div class="module-actions-row">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="insertVarIntoActiveModule('${escapeHtml(v.name)}')">Insertar en módulo</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteVariable(${vIdx})" aria-label="Eliminar variable ${escapeHtml(v.name)}">Eliminar</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="var-select-${vIdx}">Valor activo actual</label>
+              <select id="var-select-${vIdx}" class="select-control" onchange="setVariableActiveIndex(${vIdx}, this.value)">
+                ${optionsHtml}
+              </select>
+            </div>
+
+            <div>
+              <div class="field-label" style="margin-bottom: var(--space-xs);">Lista de valores [clic para activar]</div>
+              <div class="var-chips-row">${chipsHtml}</div>
+            </div>
+
+            <div class="var-add-inline">
+              <div class="field-group">
+                <label class="field-label" for="add-val-input-${vIdx}">Agregar nuevo valor</label>
+                <input type="text" id="add-val-input-${vIdx}" class="input-control" placeholder="Nuevo valor para {${escapeHtml(v.name)}}" value="">
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="addValueToVariable(${vIdx})">+ Agregar</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // MODULES MANAGEMENT
+    // =========================================================================
+    function addNewModule() {
+      const newMod = {
+        id: `mod-${Date.now()}`,
+        title: `Nuevo Módulo Operativo ${appState.modules.length + 1}`,
+        category: `Instrucciones / Skill`,
+        text: `Describí aquí la instrucción o regla específica. Podés usar etiquetas {variable} para insertar parámetros dinámicos.`
+      };
+      appState.modules.push(newMod);
+      appState.activeModuleId = newMod.id;
+      renderAll();
+      persistStateSilent();
+      focusModuleEditor(newMod.id);
+      setStatus(`Módulo "${newMod.title}" agregado al flujo.`, `positive`);
+    }
+
+    function moveModule(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= appState.modules.length) return;
+      const temp = appState.modules[index];
+      appState.modules[index] = appState.modules[target];
+      appState.modules[target] = temp;
+      appState.activeModuleId = temp.id;
+      renderAll();
+      persistStateSilent();
+      setStatus(`Módulo "${temp.title}" movido a la posición ${target + 1}.`, `positive`);
+    }
+
+    function deleteModule(index) {
+      const removed = appState.modules[index];
+      if (!removed) return;
+      lastDeletedModule = { module: removed, index: index };
+      appState.modules.splice(index, 1);
+      if (appState.activeModuleId === removed.id) {
+        appState.activeModuleId = appState.modules[0] ? appState.modules[0].id : null;
+      }
+      renderAll();
+      persistStateSilent();
+      setStatus(`Módulo "${removed.title}" eliminado. Si fue accidental, agregá otro o restaurá con "Cargar guardado".`, `warning`);
+    }
+
+    function selectActiveModule(id) {
+      if (appState.activeModuleId === id) return;
+      appState.activeModuleId = id;
+      const cards = document.querySelectorAll(`.module-card`);
+      cards.forEach(c => {
+        if (c.dataset.modId === id) c.classList.add(`is-active-module`);
+        else c.classList.remove(`is-active-module`);
+      });
+      renderSequenceDiagram();
+      renderDependenciesDiagram();
+    }
+
+    function focusModuleEditor(id) {
+      appState.activeModuleId = id;
+      renderModules();
+      renderSequenceDiagram();
+      renderDependenciesDiagram();
+      const card = document.getElementById(`mod-card-${id}`);
+      const textarea = document.getElementById(`mod-text-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: `smooth`, block: `center` });
+      }
+      if (textarea) {
+        textarea.focus();
+      }
+      const mod = appState.modules.find(m => m.id === id);
+      if (mod) setStatus(`Enfocado en módulo: "${mod.title}".`, null);
+    }
+
+    function updateModuleField(index, field, value) {
+      const mod = appState.modules[index];
+      if (!mod) return;
+      mod[field] = value;
+      // Incremental updates to avoid losing cursor focus in textarea
+      if (field === `text`) {
+        updateModuleFooter(index);
+      } else {
+        renderModules();
+      }
+      updateKpis();
+      renderDiagrams();
+      renderOutput();
+      persistStateSilent();
+    }
+
+    function updateModuleFooter(index) {
+      const mod = appState.modules[index];
+      const footer = document.getElementById(`mod-footer-${index}`);
+      if (!mod || !footer) return;
+      const vars = extractVarsFromText(mod.text);
+      const tok = estimateTokens(compileModuleText(mod.text));
+      const tags = vars.length
+        ? vars.map(vn => getVariableByName(vn)
+            ? `<span class="tag-ok">{${escapeHtml(vn)}} ✓</span>`
+            : `<span class="tag-orphan">{${escapeHtml(vn)}} sin definir</span>`).join(``)
+        : `<span class="kpi-meta">Sin variables en este módulo</span>`;
+
+      footer.innerHTML = `
+        <div class="module-vars-tags">${tags}</div>
+        <span class="mono-label">${tok} tokens est.</span>
+      `;
+    }
+
+    function insertVarIntoActiveModule(varName) {
+      let modIndex = appState.modules.findIndex(m => m.id === appState.activeModuleId);
+      if (modIndex === -1 && appState.modules.length > 0) modIndex = 0;
+      if (modIndex === -1) {
+        setStatus(`Agregá primero un módulo para insertar {${varName}}.`, `warning`);
+        return;
+      }
+      const mod = appState.modules[modIndex];
+      const ta = document.getElementById(`mod-text-${mod.id}`);
+      const tokenStr = `{${varName}}`;
+
+      if (ta && typeof ta.selectionStart === `number`) {
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const before = mod.text.slice(0, start);
+        const after = mod.text.slice(end);
+        const spacer = before.length && !before.endsWith(` `) && !before.endsWith(`\n`) ? ` ` : ``;
+        mod.text = `${before}${spacer}${tokenStr}${after}`;
+        ta.value = mod.text;
+        ta.focus();
+        const pos = start + spacer.length + tokenStr.length;
+        ta.setSelectionRange(pos, pos);
+      } else {
+        mod.text = `${mod.text} ${tokenStr}`.trim();
+      }
+
+      updateModuleFooter(modIndex);
+      updateKpis();
+      renderDiagrams();
+      renderOutput();
+      persistStateSilent();
+      setStatus(`Etiqueta ${tokenStr} insertada en "${mod.title}".`, `positive`);
+    }
+
+    function renderModules() {
+      const stack = document.getElementById(`modules-stack`);
+      if (!stack) return;
+
+      if (appState.modules.length === 0) {
+        stack.innerHTML = `
+          <div class="layer-sub">
+            <p style="margin:0 0 var(--space-sm) 0;">El lienzo modular está vacío. Agregá un módulo o aplicá una plantilla del cuaderno.</p>
+            <button type="button" class="btn btn-primary" onclick="addNewModule()">+ Agregar primer módulo</button>
+          </div>
+        `;
+        return;
+      }
+
+      stack.innerHTML = appState.modules.map((mod, idx) => {
+        const isActive = mod.id === appState.activeModuleId;
+        const numStr = String(idx + 1).padStart(2, `0`);
+        const catOptions = MODULE_CATEGORIES.map(c =>
+          `<option value="${escapeHtml(c)}" ${c === mod.category ? `selected` : ``}>${escapeHtml(c)}</option>`
+        ).join(``);
+        const vars = extractVarsFromText(mod.text);
+        const tok = estimateTokens(compileModuleText(mod.text));
+        const tags = vars.length
+          ? vars.map(vn => getVariableByName(vn)
+              ? `<span class="tag-ok">{${escapeHtml(vn)}} ✓</span>`
+              : `<span class="tag-orphan">{${escapeHtml(vn)}} sin definir</span>`).join(``)
+          : `<span class="kpi-meta">Sin variables en este módulo</span>`;
+
+        return `
+          <div id="mod-card-${escapeHtml(mod.id)}" data-mod-id="${escapeHtml(mod.id)}" class="module-card ${isActive ? `is-active-module` : ``}" onclick="selectActiveModule('${escapeHtml(mod.id)}')">
+            <div class="module-card-top">
+              <div class="module-step-badge" aria-label="Posición ${numStr}">${numStr}</div>
+              <div class="field-group">
+                <label class="field-label" for="mod-title-${escapeHtml(mod.id)}">Título del módulo</label>
+                <input type="text" id="mod-title-${escapeHtml(mod.id)}" class="input-control" value="${escapeHtml(mod.title)}" oninput="updateModuleField(${idx}, 'title', this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="mod-cat-${escapeHtml(mod.id)}">Función / Capa</label>
+                <select id="mod-cat-${escapeHtml(mod.id)}" class="select-control" onchange="updateModuleField(${idx}, 'category', this.value)">
+                  ${catOptions}
+                </select>
+              </div>
+              <div class="module-actions-row">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation(); moveModule(${idx}, -1)" ${idx === 0 ? `disabled` : ``} aria-label="Subir módulo">↑</button>
+                <button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation(); moveModule(${idx}, 1)" ${idx === appState.modules.length - 1 ? `disabled` : ``} aria-label="Bajar módulo">↓</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="event.stopPropagation(); deleteModule(${idx})" aria-label="Eliminar módulo">Eliminar</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="mod-text-${escapeHtml(mod.id)}">Plantilla de instrucciones (usá {variable} para parámetros dinámicos)</label>
+              <textarea id="mod-text-${escapeHtml(mod.id)}" class="textarea-control" oninput="updateModuleField(${idx}, 'text', this.value)">${escapeHtml(mod.text)}</textarea>
+            </div>
+
+            <div id="mod-footer-${idx}" class="module-footer">
+              <div class="module-vars-tags">${tags}</div>
+              <span class="mono-label">${tok} tokens est.</span>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // DIAGRAM 1: SECUENCIA MODULAR (SVG FLOW GRAPH)
+    // =========================================================================
+    function renderSequenceDiagram() {
+      const svg = document.getElementById(`svg-sequence`);
+      const badge = document.getElementById(`seq-badge`);
+      if (!svg) return;
+
+      const mods = appState.modules;
+      if (badge) badge.textContent = `${mods.length} ${mods.length === 1 ? `nodo` : `nodos`} conectados`;
+
+      if (mods.length === 0) {
+        svg.setAttribute(`viewBox`, `0 0 1120 200`);
+        svg.innerHTML = `<text x="560" y="105" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="16">Agregá al menos un módulo para visualizar el grafo de secuencia.</text>`;
+        return;
+      }
+
+      const cols = 3;
+      const nodeW = 310;
+      const nodeH = 112;
+      const gapX = 55;
+      const gapY = 54;
+      const padX = 40;
+      const padY = 34;
+      const rows = Math.ceil(mods.length / cols);
+      const totalH = padY * 2 + rows * nodeH + Math.max(0, rows - 1) * gapY;
+
+      svg.setAttribute(`viewBox`, `0 0 1120 ${totalH}`);
+
+      const defs = `
+        <defs>
+          <marker id="seq-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+          </marker>
+          <marker id="seq-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"/>
+          </marker>
+        </defs>
+      `;
+
+      const coords = mods.map((m, idx) => {
+        const r = Math.floor(idx / cols);
+        const cInRow = idx % cols;
+        // Serpentine flow for clean left-to-right then right-to-left or consistent L->R with clean step-down connectors
+        const x = padX + cInRow * (nodeW + gapX);
+        const y = padY + r * (nodeH + gapY);
+        return { x, y, r, c: cInRow, mod: m, idx };
+      });
+
+      let pathsHtml = ``;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = coords[i];
+        const b = coords[i + 1];
+        const isHighlighted = a.mod.id === appState.activeModuleId || b.mod.id === appState.activeModuleId;
+        const strokeColor = isHighlighted ? `var(--primary)` : `var(--outline)`;
+        const marker = isHighlighted ? `url(#seq-arrow)` : `url(#seq-arrow-muted)`;
+        const strokeW = isHighlighted ? 2.5 : 1.75;
+
+        if (a.r === b.r) {
+          const x1 = a.x + nodeW;
+          const y1 = a.y + nodeH / 2;
+          const x2 = b.x - 4;
+          const y2 = b.y + nodeH / 2;
+          pathsHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeColor}" stroke-width="${strokeW}" marker-end="${marker}"/>`;
+        } else {
+          // Row wrap connector: down from bottom of last item in row, across to top of first item in next row
+          const x1 = a.x + nodeW / 2;
+          const y1 = a.y + nodeH;
+          const x2 = b.x + nodeW / 2;
+          const y2 = b.y - 4;
+          const midY = y1 + gapY / 2;
+          pathsHtml += `<path d="M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}" fill="none" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-dasharray="${isHighlighted ? `none` : `5 4`}" marker-end="${marker}"/>`;
+        }
+      }
+
+      const nodesHtml = coords.map(item => {
+        const m = item.mod;
+        const isAct = m.id === appState.activeModuleId;
+        const varsCount = extractVarsFromText(m.text).length;
+        const tok = estimateTokens(compileModuleText(m.text));
+        const num = String(item.idx + 1).padStart(2, `0`);
+        const shortTitle = m.title.length > 29 ? `${m.title.slice(0, 27)}…` : m.title;
+        const shortCat = m.category.length > 26 ? `${m.category.slice(0, 24)}…` : m.category;
+
+        return `
+          <g class="svg-node-interactive" onclick="focusModuleEditor('${escapeHtml(m.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusModuleEditor('${escapeHtml(m.id)}');}" role="button" tabindex="0">
+            <rect class="node-box" x="${item.x}" y="${item.y}" width="${nodeW}" height="${nodeH}" fill="var(--surface-container)" stroke="${isAct ? `var(--primary)` : `var(--outline)`}" stroke-width="${isAct ? 2.5 : 1.5}"/>
+            <rect x="${item.x}" y="${item.y}" width="6" height="${nodeH}" fill="${isAct ? `var(--primary)` : `var(--data-3)`}"/>
+            <rect x="${item.x + 18}" y="${item.y + 14}" width="34" height="22" fill="${isAct ? `var(--primary)` : `var(--surface-container-high)`}"/>
+            <text x="${item.x + 35}" y="${item.y + 29}" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="${isAct ? `var(--on-primary)` : `var(--on-surface)`}">${num}</text>
+            <text x="${item.x + 62}" y="${item.y + 29}" font-family="var(--font-label)" font-size="11.5" fill="var(--on-surface-variant)">${escapeHtml(shortCat.toUpperCase())}</text>
+            <text x="${item.x + 18}" y="${item.y + 62}" font-family="var(--font-headline)" font-size="15.5" font-weight="600" fill="var(--on-surface)">${escapeHtml(shortTitle)}</text>
+            <text x="${item.x + 18}" y="${item.y + 90}" font-family="var(--font-label)" font-size="12" fill="var(--primary)">${varsCount} {var} · ${tok} tokens</text>
+            <text x="${item.x + nodeW - 16}" y="${item.y + 90}" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">Editar →</text>
+          </g>
+        `;
+      }).join(``);
+
+      svg.innerHTML = defs + pathsHtml + nodesHtml;
+    }
+
+    // =========================================================================
+    // DIAGRAM 2: RED DE DEPENDENCIAS ({variable} -> [valores] -> Módulos)
+    // =========================================================================
+    function renderDependenciesDiagram() {
+      const svg = document.getElementById(`svg-dependencies`);
+      const badge = document.getElementById(`dep-badge`);
+      if (!svg) return;
+
+      const vars = appState.variables;
+      const mods = appState.modules;
+
+      if (vars.length === 0 && mods.length === 0) {
+        svg.setAttribute(`viewBox`, `0 0 1120 200`);
+        svg.innerHTML = `<text x="560" y="105" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="16">Creá variables y módulos para visualizar la red de dependencias.</text>`;
+        if (badge) badge.textContent = `0 enlaces`;
+        return;
+      }
+
+      // Compute variable bands (each variable + its values stacked cleanly in col 1 & 2)
+      const bandTopPad = 26;
+      const valChipH = 30;
+      const valGap = 8;
+      const bandGap = 20;
+
+      let curY = bandTopPad;
+      const varNodes = vars.map((v, vIdx) => {
+        const valRows = Math.max(1, v.values.length);
+        const bandH = Math.max(66, valRows * valChipH + (valRows - 1) * valGap + 16);
+        const node = {
+          vIdx,
+          v,
+          x: 28,
+          y: curY,
+          w: 220,
+          h: 52,
+          bandCenterY: curY + bandH / 2,
+          valueNodes: v.values.map((val, valIdx) => ({
+            val,
+            valIdx,
+            isActive: valIdx === v.activeIndex,
+            x: 350,
+            y: curY + 8 + valIdx * (valChipH + valGap),
+            w: 360,
+            h: valChipH
+          }))
+        };
+        curY += bandH + bandGap;
+        return node;
+      });
+
+      const leftTotalH = curY + 16;
+
+      // Compute module nodes in col 3
+      const modH = 58;
+      const modGap = 16;
+      const rightNeededH = bandTopPad * 2 + mods.length * modH + Math.max(0, mods.length - 1) * modGap;
+      const totalH = Math.max(320, leftTotalH, rightNeededH);
+
+      // Center modules vertically inside totalH
+      const modBlockH = mods.length * modH + Math.max(0, mods.length - 1) * modGap;
+      const modStartY = Math.max(bandTopPad, (totalH - modBlockH) / 2);
+
+      const modNodes = mods.map((m, idx) => ({
+        mod: m,
+        idx,
+        x: 830,
+        y: modStartY + idx * (modH + modGap),
+        w: 260,
+        h: modH,
+        usedVars: extractVarsFromText(m.text)
+      }));
+
+      svg.setAttribute(`viewBox`, `0 0 1120 ${totalH}`);
+
+      const headerHtml = `
+        <text x="28" y="16" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">1. VARIABLES {x}</text>
+        <text x="350" y="16" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">2. VALORES [CLIC PARA ACTIVAR]</text>
+        <text x="830" y="16" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">3. MÓDULOS DESTINO [CLIC PARA EDITAR]</text>
+      `;
+
+      let edgesHtml = ``;
+      let activeLinks = 0;
+
+      // Edges: Variable -> Values -> Modules
+      varNodes.forEach(vn => {
+        const vx = vn.x + vn.w;
+        const vy = vn.y + vn.h / 2;
+
+        // Find target modules referencing this variable
+        const targets = modNodes.filter(mn => mn.usedVars.includes(vn.v.name));
+
+        vn.valueNodes.forEach(valN => {
+          const valX1 = valN.x;
+          const valY = valN.y + valN.h / 2;
+          const valX2 = valN.x + valN.w;
+          const stroke = valN.isActive ? `var(--primary)` : `var(--outline-variant)`;
+          const sw = valN.isActive ? 2.2 : 1.1;
+
+          // Edge Variable -> Value
+          const cx1 = vx + 45;
+          const cx2 = valX1 - 45;
+          edgesHtml += `<path d="M ${vx} ${vy} C ${cx1} ${vy}, ${cx2} ${valY}, ${valX1} ${valY}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+          // Edge Active Value -> Target Modules
+          if (valN.isActive) {
+            targets.forEach(mn => {
+              activeLinks++;
+              const mx = mn.x;
+              const my = mn.y + mn.h / 2;
+              const mcx1 = valX2 + 55;
+              const mcx2 = mx - 55;
+              edgesHtml += `<path d="M ${valX2} ${valY} C ${mcx1} ${valY}, ${mcx2} ${my}, ${mx} ${my}" fill="none" stroke="var(--primary)" stroke-width="2.2"/>`;
+            });
+          }
+        });
+      });
+
+      if (badge) badge.textContent = `${activeLinks} ${activeLinks === 1 ? `enlace activo` : `enlaces activos`}`;
+
+      // Render Variable Boxes
+      const varBoxesHtml = varNodes.map(vn => {
+        const isUsed = modNodes.some(mn => mn.usedVars.includes(vn.v.name));
+        const label = `{${vn.v.name}}`;
+        const shortLabel = label.length > 22 ? `${label.slice(0, 20)}…}` : label;
+        return `
+          <g>
+            <rect x="${vn.x}" y="${vn.y}" width="${vn.w}" height="${vn.h}" fill="var(--surface-container)" stroke="${isUsed ? `var(--primary)` : `var(--warning)`}" stroke-width="1.5"/>
+            <text x="${vn.x + 12}" y="${vn.y + 24}" font-family="var(--font-label)" font-size="13.5" font-weight="600" fill="var(--on-surface)">${escapeHtml(shortLabel)}</text>
+            <text x="${vn.x + 12}" y="${vn.y + 42}" font-family="var(--font-label)" font-size="11" fill="${isUsed ? `var(--positive)` : `var(--warning)`}">${isUsed ? `Conectada a módulos` : `⚠ Huérfana (sin uso)`}</text>
+          </g>
+        `;
+      }).join(``);
+
+      // Render Clickable Value Pills
+      const valBoxesHtml = varNodes.map(vn =>
+        vn.valueNodes.map(valN => {
+          const shortVal = valN.val.length > 42 ? `${valN.val.slice(0, 40)}…` : valN.val;
+          return `
+            <g class="svg-node-interactive" onclick="setVariableActiveIndex(${vn.vIdx}, ${valN.valIdx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setVariableActiveIndex(${vn.vIdx}, ${valN.valIdx});}" role="button" tabindex="0">
+              <rect class="node-box" x="${valN.x}" y="${valN.y}" width="${valN.w}" height="${valN.h}" rx="2" fill="${valN.isActive ? `var(--primary)` : `var(--surface-container)`}" stroke="${valN.isActive ? `var(--primary)` : `var(--outline-variant)`}" stroke-width="1.5"/>
+              <text x="${valN.x + 12}" y="${valN.y + 20}" font-family="var(--font-body)" font-size="13" font-weight="${valN.isActive ? `600` : `400`}" fill="${valN.isActive ? `var(--on-primary)` : `var(--on-surface)`}">[${escapeHtml(shortVal)}]</text>
+            </g>
+          `;
+        }).join(``)
+      ).join(``);
+
+      // Render Clickable Module Target Boxes
+      const modBoxesHtml = modNodes.map(mn => {
+        const isAct = mn.mod.id === appState.activeModuleId;
+        const shortTitle = mn.mod.title.length > 26 ? `${mn.mod.title.slice(0, 24)}…` : mn.mod.title;
+        const undefinedCount = mn.usedVars.filter(u => !getVariableByName(u)).length;
+        return `
+          <g class="svg-node-interactive" onclick="focusModuleEditor('${escapeHtml(mn.mod.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusModuleEditor('${escapeHtml(mn.mod.id)}');}" role="button" tabindex="0">
+            <rect class="node-box" x="${mn.x}" y="${mn.y}" width="${mn.w}" height="${mn.h}" fill="var(--surface-container)" stroke="${undefinedCount > 0 ? `var(--error)` : isAct ? `var(--primary)` : `var(--outline)`}" stroke-width="${isAct ? 2.5 : 1.5}"/>
+            <text x="${mn.x + 12}" y="${mn.y + 23}" font-family="var(--font-headline)" font-size="13.5" font-weight="600" fill="var(--on-surface)">${String(mn.idx + 1).padStart(2, `0`)} · ${escapeHtml(shortTitle)}</text>
+            <text x="${mn.x + 12}" y="${mn.y + 44}" font-family="var(--font-label)" font-size="11.5" fill="${undefinedCount > 0 ? `var(--error)` : `var(--on-surface-variant)`}">
+              ${undefinedCount > 0 ? `🔴 ${undefinedCount} variable sin definir` : `${mn.usedVars.length} variables inyectadas`}
+            </text>
+          </g>
+        `;
+      }).join(``);
+
+      svg.innerHTML = headerHtml + edgesHtml + varBoxesHtml + valBoxesHtml + modBoxesHtml;
+    }
+
+    // =========================================================================
+    // DIAGRAM 3: CONTEXT BUDGET (DONUT RING + PER-MODULE BARS)
+    // =========================================================================
+    function updateContextLimit(val) {
+      appState.contextLimit = Number(val) || 4096;
+      renderBudgetDiagram();
+      updateKpis();
+      renderAuditDiagram();
+      persistStateSilent();
+    }
+
+    function renderBudgetDiagram() {
+      const ringSvg = document.getElementById(`svg-budget-ring`);
+      const barsSvg = document.getElementById(`svg-budget-bars`);
+      const selectEl = document.getElementById(`budget-window-select`);
+      if (selectEl) selectEl.value = String(appState.contextLimit);
+      if (!ringSvg || !barsSvg) return;
+
+      const modStats = appState.modules.map((m, idx) => ({
+        id: m.id,
+        idx,
+        title: m.title,
+        tokens: estimateTokens(compileModuleText(m.text))
+      }));
+
+      const totalTokens = modStats.reduce((sum, x) => sum + x.tokens, 0);
+      const limit = appState.contextLimit;
+      const pct = limit > 0 ? Math.min(100, Math.round((totalTokens / limit) * 100)) : 0;
+
+      let statusColor = `var(--positive)`;
+      let statusLabel = `ATENCIÓN ÓPTIMA`;
+      let statusSub = `Margen limpio para datos y respuesta`;
+
+      if (pct >= 85) {
+        statusColor = `var(--error)`;
+        statusLabel = `SATURACIÓN CRÍTICA`;
+        statusSub = `Riesgo alto de amnesia u omisión de reglas`;
+      } else if (pct >= 60) {
+        statusColor = `var(--warning)`;
+        statusLabel = `ALERTA DE FATIGA`;
+        statusSub = `Conviene modularizar en Skills aparte`;
+      }
+
+      // Donut Ring SVG
+      const r = 82;
+      const cx = 160;
+      const cy = 122;
+      const circ = 2 * Math.PI * r;
+      const dash = (pct / 100) * circ;
+
+      ringSvg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--surface-container-high)" stroke-width="22"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${statusColor}" stroke-width="22" stroke-dasharray="${dash} ${circ}" transform="rotate(-90 ${cx} ${cy})"/>
+        <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-family="var(--font-label)" font-size="30" font-weight="600" fill="var(--on-surface)">${pct}%</text>
+        <text x="${cx}" y="${cy + 20}" text-anchor="middle" font-family="var(--font-label)" font-size="12" fill="var(--on-surface-variant)">${totalTokens} / ${limit} tok</text>
+        <text x="${cx}" y="242" text-anchor="middle" font-family="var(--font-label)" font-size="12.5" font-weight="600" fill="${statusColor}">${statusLabel}</text>
+        <text x="${cx}" y="264" text-anchor="middle" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">${statusSub}</text>
+      `;
+
+      // Per-Module Horizontal Bars SVG
+      if (modStats.length === 0) {
+        barsSvg.setAttribute(`viewBox`, `0 0 720 200`);
+        barsSvg.innerHTML = `<text x="360" y="100" text-anchor="middle" font-family="var(--font-body)" font-size="15" fill="var(--on-surface-variant)">Sin módulos para medir consumo de tokens.</text>`;
+        return;
+      }
+
+      const maxModTok = Math.max(80, ...modStats.map(s => s.tokens));
+      const rowH = 38;
+      const barTop = 36;
+      const totalH = Math.max(260, barTop + modStats.length * rowH + 24);
+      barsSvg.setAttribute(`viewBox`, `0 0 720 ${totalH}`);
+      barsSvg.style.height = `${Math.max(260, totalH)}px`;
+
+      const colors = [`var(--data-1)`, `var(--data-2)`, `var(--data-3)`, `var(--data-4)`];
+      let barsHtml = `
+        <text x="16" y="20" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface-variant)">DISTRIBUCIÓN POR MÓDULO (CLIC PARA EDITAR)</text>
+      `;
+
+      modStats.forEach((ms, i) => {
+        const y = barTop + i * rowH;
+        const barMaxW = 360;
+        const barW = Math.max(6, Math.round((ms.tokens / maxModTok) * barMaxW));
+        const sharePct = totalTokens > 0 ? Math.round((ms.tokens / totalTokens) * 100) : 0;
+        const shortName = ms.title.length > 26 ? `${ms.title.slice(0, 24)}…` : ms.title;
+        const barColor = colors[i % colors.length];
+
+        barsHtml += `
+          <g class="svg-node-interactive" onclick="focusModuleEditor('${escapeHtml(ms.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();focusModuleEditor('${escapeHtml(ms.id)}');}" role="button" tabindex="0">
+            <rect x="8" y="${y}" width="704" height="32" fill="transparent"/>
+            <text x="16" y="${y + 20}" font-family="var(--font-body)" font-size="13.5" font-weight="500" fill="var(--on-surface)">${String(i + 1).padStart(2, `0`)} · ${escapeHtml(shortName)}</text>
+            <rect x="265" y="${y + 7}" width="${barMaxW}" height="18" fill="var(--surface-container-high)"/>
+            <rect x="265" y="${y + 7}" width="${barW}" height="18" fill="${barColor}"/>
+            <text x="638" y="${y + 20}" font-family="var(--font-label)" font-size="12.5" font-weight="600" fill="var(--on-surface)">${ms.tokens} tok (${sharePct}%)</text>
+          </g>
+        `;
+      });
+
+      barsSvg.innerHTML = barsHtml;
+    }
+
+    // =========================================================================
+    // DIAGRAM 4: GOBERNANZA OPERATIVA (5 STAGES + LIVE CLAUSE SYNC)
+    // =========================================================================
+    function applyGovPreset(mode) {
+      if (mode === `hitl`) {
+        appState.governance = { entrada: `human`, instrucciones: `human`, procesamiento: `ai`, validacion: `human`, entregable: `shared` };
+        setStatus(`Preset "Flujo Supervisado Human-in-the-Loop" aplicado en las 5 etapas.`, `positive`);
+      } else {
+        appState.governance = { entrada: `ai`, instrucciones: `shared`, procesamiento: `ai`, validacion: `human`, entregable: `ai` };
+        setStatus(`Preset "Agente Semi-Autónomo (con validación humana en etapa 4)" aplicado.`, `positive`);
+      }
+      syncGovernanceModuleText(true);
+      renderAll();
+      persistStateSilent();
+    }
+
+    function setStageOwner(stageId, owner) {
+      appState.governance[stageId] = owner;
+      syncGovernanceModuleText(true);
+      renderGovernanceDiagram();
+      renderModules();
+      renderOutput();
+      renderAuditDiagram();
+      updateKpis();
+      persistStateSilent();
+      const stage = STAGE_DEFINITIONS.find(s => s.id === stageId);
+      const ownerLabel = OWNER_META[owner] ? OWNER_META[owner].label : owner;
+      setStatus(`Etapa "${stage ? stage.name : stageId}" asignada a ${ownerLabel}. Cláusula de gobernanza actualizada automáticamente.`, `positive`);
+    }
+
+    function syncGovernanceModuleText(createIfMissing) {
+      const clause = buildGovernanceClause();
+      let govMod = appState.modules.find(m =>
+        m.category === `Gobernanza y Validación` ||
+        /gobernanza|validaci[óo]n|salida/i.test(m.title)
+      );
+
+      if (!govMod && createIfMissing) {
+        govMod = {
+          id: `mod-gov-${Date.now()}`,
+          title: `Gobernanza Operativa y Validación`,
+          category: `Gobernanza y Validación`,
+          text: clause
+        };
+        appState.modules.push(govMod);
+        return;
+      }
+
+      if (!govMod) return;
+
+      const markerStart = `MATRIZ DE GOBERNANZA OPERATIVA (5 ETAPAS):`;
+      const idx = govMod.text.indexOf(markerStart);
+      if (idx !== -1) {
+        // Replace existing governance block cleanly
+        const before = govMod.text.slice(0, idx).trimEnd();
+        govMod.text = before ? `${before}\n\n${clause}` : clause;
+      } else {
+        govMod.text = govMod.text.trim() ? `${govMod.text.trim()}\n\n${clause}` : clause;
+      }
+    }
+
+    function renderGovernanceDiagram() {
+      const svg = document.getElementById(`svg-governance`);
+      const grid = document.getElementById(`governance-stages-grid`);
+      if (!svg || !grid) return;
+
+      // Render 5-Stage SVG Flow Banner
+      const boxW = 192;
+      const gap = 26;
+      const startX = 28;
+      const y = 32;
+      const boxH = 110;
+
+      let svgContent = `
+        <defs>
+          <marker id="gov-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+          </marker>
+        </defs>
+      `;
+
+      STAGE_DEFINITIONS.forEach((st, i) => {
+        const x = startX + i * (boxW + gap);
+        const ownerKey = appState.governance[st.id] || `human`;
+        const meta = OWNER_META[ownerKey] || OWNER_META.human;
+
+        if (i < STAGE_DEFINITIONS.length - 1) {
+          const ax1 = x + boxW;
+          const ax2 = x + boxW + gap - 4;
+          const ay = y + boxH / 2;
+          svgContent += `<line x1="${ax1}" y1="${ay}" x2="${ax2}" y2="${ay}" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#gov-arrow)"/>`;
+        }
+
+        svgContent += `
+          <g>
+            <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" fill="var(--surface-container)" stroke="${meta.colorVar}" stroke-width="2"/>
+            <rect x="${x}" y="${y}" width="${boxW}" height="6" fill="${meta.colorVar}"/>
+            <text x="${x + 14}" y="${y + 28}" font-family="var(--font-label)" font-size="11.5" font-weight="600" fill="var(--on-surface-variant)">ETAPA ${st.num}</text>
+            <text x="${x + 14}" y="${y + 54}" font-family="var(--font-headline)" font-size="16" font-weight="600" fill="var(--on-surface)">${escapeHtml(st.name)}</text>
+            <rect x="${x + 14}" y="${y + 68}" width="${boxW - 28}" height="28" fill="var(--surface-container-high)"/>
+            <text x="${x + boxW / 2}" y="${y + 87}" text-anchor="middle" font-family="var(--font-body)" font-size="13" font-weight="600" fill="var(--on-surface)">${escapeHtml(meta.label)}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = svgContent;
+
+      // Render Interactive Stage Owner Controls
+      grid.innerHTML = STAGE_DEFINITIONS.map(st => {
+        const ownerKey = appState.governance[st.id] || `human`;
+        return `
+          <div class="gov-stage-card owner-${ownerKey}">
+            <div>
+              <div class="gov-stage-num">ETAPA ${st.num}</div>
+              <h4 class="gov-stage-name">${escapeHtml(st.name)}</h4>
+              <p class="gov-stage-desc">${escapeHtml(st.desc)}</p>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="gov-select-${st.id}">Responsable</label>
+              <select id="gov-select-${st.id}" class="select-control" onchange="setStageOwner('${st.id}', this.value)">
+                <option value="human" ${ownerKey === `human` ? `selected` : ``}>👤 Humano</option>
+                <option value="ai" ${ownerKey === `ai` ? `selected` : ``}>🤖 IA</option>
+                <option value="shared" ${ownerKey === `shared` ? `selected` : ``}>🤝 Colectivo</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // DIAGRAM 5: CONTROL DE CALIDAD Y SEGURIDAD (TRAFFIC-LIGHT AUDIT + AUTO-FIX)
+    // =========================================================================
+    function computeAuditFindings() {
+      const fullTemplateText = appState.modules.map(m => m.text).join(`\n`);
+      const usedVars = extractVarsFromText(fullTemplateText);
+      const definedVars = appState.variables.map(v => v.name);
+
+      const undefinedVars = usedVars.filter(u => !definedVars.includes(u));
+      const unusedVars = definedVars.filter(d => !usedVars.includes(d));
+
+      const hasAntiHallucination = /pregunt[aeá]|no invent|no asumas|dato faltante|desconocido|verifica/i.test(fullTemplateText);
+      const hasHumanControl = /humano|aprobaci[óo]n|supervisi[óo]n|autorizaci[óo]n|revisi[óo]n|human-in-the-loop/i.test(fullTemplateText) ||
+        Object.values(appState.governance).some(v => v === `human` || v === `shared`);
+      const hasSecurityRule = /privacidad|confidencial|contraseñ|sensibl|permiso|prohibido|seguridad/i.test(fullTemplateText);
+      const hasOutputFormat = appState.modules.some(m => m.category === `Formato de Salida` || /tabla|formato|markdown|html|ficha|entregable/i.test(m.text));
+
+      const totalTokens = appState.modules.reduce((acc, m) => acc + estimateTokens(compileModuleText(m.text)), 0);
+      const pct = appState.contextLimit > 0 ? Math.round((totalTokens / appState.contextLimit) * 100) : 0;
+
+      const checks = [
+        {
+          id: `undefined-vars`,
+          title: `Variables invocadas sin definir`,
+          status: undefinedVars.length > 0 ? `err` : `ok`,
+          badge: undefinedVars.length > 0 ? `🔴 Error (${undefinedVars.length})` : `🟢 Coherente`,
+          detail: undefinedVars.length > 0
+            ? `Los módulos usan ${undefinedVars.map(v => `{${v}}`).join(`, `)}, pero no existen en el diccionario de variables.`
+            : `Todas las etiquetas {variable} usadas en los módulos están definidas y tienen valor activo.`,
+          undefinedVars
+        },
+        {
+          id: `unused-vars`,
+          title: `Variables huérfanas sin uso`,
+          status: unusedVars.length > 0 ? `warn` : `ok`,
+          badge: unusedVars.length > 0 ? `🟡 Advertencia (${unusedVars.length})` : `🟢 Coherente`,
+          detail: unusedVars.length > 0
+            ? `Las variables ${unusedVars.map(v => `{${v}}`).join(`, `)} están definidas pero no se inyectan en ningún módulo.`
+            : `El 100% de las variables definidas participan activamente en la plantilla.`,
+          unusedVars
+        },
+        {
+          id: `anti-invention`,
+          title: `Regla anti-invención ante datos faltantes`,
+          status: hasAntiHallucination ? `ok` : `err`,
+          badge: hasAntiHallucination ? `🟢 Coherente` : `🔴 Error`,
+          detail: hasAntiHallucination
+            ? `El prompt instruye explícitamente preguntar o marcar datos faltantes en vez de inventar.`
+            : `Falta la regla clave de agents.md: "Si falta un dato, pregunta antes de inventar".`
+        },
+        {
+          id: `human-control`,
+          title: `Control Human-in-the-Loop`,
+          status: hasHumanControl ? `ok` : `err`,
+          badge: hasHumanControl ? `🟢 Coherente` : `🔴 Error`,
+          detail: hasHumanControl
+            ? `Existe supervisión o validación humana asignada en el flujo operativo.`
+            : `Todas las etapas están en modo IA sin instancia de aprobación humana.`
+        },
+        {
+          id: `security-bounds`,
+          title: `Límites de seguridad y datos sensibles`,
+          status: hasSecurityRule ? `ok` : `warn`,
+          badge: hasSecurityRule ? `🟢 Coherente` : `🟡 Advertencia`,
+          detail: hasSecurityRule
+            ? `Incluye límites explícitos sobre confidencialidad, permisos o acciones prohibidas.`
+            : `Conviene incluir una cláusula de resguardo para datos confidenciales y permisos.`
+        },
+        {
+          id: `budget-format`,
+          title: `Presupuesto de contexto y formato de salida`,
+          status: pct >= 85 ? `err` : (!hasOutputFormat || pct >= 60) ? `warn` : `ok`,
+          badge: pct >= 85 ? `🔴 Saturación (${pct}%)` : (!hasOutputFormat || pct >= 60) ? `🟡 Advertencia` : `🟢 Coherente`,
+          detail: `Consumo actual: ${totalTokens} tokens (${pct}% de ${appState.contextLimit}). ${hasOutputFormat ? `Formato de salida definido.` : `Falta especificar formato de salida.`}`
+        }
+      ];
+
+      return checks;
+    }
+
+    function renderAuditDiagram() {
+      const grid = document.getElementById(`audit-grid`);
+      if (!grid) return;
+
+      const checks = computeAuditFindings();
+      grid.innerHTML = checks.map(c => {
+        const statusCls = c.status === `ok` ? `status-ok` : c.status === `warn` ? `status-warn` : `status-err`;
+        return `
+          <div class="audit-card ${statusCls}">
+            <div class="audit-card-head">
+              <strong style="font-size: 0.9375rem;">${escapeHtml(c.title)}</strong>
+              <span class="audit-badge ${c.status}">${escapeHtml(c.badge)}</span>
+            </div>
+            <p class="section-subtitle" style="margin:0;">${escapeHtml(c.detail)}</p>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function autoFixAuditAlerts() {
+      const checks = computeAuditFindings();
+      const fixes = [];
+
+      // 1. Register undefined {variables}
+      const undefCheck = checks.find(c => c.id === `undefined-vars`);
+      if (undefCheck && undefCheck.undefinedVars && undefCheck.undefinedVars.length > 0) {
+        undefCheck.undefinedVars.forEach(vn => {
+          appState.variables.push({
+            name: vn,
+            values: [`Valor estándar`, `Detalle ampliado`],
+            activeIndex: 0
+          });
+          fixes.push(`Variable {${vn}} creada`);
+        });
+      }
+
+      // 2. Link orphan defined variables to an appropriate module (or active module)
+      const unusedCheck = checks.find(c => c.id === `unused-vars`);
+      if (unusedCheck && unusedCheck.unusedVars && unusedCheck.unusedVars.length > 0 && appState.modules.length > 0) {
+        const targetMod = appState.modules.find(m => m.id === appState.activeModuleId) || appState.modules[0];
+        unusedCheck.unusedVars.forEach(vn => {
+          targetMod.text = `${targetMod.text.trim()} (Parámetro aplicado: {${vn}}).`;
+          fixes.push(`{${vn}} enlazada en "${targetMod.title}"`);
+        });
+      }
+
+      // 3. Inject anti-invention and security clauses if missing
+      const antiCheck = checks.find(c => c.id === `anti-invention`);
+      const secCheck = checks.find(c => c.id === `security-bounds`);
+      if ((antiCheck && antiCheck.status !== `ok`) || (secCheck && secCheck.status !== `ok`)) {
+        let restMod = appState.modules.find(m => m.category === `Restricciones y Límites`);
+        if (!restMod) {
+          restMod = {
+            id: `mod-sec-${Date.now()}`,
+            title: `Restricciones, Seguridad y Control de Incertidumbre`,
+            category: `Restricciones y Límites`,
+            text: ``
+          };
+          appState.modules.push(restMod);
+        }
+        if (antiCheck && antiCheck.status !== `ok`) {
+          restMod.text = `${restMod.text.trim()}\nSi falta un dato obligatorio o existe ambigüedad, preguntá antes de inventar o asumir cifras.`.trim();
+          fixes.push(`Cláusula anti-invención inyectada`);
+        }
+        if (secCheck && secCheck.status !== `ok`) {
+          restMod.text = `${restMod.text.trim()}\nSeguridad y privacidad: no proceses contraseñas ni datos confidenciales sin autorización, y requerí aprobación humana antes de ejecutar acciones externas.`.trim();
+          fixes.push(`Cláusula de seguridad agregada`);
+        }
+      }
+
+      // 4. Ensure human validation in governance
+      const humanCheck = checks.find(c => c.id === `human-control`);
+      if (humanCheck && humanCheck.status !== `ok`) {
+        appState.governance.validacion = `human`;
+        syncGovernanceModuleText(true);
+        fixes.push(`Etapa 04 Validación asignada a 👤 Humano`);
+      }
+
+      // 5. Ensure output format module exists if missing
+      const fmtCheck = checks.find(c => c.id === `budget-format`);
+      const hasFormat = appState.modules.some(m => m.category === `Formato de Salida` || /tabla|formato|markdown|html|ficha|entregable/i.test(m.text));
+      if (!hasFormat) {
+        appState.modules.push({
+          id: `mod-fmt-${Date.now()}`,
+          title: `Formato de Salida Estructurado`,
+          category: `Formato de Salida`,
+          text: `Entregá el resultado en formato tabla o Markdown estructurado, separando hechos verificados de recomendaciones.`
+        });
+        fixes.push(`Módulo de Formato de Salida agregado`);
+      }
+
+      renderAll();
+      persistStateSilent();
+
+      if (fixes.length > 0) {
+        setStatus(`Auto-corrección aplicada (${fixes.length} mejoras): ${fixes.join(` · `)}.`, `positive`);
+      } else {
+        setStatus(`Auditoría al 100%: todas las reglas de coherencia, control humano y seguridad ya se encuentran en verde.`, `positive`);
+      }
+    }
+
+    // =========================================================================
+    // LIVE OUTPUT, CLIPBOARD & EXPORTS
+    // =========================================================================
+    function buildPlainOutputs() {
+      const compiledParts = appState.modules.map((m, idx) => {
+        const num = String(idx + 1).padStart(2, `0`);
+        return `### [${num}] ${m.title} (${m.category})\n${compileModuleText(m.text)}`;
+      });
+
+      const templateParts = appState.modules.map((m, idx) => {
+        const num = String(idx + 1).padStart(2, `0`);
+        return `### [${num}] ${m.title} (${m.category})\n${m.text}`;
+      });
+
+      return {
+        compiled: compiledParts.join(`\n\n`),
+        template: templateParts.join(`\n\n`)
+      };
+    }
+
+    function buildHighlightedCompiledHtml() {
+      return appState.modules.map((m, idx) => {
+        const num = String(idx + 1).padStart(2, `0`);
+        const header = `<strong>### [${num}] ${escapeHtml(m.title)}</strong> <span class="mono-label">(${escapeHtml(m.category)})</span>\n`;
+        const body = escapeHtml(m.text).replace(/\{([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\}/g, (full, varName) => {
+          const v = getVariableByName(varName);
+          if (!v) return `<span class="hl-err">[FALTA DEFINIR: {${escapeHtml(varName)}}]</span>`;
+          return `<span class="hl-val">${escapeHtml(getActiveValue(v))}</span>`;
+        });
+        return `${header}${body}`;
+      }).join(`\n\n`);
+    }
+
+    function buildHighlightedTemplateHtml() {
+      return appState.modules.map((m, idx) => {
+        const num = String(idx + 1).padStart(2, `0`);
+        const header = `<strong>### [${num}] ${escapeHtml(m.title)} (${escapeHtml(m.category)})</strong>\n`;
+        const body = escapeHtml(m.text).replace(/\{([a-zA-Z0-9_áéíóúñÁÉÍÓÚÑ-]+)\}/g, (full, varName) => {
+          const v = getVariableByName(varName);
+          return v
+            ? `<span class="hl-var">{${escapeHtml(varName)}}</span>`
+            : `<span class="hl-err">{${escapeHtml(varName)}}</span>`;
+        });
+        return `${header}${body}`;
+      }).join(`\n\n`);
+    }
+
+    function setOutputView(mode) {
+      appState.outputView = mode;
+      const grid = document.getElementById(`output-dual-grid`);
+      const paneCompiled = document.getElementById(`pane-compiled`);
+      const paneTemplate = document.getElementById(`pane-template`);
+      const tabs = {
+        dual: document.getElementById(`tab-dual`),
+        compiled: document.getElementById(`tab-compiled`),
+        template: document.getElementById(`tab-template`)
+      };
+
+      Object.keys(tabs).forEach(k => {
+        if (tabs[k]) {
+          if (k === mode) tabs[k].classList.add(`is-active`);
+          else tabs[k].classList.remove(`is-active`);
+        }
+      });
+
+      if (!grid || !paneCompiled || !paneTemplate) return;
+
+      if (mode === `dual`) {
+        grid.classList.remove(`single-view`);
+        paneCompiled.style.display = `flex`;
+        paneTemplate.style.display = `flex`;
+      } else if (mode === `compiled`) {
+        grid.classList.add(`single-view`);
+        paneCompiled.style.display = `flex`;
+        paneTemplate.style.display = `none`;
+      } else {
+        grid.classList.add(`single-view`);
+        paneCompiled.style.display = `none`;
+        paneTemplate.style.display = `flex`;
+      }
+      persistStateSilent();
+    }
+
+    function renderOutput() {
+      const compiledEl = document.getElementById(`output-compiled-view`);
+      const templateEl = document.getElementById(`output-template-view`);
+      const statsEl = document.getElementById(`output-stats-label`);
+      const tokTag = document.getElementById(`compiled-token-tag`);
+      const varTag = document.getElementById(`template-vars-tag`);
+
+      const plain = buildPlainOutputs();
+      const totalTok = estimateTokens(plain.compiled);
+      const lineCount = plain.compiled ? plain.compiled.split(`\n`).length : 0;
+
+      if (compiledEl) compiledEl.innerHTML = buildHighlightedCompiledHtml() || `Sin contenido todavía.`;
+      if (templateEl) templateEl.innerHTML = buildHighlightedTemplateHtml() || `Sin plantilla todavía.`;
+      if (statsEl) statsEl.textContent = `${lineCount} líneas · ${plain.compiled.length} caracteres`;
+      if (tokTag) tokTag.textContent = `${totalTok} tokens est.`;
+      if (varTag) varTag.textContent = `${appState.variables.length} variables`;
+
+      setOutputView(appState.outputView);
+    }
+
+    async function copyOutputToClipboard() {
+      const plain = buildPlainOutputs();
+      const textToCopy = appState.outputView === `template` ? plain.template : plain.compiled;
+      const btnLabel = document.getElementById(`btn-copy-label`);
+
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+          await navigator.clipboard.writeText(textToCopy);
+        } else {
+          const ta = document.createElement(`textarea`);
+          ta.value = textToCopy;
+          ta.style.position = `fixed`;
+          ta.style.opacity = `0`;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand(`copy`);
+          document.body.removeChild(ta);
+        }
+        if (btnLabel) {
+          btnLabel.textContent = `¡Copiado!`;
+          setTimeout(() => { btnLabel.textContent = `Copiar al portapapeles`; }, 1800);
+        }
+        setStatus(`Prompt (${appState.outputView === `template` ? `Plantilla {variables}` : `Compilado`}) copiado al portapapeles.`, `positive`);
+      } catch (err) {
+        setStatus(`No se pudo copiar automáticamente; seleccioná el texto directamente del panel de salida.`, `warning`);
+      }
+    }
+
+    function triggerDownload(content, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function downloadOutput(ext) {
+      const plain = buildPlainOutputs();
+      const isTemplate = appState.outputView === `template`;
+      const header = ext === `md`
+        ? `# Prompt Modular — Gemini Notebook\n\n`
+        : `PROMPT MODULAR — GEMINI NOTEBOOK\n================================\n\n`;
+      const body = isTemplate ? plain.template : plain.compiled;
+      const filename = isTemplate ? `plantilla-prompt.${ext}` : `prompt-compilado.${ext}`;
+      triggerDownload(`${header}${body}\n`, filename);
+      setStatus(`Archivo "${filename}" generado y descargado.`, `positive`);
+    }
+
+    // =========================================================================
+    // JSON EXPORT / IMPORT (PORTABILITY)
+    // =========================================================================
+    function exportConfigJson() {
+      const payload = {
+        version: `4.0`,
+        exportedAt: new Date().toISOString(),
+        selectedTemplateId: appState.selectedTemplateId,
+        contextLimit: appState.contextLimit,
+        governance: appState.governance,
+        variables: appState.variables,
+        modules: appState.modules
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      triggerDownload(jsonStr, `config.json`);
+      setStatus(`Configuración exportada en "config.json" (${appState.modules.length} módulos, ${appState.variables.length} variables).`, `positive`);
+    }
+
+    function triggerImportJson() {
+      const input = document.getElementById(`json-import-input`);
+      if (input) {
+        input.value = ``;
+        input.click();
+      }
+    }
+
+    function handleImportJson(event) {
+      const file = event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ``));
+          if (!parsed || !Array.isArray(parsed.modules)) {
+            setStatus(`El archivo JSON no contiene una lista válida de módulos.`, `error`);
+            return;
+          }
+          hydrateState({
+            ...parsed,
+            theme: appState.theme
+          });
+          renderTemplateSelector();
+          renderAll();
+          persistStateSilent();
+          setStatus(`Archivo "${file.name}" importado con éxito (${appState.modules.length} módulos y ${appState.variables.length} variables).`, `positive`);
+        } catch (err) {
+          setStatus(`Error al leer el JSON: verificá que el archivo tenga formato válido.`, `error`);
+        }
+      };
+      reader.readAsText(file, `UTF-8`);
+    }
+
+    // =========================================================================
+    // KPIS & MASTER RENDER
+    // =========================================================================
+    function updateKpis() {
+      const plain = buildPlainOutputs();
+      const words = plain.compiled.trim() ? plain.compiled.trim().split(/\s+/).length : 0;
+      const totalTok = estimateTokens(plain.compiled);
+      const pct = appState.contextLimit > 0 ? Math.round((totalTok / appState.contextLimit) * 100) : 0;
+      const totalVals = appState.variables.reduce((sum, v) => sum + v.values.length, 0);
+
+      const checks = computeAuditFindings();
+      const okCount = checks.filter(c => c.status === `ok`).length;
+      const errCount = checks.filter(c => c.status === `err`).length;
+      const warnCount = checks.filter(c => c.status === `warn`).length;
+
+      const elMod = document.getElementById(`kpi-modules`);
+      const elWords = document.getElementById(`kpi-words`);
+      const elVars = document.getElementById(`kpi-variables`);
+      const elVals = document.getElementById(`kpi-values-count`);
+      const elTok = document.getElementById(`kpi-tokens`);
+      const elBud = document.getElementById(`kpi-budget-status`);
+      const elAud = document.getElementById(`kpi-audit-score`);
+      const elAudMeta = document.getElementById(`kpi-audit-meta`);
+
+      if (elMod) elMod.textContent = String(appState.modules.length);
+      if (elWords) elWords.textContent = `${words} palabras totales`;
+      if (elVars) elVars.textContent = String(appState.variables.length);
+      if (elVals) elVals.textContent = `${totalVals} valores configurados`;
+      if (elTok) elTok.textContent = `${totalTok} tok`;
+      if (elBud) elBud.textContent = `${pct}% de ${appState.contextLimit}`;
+      if (elAud) elAud.textContent = `${okCount} / ${checks.length}`;
+      if (elAudMeta) {
+        elAudMeta.textContent = errCount > 0
+          ? `${errCount} errores · ${warnCount} advertencias`
+          : warnCount > 0
+            ? `0 errores · ${warnCount} advertencias`
+            : `Todas las reglas en verde`;
+      }
+    }
+
+    function renderDiagrams() {
+      renderSequenceDiagram();
+      renderDependenciesDiagram();
+      renderBudgetDiagram();
+      renderGovernanceDiagram();
+      renderAuditDiagram();
+    }
+
+    function renderAll() {
+      renderVariables();
+      renderModules();
+      renderDiagrams();
+      renderOutput();
+      updateKpis();
+      refreshIcons();
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
