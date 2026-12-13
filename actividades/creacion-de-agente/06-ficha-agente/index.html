@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="briefing">
+<title>Constructor de Ficha de Agente y Diseñador de Flujos con IA · WebinarIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces: warm stone-white paper */
+  --background: #faf9f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1efe8;
+  --surface-container-high: #e6e2d6;
+  --surface-tag: #f5e6c4;
+
+  /* Ink */
+  --on-surface: #17181a;
+  --on-surface-variant: #56585c;
+
+  /* Rules */
+  --outline: #17181a;
+  --outline-variant: #dedad0;
+  --outline-button: #c8c4b8;
+
+  /* Accents */
+  --primary: #17181a;
+  --on-primary: #faf9f5;
+  --primary-container: #f2b705;
+  --on-primary-container: #17181a;
+  --secondary: #1f4e5f;
+  --on-secondary: #ffffff;
+  --secondary-soft: #e6eff2;
+  --tertiary: #785008;
+  --error: #b42318;
+  --on-error: #ffffff;
+  --error-soft: #fdecea;
+
+  /* Semantic */
+  --positive: #2b6e52;
+  --positive-soft: #e6f2ec;
+  --warning: #785008;
+  --focus: #1f4e5f;
+
+  /* Data series */
+  --data-1: #1f4e5f;
+  --data-2: #d99000;
+  --data-3: #2b6e52;
+  --data-4: #b84a39;
+  --data-context: #c4bfb2;
+
+  /* Fonts with robust offline fallbacks */
+  --font-headline: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 0.25rem;
+  --badge-radius: 2px;
+
+  /* Style effects */
+  --section-rule: 1.5px solid var(--outline);
+  --card-border: 1px solid var(--outline-variant);
+  --heading-tracking: -0.02em;
+  --label-tracking: 0.08em;
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+/* Dossier Header */
+.dossier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.dossier-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.dossier-pill {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--badge-radius);
+}
+.dossier-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.header-brand-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.logo-frame {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  background: var(--surface-container-low);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+}
+.logo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--rounded);
+  display: block;
+}
+.logo-svg-fallback {
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--display-size);
+  letter-spacing: var(--heading-tracking);
+  line-height: 1.1;
+  margin: 0;
+  color: var(--on-surface);
+}
+.standfirst {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--subhead-size);
+  color: var(--secondary);
+  margin: var(--space-xs) 0 0 0;
+  max-width: 72ch;
+}
+
+/* Top Workbench Bar: Mode Tabs + Presets */
+.control-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  border-bottom: var(--card-border);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+.mode-tab {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  background: transparent;
+  color: var(--on-surface-variant);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.mode-tab:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.mode-tab.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.mode-tab .tab-index {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.preset-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  margin-right: var(--space-xs);
+}
+.preset-btn {
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--outline-button);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.preset-btn:hover {
+  background: var(--surface-container-high);
+  border-color: var(--outline);
+}
+.preset-btn.is-selected {
+  background: var(--secondary-soft);
+  border-color: var(--secondary);
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* Main Asymmetric Workspace Grid */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* Dossier Cards */
+.figure-card {
+  background: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--card-border);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.section-head-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.index-num {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--secondary);
+  background: var(--secondary-soft);
+  padding: 0.125rem 0.4rem;
+  border-radius: var(--badge-radius);
+}
+.section-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+.section-tag {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tertiary);
+  background: var(--surface-tag);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--badge-radius);
+}
+
+/* Form Elements */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.field-full {
+  grid-column: 1 / -1;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+  line-height: 1.4;
+}
+.text-input, .select-input, .textarea-input {
+  width: 100%;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-button);
+  border-radius: var(--rounded);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.text-input, .select-input {
+  min-height: 44px;
+}
+.select-input {
+  padding-right: 2rem;
+}
+.textarea-input {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.text-input:hover, .select-input:hover, .textarea-input:hover {
+  border-color: var(--outline);
+}
+.text-input:focus, .select-input:focus, .textarea-input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px var(--secondary-soft);
+  outline: none;
+}
+
+/* Contextual Help Callout */
+.aside-box {
+  background: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-sm) var(--space-md);
+  margin-top: var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+}
+.aside-box strong {
+  color: var(--on-surface);
+}
+
+/* Checkboxes & Toggle Chips */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  background: var(--background);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.check-card:hover {
+  background: var(--surface-container);
+}
+.check-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--secondary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.check-card-text {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+/* Dynamic Task Steps List */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.step-num-badge {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--secondary);
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--badge-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--outline-button);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.icon-btn:hover {
+  background: var(--error-soft);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* Buttons */
+.btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--rounded);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  border: 1px solid transparent;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover {
+  background: var(--secondary);
+}
+.btn-secondary {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  border-color: var(--outline-button);
+}
+.btn-secondary:hover {
+  background: var(--surface-container);
+  border-color: var(--outline);
+}
+.btn-accent {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-color: var(--outline);
+}
+.btn-accent:hover {
+  background: var(--surface-tag);
+}
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--error);
+  border-color: var(--outline-variant);
+}
+.btn-danger-ghost:hover {
+  background: var(--error-soft);
+  border-color: var(--error);
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* Mode 2: Workflow Designer Specifics */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.level-card {
+  text-align: left;
+  padding: var(--space-md);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  background: var(--background);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.level-card:hover {
+  border-color: var(--outline);
+  background: var(--surface-container);
+}
+.level-card.is-active {
+  border-color: var(--secondary);
+  box-shadow: inset 0 0 0 1px var(--secondary);
+  background: var(--secondary-soft);
+}
+.level-card-tag {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.level-card-title {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+}
+.level-card-desc {
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+  line-height: 1.35;
+}
+
+/* Interactive 5-Stage Pipeline Diagram */
+.pipeline-diagram {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin: var(--space-md) 0;
+}
+.pipe-node {
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  padding: var(--space-sm);
+  background: var(--background);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: relative;
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.pipe-node:hover {
+  border-color: var(--secondary);
+}
+.pipe-node.is-selected {
+  border-color: var(--secondary);
+  background: var(--secondary-soft);
+  box-shadow: inset 0 0 0 1px var(--secondary);
+}
+.pipe-node.is-human {
+  border-top: 3px solid var(--positive);
+}
+.pipe-step-code {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.pipe-node-title {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--on-surface);
+}
+.pipe-node-summary {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+/* Evaluator Grid */
+.eval-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.recommendation-banner {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--secondary);
+  background: var(--secondary-soft);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Folder Tree & Context Hygiene */
+.folder-tree {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  background: var(--surface-container);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  line-height: 1.65;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--on-surface);
+}
+
+/* Right Column: Live Output & Export Hub */
+.output-panel {
+  position: sticky;
+  top: var(--space-md);
+}
+
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.metric-tile {
+  background: var(--surface-container);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+.metric-label {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+}
+.metric-value {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+  margin-top: 0.1rem;
+}
+.metric-value.is-good { color: var(--positive); }
+.metric-value.is-warn { color: var(--tertiary); }
+
+.format-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+.format-tab {
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--rounded);
+  background: transparent;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+.format-tab:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.format-tab.is-active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.preview-box {
+  background: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 440px;
+  overflow-y: auto;
+  color: var(--on-surface);
+  margin-bottom: var(--space-md);
+}
+
+.export-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.export-status {
+  min-height: 2.25rem;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+}
+.export-status.is-success {
+  background: var(--positive-soft);
+  color: var(--positive);
+  font-weight: 600;
+}
+.export-status.is-error {
+  background: var(--error-soft);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--card-border);
+}
+
+/* Footer */
+.page-footer {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: var(--section-rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Visibility Helpers */
+.is-hidden { display: none !important; }
+
+/* Print Sheet (hidden on screen, shown on @media print) */
+.print-dossier {
+  display: none;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 980px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .output-panel {
+    position: static;
+  }
+  .pipeline-diagram {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: var(--space-md);
+  }
+  .field-grid,
+  .eval-row,
+  .export-actions,
+  .metrics-strip {
+    grid-template-columns: 1fr;
+  }
+  .header-brand-row {
+    flex-direction: column;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Optimized Print / PDF Styles */
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4 portrait;
+  }
+  body {
+    background: var(--surface-container-low) !important;
+    color: var(--on-surface) !important;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-dossier {
+    display: block !important;
+  }
+  .print-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--outline);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .print-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .print-title {
+    font-family: var(--font-headline);
+    font-size: 18pt;
+    font-weight: 700;
+    margin: 0;
+  }
+  .print-subtitle {
+    font-family: var(--font-body);
+    font-size: 10pt;
+    color: var(--secondary);
+    margin: 2px 0 0 0;
+    font-weight: 600;
+  }
+  .print-meta {
+    font-family: var(--font-label);
+    font-size: 8.5pt;
+    text-align: right;
+    color: var(--on-surface-variant);
+  }
+  .print-section {
+    border: 1px solid var(--outline-variant);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .print-section h2 {
+    font-family: var(--font-headline);
+    font-size: 12pt;
+    margin: 0 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--secondary);
+  }
+  .print-kv {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 4px 12px;
+    font-size: 9.5pt;
+  }
+  .print-k {
+    font-weight: 700;
+    color: var(--on-surface);
+  }
+  .print-v {
+    color: var(--on-surface);
+    white-space: pre-wrap;
+  }
+  .print-pre {
+    font-family: var(--font-label);
+    font-size: 8.5pt;
+    background: var(--surface-container);
+    padding: 8px 10px;
+    border: 1px solid var(--outline-variant);
+    white-space: pre-wrap;
+    margin: 6px 0 0 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="page-shell">
+  <!-- HEADER (visible on screen) -->
+  <header class="no-print">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">WebinarIA · Creación de Agentes</span>
+        <span class="dossier-meta">Especificación sin código · Automatización supervisada</span>
+      </div>
+      <span class="dossier-meta" id="header-status-chip">100% Autónomo · Local y Web</span>
+    </div>
+
+    <div class="header-brand-row">
+      <div class="logo-frame" title="Emblema WebinarIA / AG">
+        <img id="logo-ag-img" src="assets/images/logoAG.jpeg" alt="Logo WebinarIA AG" onerror="handleLogoFallback(this)">
+        <svg id="logo-ag-svg" class="logo-svg-fallback" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>
+          <path d="M14 44L26 18H31L43 44H37.5L35 38H22L19.5 44H14ZM23.8 33.5H33.2L28.5 23.2L23.8 33.5Z" fill="var(--primary)"/>
+          <circle cx="47" cy="22" r="5" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M40 44C40 38.5 43.5 35 48 35C51.5 35 53.5 36.8 54 39.5H49.8C49.4 38.4 48.7 37.9 47.7 37.9C45.8 37.9 44.6 39.6 44.6 42.3C44.6 45 45.8 46.7 47.8 46.7C49.5 46.7 50.5 45.7 50.7 44.2H47.6V41.5H54.5V44.3C54.5 47.9 51.8 50 47.7 50C42.9 50 40 47.7 40 44Z" fill="var(--secondary)"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="title">Constructor de la Ficha de un Agente y Diseñador de Flujos con IA</h1>
+        <p class="standfirst">Transformá una necesidad repetitiva en una especificación clara, un flujo verificable y plantillas listas para usar — sin saber programar.</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher & Presets -->
+    <nav class="control-ribbon" aria-label="Modos y ejemplos preconfigurados">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab is-active" id="tab-btn-agent" role="tab" aria-selected="true" onclick="switchMode('agent')">
+          <span class="tab-index">01</span>
+          <span>Constructor de Ficha de Agente</span>
+        </button>
+        <button type="button" class="mode-tab" id="tab-btn-workflow" role="tab" aria-selected="false" onclick="switchMode('workflow')">
+          <span class="tab-index">02</span>
+          <span>Diseñador de Flujos de Trabajo</span>
+        </button>
+      </div>
+
+      <div class="preset-group">
+        <span class="preset-label">Ejemplos:</span>
+        <button type="button" class="preset-btn" id="preset-btn-web" onclick="loadPreset('web')">Monitor Web</button>
+        <button type="button" class="preset-btn" id="preset-btn-reformas" onclick="loadPreset('reformas')">Presupuestos</button>
+        <button type="button" class="preset-btn" id="preset-btn-solicitudes" onclick="loadPreset('solicitudes')">Solicitudes</button>
+        <button type="button" class="preset-btn" id="preset-btn-handover" onclick="loadPreset('handover')">Traspaso</button>
+        <button type="button" class="preset-btn" id="preset-btn-blank" onclick="loadPreset('blank')">En blanco</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace-grid no-print">
+    <!-- LEFT COLUMN: Interactive Builders -->
+    <div class="panel-stack">
+
+      <!-- WORKBENCH 1: AGENT SPECIFICATION BUILDER -->
+      <section id="panel-agent" class="panel-stack" aria-label="Constructor de la ficha del agente">
+
+        <!-- 01. Identidad y Propósito -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">01</span>
+              <h2 class="section-title">Identidad y propósito del agente</h2>
+            </div>
+            <span class="section-tag">Definición base</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="agent-name">Nombre del agente</label>
+              <input type="text" id="agent-name" class="text-input" placeholder="Ej. monitor-precios-proveedores" oninput="updateField('agentName', this.value)">
+              <p class="field-hint">Usá un nombre breve y descriptivo (en minúsculas y con guiones si lo usarás como Skill).</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="agent-env">Entorno o plataforma prevista</label>
+              <select id="agent-env" class="select-input" onchange="updateField('environment', this.value)">
+                <option value="ChatGPT / ChatGPT Work">ChatGPT / ChatGPT Work</option>
+                <option value="Claude / Cowork">Claude / Cowork</option>
+                <option value="Gemini (Skills)">Gemini (Skills)</option>
+                <option value="Carpeta local multi-IA (agents.md)">Carpeta local multi-IA (agents.md)</option>
+                <option value="Extractor / Automatizador sin código">Extractor / Automatizador sin código</option>
+              </select>
+              <p class="field-hint">El método es portátil: la lógica sirve en cualquiera de estas herramientas.</p>
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-problem">¿Qué necesidad o problema querés resolver?</label>
+              <textarea id="agent-problem" class="textarea-input" placeholder="Ej. Cada semana reviso manualmente tres sitios de proveedores y copio precios a una planilla." oninput="updateField('problem', this.value)"></textarea>
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-goal">Objetivo concreto del agente (para qué se necesita)</label>
+              <textarea id="agent-goal" class="textarea-input" placeholder="Ej. Recopilar precios actualizados, detectar variaciones mayores al 5% y preparar una tabla lista para revisar." oninput="updateField('goal', this.value)"></textarea>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02. Fuentes de información y datos a obtener -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">02</span>
+              <h2 class="section-title">Fuentes de información y datos a obtener</h2>
+            </div>
+            <span class="section-tag">Entradas</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group field-full">
+              <label class="field-label">¿Con qué tipos de fuentes trabaja?</label>
+              <div class="chip-grid" id="sources-checkbox-grid">
+                <label class="check-card"><input type="checkbox" value="Página web o catálogo público" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Página web o catálogo público</span></label>
+                <label class="check-card"><input type="checkbox" value="Documentos PDF o texto" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Documentos PDF o texto</span></label>
+                <label class="check-card"><input type="checkbox" value="Planillas (Excel / Sheets)" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Planillas (Excel / Sheets)</span></label>
+                <label class="check-card"><input type="checkbox" value="Carpeta de contexto local" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Carpeta de contexto local</span></label>
+                <label class="check-card"><input type="checkbox" value="Formularios o consultas entrantes" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Formularios o consultas</span></label>
+                <label class="check-card"><input type="checkbox" value="Historial de chats / notas" onchange="toggleArrayItem('sources', this.value, this.checked)"><span class="check-card-text">Historial de chats o notas</span></label>
+              </div>
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-source-detail">Detalle de fuentes concretas (archivos, portales o carpetas)</label>
+              <input type="text" id="agent-source-detail" class="text-input" placeholder="Ej. Carpeta contexto/tarifas.xlsx, catálogo de proveedores, notas del cliente" oninput="updateField('sourceDetail', this.value)">
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-data">¿Qué datos específicos debe obtener o extraer?</label>
+              <textarea id="agent-data" class="textarea-input" placeholder="Ej. Nombre del producto, código, precio vigente, fecha de actualización, disponibilidad y enlace." oninput="updateField('dataToExtract', this.value)"></textarea>
+              <div class="aside-box">
+                <strong>Ayuda contextual:</strong> Una <em>fuente</em> indica de dónde obtiene información el agente (un portal, un PDF, una planilla). Los <em>datos</em> indican qué campos concretos necesita recuperar de esa fuente.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03. Tareas paso a paso, frecuencia y resultado -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">03</span>
+              <h2 class="section-title">Procedimiento, frecuencia y entregable</h2>
+            </div>
+            <span class="section-tag">Ejecución</span>
+          </div>
+
+          <div class="field-group" style="margin-bottom: var(--space-md);">
+            <label class="field-label">Pasos específicos que debe realizar (como una receta)</label>
+            <div class="steps-list" id="agent-steps-container"></div>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addAgentStep()">+ Agregar paso al procedimiento</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="agent-frequency">Frecuencia de ejecución</label>
+              <select id="agent-frequency" class="select-input" onchange="updateField('frequency', this.value)">
+                <option value="Bajo demanda (cuando el usuario lo solicita)">Bajo demanda (manual)</option>
+                <option value="Al ocurrir un evento (nuevo formulario o archivo)">Por evento (nuevo formulario o archivo)</option>
+                <option value="Diaria (en horario fijo)">Diaria (horario fijo)</option>
+                <option value="Semanal (ej. todos los lunes)">Semanal (ej. cada lunes)</option>
+                <option value="Mensual (cierre o seguimiento)">Mensual (cierre o seguimiento)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="agent-output">Formato del resultado que entrega</label>
+              <select id="agent-output" class="select-input" onchange="updateField('outputFormat', this.value)">
+                <option value="Tabla comparativa estructurada (CSV / Excel)">Tabla estructurada (CSV / Excel)</option>
+                <option value="Informe breve en Markdown / HTML con conclusiones">Informe breve (Markdown / HTML)</option>
+                <option value="Borrador de comunicación / correo listo para revisar">Borrador de correo o respuesta</option>
+                <option value="Ficha de continuidad / estado de proyecto">Ficha de continuidad de proyecto</option>
+                <option value="Paquete de presupuesto o propuesta completa">Propuesta o presupuesto completo</option>
+              </select>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04. Restricciones, límites y verificación humana -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">04</span>
+              <h2 class="section-title">Restricciones, seguridad y control humano</h2>
+            </div>
+            <span class="section-tag">Supervisión</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group field-full">
+              <label class="field-label">Reglas obligatorias de seguridad y calidad</label>
+              <div class="chip-grid" id="constraints-checkbox-grid">
+                <label class="check-card"><input type="checkbox" value="Si falta un dato o hay ambigüedad, preguntar antes de inventar" onchange="toggleArrayItem('constraints', this.value, this.checked)"><span class="check-card-text">Preguntar si falta un dato; jamás inventar cifras</span></label>
+                <label class="check-card"><input type="checkbox" value="No enviar mensajes, borrar datos ni modificar registros críticos sin aprobación humana" onchange="toggleArrayItem('constraints', this.value, this.checked)"><span class="check-card-text">Exigir aprobación antes de enviar, borrar o pagar</span></label>
+                <label class="check-card"><input type="checkbox" value="No procesar contraseñas, claves bancarias ni datos confidenciales sin autorización" onchange="toggleArrayItem('constraints', this.value, this.checked)"><span class="check-card-text">Proteger contraseñas y datos sensibles</span></label>
+                <label class="check-card"><input type="checkbox" value="Registrar cada corrección y criterio aprendido en la carpeta memoria/" onchange="toggleArrayItem('constraints', this.value, this.checked)"><span class="check-card-text">Anotar criterios aprendidos en memoria/</span></label>
+              </div>
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-extra-limits">Límites adicionales o exclusiones explícitas</label>
+              <textarea id="agent-extra-limits" class="textarea-input" placeholder="Ej. No prometer fechas de entrega ni aplicar descuentos sin validación comercial." oninput="updateField('extraLimits', this.value)"></textarea>
+            </div>
+
+            <div class="field-group field-full">
+              <label class="field-label" for="agent-human-check">¿Qué debe verificar una persona antes de aprobar el resultado?</label>
+              <input type="text" id="agent-human-check" class="text-input" placeholder="Ej. Confirmar totales, vigencia de fuentes y destinatario final antes de enviar." oninput="updateField('humanCheck', this.value)">
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- WORKBENCH 2: AI WORKFLOW DESIGNER -->
+      <section id="panel-workflow" class="panel-stack is-hidden" aria-label="Diseñador de flujos de trabajo con IA">
+
+        <!-- 01. Evaluador: Nivel de solución -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">01</span>
+              <h2 class="section-title">Nivel de solución y evaluador Prompt vs. Agente</h2>
+            </div>
+            <span class="section-tag">Diagnóstico</span>
+          </div>
+
+          <p class="field-hint" style="margin-bottom: var(--space-md);">Elegí siempre la alternativa más simple que resuelva la necesidad con seguridad. Respondé estos tres criterios para validar el enfoque:</p>
+
+          <div class="eval-row">
+            <div class="field-group">
+              <label class="field-label" for="eval-repeat">¿Con qué frecuencia ocurre?</label>
+              <select id="eval-repeat" class="select-input" onchange="updateEval('repeat', this.value)">
+                <option value="once">Una vez o muy esporádica</option>
+                <option value="weekly">Todas las semanas</option>
+                <option value="daily">Todos los días o por evento</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="eval-steps">¿Cuántos pasos o herramientas usa?</label>
+              <select id="eval-steps" class="select-input" onchange="updateEval('steps', this.value)">
+                <option value="single">1 paso en un chat</option>
+                <option value="procedure">Varios pasos con reglas fijas</option>
+                <option value="multiapp">Conecta apps, archivos o web</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="eval-autonomy">¿Cómo se inicia el proceso?</label>
+              <select id="eval-autonomy" class="select-input" onchange="updateEval('autonomy', this.value)">
+                <option value="manual">Conversación manual</option>
+                <option value="template">Invocando un procedimiento</option>
+                <option value="trigger">Disparador externo o programado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="recommendation-banner" id="eval-recommendation-box">
+            <div>
+              <strong>Recomendación sugerida:</strong> <span id="eval-recommendation-text">Agente operativo supervisado</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="applyRecommendedLevel()">Aplicar nivel recomendado</button>
+          </div>
+
+          <div class="field-group" style="margin-top: var(--space-md);">
+            <label class="field-label">Nivel seleccionado para este flujo</label>
+            <div class="level-grid" id="workflow-level-grid">
+              <button type="button" class="level-card" data-level="Asistencia puntual (Prompt)" onclick="selectWorkflowLevel(this.dataset.level)">
+                <span class="level-card-tag">Nivel 1</span>
+                <span class="level-card-title">Asistencia puntual</span>
+                <span class="level-card-desc">Un prompt claro para consultar, redactar o resumir bajo demanda.</span>
+              </button>
+              <button type="button" class="level-card" data-level="Estandarización (Skill)" onclick="selectWorkflowLevel(this.dataset.level)">
+                <span class="level-card-tag">Nivel 2</span>
+                <span class="level-card-title">Estandarización (Skill)</span>
+                <span class="level-card-desc">Procedimiento reutilizable (SKILL.md) con criterios fijos.</span>
+              </button>
+              <button type="button" class="level-card" data-level="Automatización conectada" onclick="selectWorkflowLevel(this.dataset.level)">
+                <span class="level-card-tag">Nivel 3</span>
+                <span class="level-card-title">Automatización</span>
+                <span class="level-card-desc">Disparador + flujo entre apps (Make, Zapier, n8n, Power Automate).</span>
+              </button>
+              <button type="button" class="level-card" data-level="Agente operativo supervisado" onclick="selectWorkflowLevel(this.dataset.level)">
+                <span class="level-card-tag">Nivel 4</span>
+                <span class="level-card-title">Agente operativo</span>
+                <span class="level-card-desc">Planifica varios pasos, usa herramientas y rinde control humano.</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02. Flujo Visual de 5 Etapas -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">02</span>
+              <h2 class="section-title">Arquitectura del flujo en 5 etapas</h2>
+            </div>
+            <span class="section-tag">Flujo operativo</span>
+          </div>
+
+          <p class="field-hint">Hacé clic en cualquiera de las 5 etapas del diagrama para editar su detalle abajo:</p>
+
+          <div class="pipeline-diagram" id="pipeline-diagram">
+            <button type="button" class="pipe-node is-selected" data-stage="trigger" onclick="selectStage('trigger')">
+              <span class="pipe-step-code">01 · Disparador</span>
+              <span class="pipe-node-title">Qué inicia el flujo</span>
+              <span class="pipe-node-summary" id="node-summary-trigger">—</span>
+            </button>
+            <button type="button" class="pipe-node" data-stage="input" onclick="selectStage('input')">
+              <span class="pipe-step-code">02 · Entrada</span>
+              <span class="pipe-node-title">Datos recibidos</span>
+              <span class="pipe-node-summary" id="node-summary-input">—</span>
+            </button>
+            <button type="button" class="pipe-node" data-stage="process" onclick="selectStage('process')">
+              <span class="pipe-step-code">03 · Reglas / IA</span>
+              <span class="pipe-node-title">Procesamiento</span>
+              <span class="pipe-node-summary" id="node-summary-process">—</span>
+            </button>
+            <button type="button" class="pipe-node" data-stage="action" onclick="selectStage('action')">
+              <span class="pipe-step-code">04 · Acción</span>
+              <span class="pipe-node-title">Entregable generado</span>
+              <span class="pipe-node-summary" id="node-summary-action">—</span>
+            </button>
+            <button type="button" class="pipe-node is-human" data-stage="verify" onclick="selectStage('verify')">
+              <span class="pipe-step-code">05 · Control</span>
+              <span class="pipe-node-title">Verificación humana</span>
+              <span class="pipe-node-summary" id="node-summary-verify">—</span>
+            </button>
+          </div>
+
+          <div class="field-grid" id="stage-editor-box">
+            <div class="field-group field-full">
+              <label class="field-label" for="stage-editor-input" id="stage-editor-label">Detalle de etapa: 01 · Disparador</label>
+              <textarea id="stage-editor-input" class="textarea-input" oninput="updateCurrentStageText(this.value)"></textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="workflow-connector">Herramienta o conector sugerido</label>
+              <select id="workflow-connector" class="select-input" onchange="updateField('connector', this.value)">
+                <option value="ChatGPT Work / Tareas programadas">ChatGPT Work / Tareas programadas</option>
+                <option value="Claude Cowork + Carpeta local">Claude Cowork + Carpeta local</option>
+                <option value="Gemini Skills + Workspace">Gemini Skills + Google Workspace</option>
+                <option value="Browse AI (Extracción y monitoreo web)">Browse AI (Extracción web sin código)</option>
+                <option value="Make / Zapier / n8n / Power Automate">Make / Zapier / n8n / Power Automate</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="workflow-fallback">Plan de contingencia ante fallo</label>
+              <input type="text" id="workflow-fallback" class="text-input" placeholder="Ej. Detener envío y alertar al responsable si falta un campo obligatorio" oninput="updateField('fallbackPlan', this.value)">
+            </div>
+          </div>
+        </article>
+
+        <!-- 03. Carpeta modular e higiene de contexto -->
+        <article class="figure-card">
+          <div class="section-head">
+            <div class="section-head-title">
+              <span class="index-num">03</span>
+              <h2 class="section-title">Estructura de carpeta y gestión de contexto</h2>
+            </div>
+            <span class="section-tag">Contexto limpio</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label">Arquitectura recomendada de archivos</label>
+              <pre class="folder-tree" id="folder-tree-preview"></pre>
+              <p class="field-hint">Separar instrucciones fijas de datos variables evita la fatiga de atención del modelo y conserva limpia la ventana de contexto.</p>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">Matriz de higiene del contexto (Tokens)</label>
+              <div class="chip-grid" style="grid-template-columns: 1fr;" id="hygiene-checkbox-grid">
+                <label class="check-card"><input type="checkbox" value="Conservar rol, reglas y restricciones obligatorias (Imprescindible)" onchange="toggleArrayItem('hygiene', this.value, this.checked)"><span class="check-card-text">Imprescindible: rol, reglas y límites fijos conservados</span></label>
+                <label class="check-card"><input type="checkbox" value="Sintetizar antecedentes y ejemplos en resúmenes breves (Útil)" onchange="toggleArrayItem('hygiene', this.value, this.checked)"><span class="check-card-text">Útil: antecedentes sintetizados en resumen operativo</span></label>
+                <label class="check-card"><input type="checkbox" value="Eliminar saludos, confirmaciones repetidas y ruido (Redundante)" onchange="toggleArrayItem('hygiene', this.value, this.checked)"><span class="check-card-text">Redundante: eliminar saludos y ruido del historial</span></label>
+                <label class="check-card"><input type="checkbox" value="Excluir borradores obsoletos y datos de otros casos (Prescindible)" onchange="toggleArrayItem('hygiene', this.value, this.checked)"><span class="check-card-text">Prescindible: excluir borradores viejos o de otro cliente</span></label>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: LIVE PREVIEW & FUNCTIONAL EXPORTS -->
+    <aside class="output-panel">
+      <article class="figure-card">
+        <div class="section-head">
+          <div class="section-head-title">
+            <span class="index-num">OUT</span>
+            <h2 class="section-title">Vista previa y exportación</h2>
+          </div>
+          <span class="section-tag" id="completeness-badge">Listo</span>
+        </div>
+
+        <!-- Derived Readiness Metrics -->
+        <div class="metrics-strip">
+          <div class="metric-tile">
+            <div class="metric-label">Completitud</div>
+            <div class="metric-value" id="metric-completeness">0%</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Pasos / Etapas</div>
+            <div class="metric-value" id="metric-steps">0 / 5</div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">Controles</div>
+            <div class="metric-value" id="metric-controls">0</div>
+          </div>
+        </div>
+
+        <!-- Output Format Selector -->
+        <div class="format-tabs" role="tablist" aria-label="Formato de salida a previsualizar">
+          <button type="button" class="format-tab is-active" id="fmt-tab-ficha" onclick="switchOutputFormat('ficha')">ficha_agente.txt</button>
+          <button type="button" class="format-tab" id="fmt-tab-agents" onclick="switchOutputFormat('agents')">agents.md</button>
+          <button type="button" class="format-tab" id="fmt-tab-skill" onclick="switchOutputFormat('skill')">SKILL.md</button>
+          <button type="button" class="format-tab" id="fmt-tab-prompt" onclick="switchOutputFormat('prompt')">Prompt Maestro</button>
+        </div>
+
+        <!-- Live Generated Document -->
+        <pre class="preview-box" id="live-output-preview" tabindex="0" aria-label="Vista previa del documento generado"></pre>
+
+        <!-- Functional Native JS Export Buttons -->
+        <div class="export-actions">
+          <button type="button" class="btn btn-primary" id="btn-download-txt" onclick="downloadSpecTxt()">
+            <span>Descargar ficha (.TXT)</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-download-md" onclick="downloadActiveMarkdown()">
+            <span id="btn-download-md-label">Descargar archivo (.MD)</span>
+          </button>
+          <button type="button" class="btn btn-accent" id="btn-copy-clipboard" onclick="copyToClipboard()">
+            <span>Copiar al portapapeles</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-print-pdf" onclick="printDossierPdf()">
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+
+        <!-- Inline Status Banner -->
+        <div class="export-status" id="export-status-bar" role="status" aria-live="polite">
+          Listo para editar o exportar en formato TXT, MD, portapapeles o PDF.
+        </div>
+
+        <!-- Inline Safe Reset -->
+        <div class="utility-row">
+          <span class="field-hint" id="persist-hint">Los cambios se actualizan en tiempo real.</span>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reset-all" onclick="handleSafeReset(this)">Reiniciar ficha</button>
+        </div>
+      </article>
+    </aside>
+  </main>
+
+  <!-- PRINT-ONLY FORMATTED DOSSIER -->
+  <section class="print-dossier" id="print-dossier-sheet" aria-hidden="true">
+    <div class="print-header">
+      <div class="print-brand">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="8" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>
+          <path d="M14 44L26 18H31L43 44H37.5L35 38H22L19.5 44H14ZM23.8 33.5H33.2L28.5 23.2L23.8 33.5Z" fill="var(--primary)"/>
+          <circle cx="47" cy="22" r="5" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+          <path d="M40 44C40 38.5 43.5 35 48 35C51.5 35 53.5 36.8 54 39.5H49.8C49.4 38.4 48.7 37.9 47.7 37.9C45.8 37.9 44.6 39.6 44.6 42.3C44.6 45 45.8 46.7 47.8 46.7C49.5 46.7 50.5 45.7 50.7 44.2H47.6V41.5H54.5V44.3C54.5 47.9 51.8 50 47.7 50C42.9 50 40 47.7 40 44Z" fill="var(--secondary)"/>
+        </svg>
+        <div>
+          <h1 class="print-title" id="print-title-text">Ficha de Especificación de Agente IA</h1>
+          <p class="print-subtitle">WebinarIA · Encuentro Creación de Agentes y Automatización</p>
+        </div>
+      </div>
+      <div class="print-meta" id="print-meta-text">Fecha: —</div>
+    </div>
+
+    <div class="print-section">
+      <h2>01. Identidad, Propósito y Nivel</h2>
+      <div class="print-kv" id="print-sec-identity"></div>
+    </div>
+
+    <div class="print-section">
+      <h2>02. Fuentes, Datos y Entregable</h2>
+      <div class="print-kv" id="print-sec-sources"></div>
+    </div>
+
+    <div class="print-section">
+      <h2>03. Procedimiento y Flujo de 5 Etapas</h2>
+      <div class="print-kv" id="print-sec-workflow"></div>
+    </div>
+
+    <div class="print-section">
+      <h2>04. Seguridad, Límites y Verificación Humana</h2>
+      <div class="print-kv" id="print-sec-safety"></div>
+    </div>
+
+    <div class="print-section">
+      <h2>05. Prompt Maestro / Plantilla Operativa</h2>
+      <pre class="print-pre" id="print-sec-prompt"></pre>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="page-footer no-print">
+    <span>Proyecto WebinarIA · Encuentro Creación de Agentes y Automatización · Basado en las guías de trabajo con IA sin programación, arquitectura de carpetas (agents.md / SKILL.md) y gestión de contexto.</span>
+    <span>Repositorio de referencia: aegxxi.github.io/evolucion-agentes-inteligentes</span>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+<script>
+// =========================================================================
+// PRESETS & DEFAULT STATE (Grounded in WebinarIA & source documentation)
+// =========================================================================
+const PRESETS = {
+  web: {
+    agentName: `monitor-precios-portales`,
+    environment: `Extractor / Automatizador sin código`,
+    problem: `Cada semana se revisan manualmente varios sitios web de referencia para detectar cambios de precios, novedades o convocatorias y copiarlos en una planilla.`,
+    goal: `Extraer datos estructurados de páginas web objetivo en cada ejecución, detectar cambios respecto al registro anterior y generar una tabla comparativa verificable.`,
+    sources: [`Página web o catálogo público`, `Planillas (Excel / Sheets)`],
+    sourceDetail: `Sitios web de proveedores o portales de convocatorias públicas + planilla histórica de control`,
+    dataToExtract: `Título o producto, categoría, precio o fecha límite, estado de disponibilidad, enlace de referencia y fecha de captura.`,
+    steps: [
+      `Acceder a la URL configurada y localizar la lista de elementos objetivo.`,
+      `Extraer únicamente los campos definidos sin inferir valores faltantes.`,
+      `Comparar los registros obtenidos contra la captura anterior para marcar altas, bajas o cambios.`,
+      `Estructurar la salida en una tabla ordenada y señalar cualquier campo no encontrado como "No informado".`,
+      `Enviar borrador de resumen para validación humana antes de publicar o notificar.`
+    ],
+    frequency: `Semanal (ej. todos los lunes)`,
+    outputFormat: `Tabla comparativa estructurada (CSV / Excel)`,
+    constraints: [
+      `Si falta un dato o hay ambigüedad, preguntar antes de inventar`,
+      `No enviar mensajes, borrar datos ni modificar registros críticos sin aprobación humana`,
+      `No procesar contraseñas, claves bancarias ni datos confidenciales sin autorización`
+    ],
+    extraLimits: `Respetar las condiciones de uso de cada sitio web; no intentar evadir captchas ni áreas privadas sin credenciales autorizadas.`,
+    humanCheck: `Verificar que los enlaces correspondan a la fuente original y validar variaciones atípicas antes de tomar decisiones.`,
+    workflowLevel: `Agente operativo supervisado`,
+    connector: `Browse AI (Extracción y monitoreo web)`,
+    fallbackPlan: `Si cambia la estructura HTML del sitio o falla la captura, detener el envío automático y emitir alerta al responsable.`,
+    stages: {
+      trigger: `Ejecución programada cada lunes a las 08:00 o disparo manual previo a reunión semanal.`,
+      input: `Lista de URLs autorizadas y planilla histórica con la última extracción validada.`,
+      process: `Extracción estructurada, normalización de fechas/monedas y comparación de diferencias contra la corrida previa.`,
+      action: `Generación de tabla CSV/Excel actualizada y resumen ejecutivo de cambios detectados.`,
+      verify: `Una persona revisa los cambios destacados y confirma las fuentes antes de distribuir el reporte.`
+    },
+    hygiene: [
+      `Conservar rol, reglas y restricciones obligatorias (Imprescindible)`,
+      `Sintetizar antecedentes y ejemplos en resúmenes breves (Útil)`,
+      `Excluir borradores obsoletos y datos de otros casos (Prescindible)`
+    ]
+  },
+
+  reformas: {
+    agentName: `preparar-presupuesto-reforma`,
+    environment: `Carpeta local multi-IA (agents.md)`,
+    problem: `Preparar presupuestos y propuestas para cada cliente nuevo exige cruzar tarifas, catálogo de acabados y criterios internos que se olvidan entre chats.`,
+    goal: `Leer el encargo del cliente, sus mediciones y el contexto de la empresa para entregar un presupuesto organizado por oficios y una propuesta clara.`,
+    sources: [`Carpeta de contexto local`, `Documentos PDF o texto`, `Planillas (Excel / Sheets)`],
+    sourceDetail: `contexto/tarifas.xlsx, contexto/catalogo-acabados.xlsx, contexto/estilo-cliente.txt y proyectos/[cliente]/`,
+    dataToExtract: `Superficies por estancia, partidas requeridas, calidades elegidas, condiciones especiales del encargo y observaciones de visita.`,
+    steps: [
+      `Leer agents.md, el contexto de la empresa y los archivos del proyecto en proyectos/.`,
+      `Detectar datos faltantes o decisiones de diseño abiertas y preguntar al usuario antes de presupuestar.`,
+      `Agrupar todas las partidas por capítulos de oficio (derribos, albañilería, fontanería, electricidad, carpintería, pintura).`,
+      `Incluir suministro y colocación en una sola línea y precio único por partida usando las unidades del tarifario.`,
+      `Registrar en memoria/ toda nueva regla o corrección recibida durante la revisión.`
+    ],
+    frequency: `Bajo demanda (cuando el usuario lo solicita)`,
+    outputFormat: `Paquete de presupuesto o propuesta completa`,
+    constraints: [
+      `Si falta un dato o hay ambigüedad, preguntar antes de inventar`,
+      `No enviar mensajes, borrar datos ni modificar registros críticos sin aprobación humana`,
+      `Registrar cada corrección y criterio aprendido en la carpeta memoria/`
+    ],
+    extraLimits: `No inventar precios fuera del tarifario vigente ni asumir demoliciones o instalaciones no confirmadas en el encargo.`,
+    humanCheck: `Validar mediciones críticas, estimación de contenedores de residuos y margen comercial antes de enviar al cliente.`,
+    workflowLevel: `Estandarización (Skill)`,
+    connector: `Claude Cowork + Carpeta local`,
+    fallbackPlan: `Si faltan mediciones en la carpeta del cliente, pausar la generación del presupuesto y listar exactamente los datos pendientes.`,
+    stages: {
+      trigger: `Ingreso de nueva subcarpeta en proyectos/ con encargo, plano y mediciones del cliente.`,
+      input: `Archivos de contexto de la empresa (tarifas, acabados) + documentos del proyecto actual.`,
+      process: `Validación de datos completos + aplicación secuencial de la Skill de presupuestos por industriales.`,
+      action: `Generación del presupuesto en formato HTML/tabla y borrador de propuesta para el cliente.`,
+      verify: `El responsable técnico revisa partidas, unidades y supuestos antes de aprobar el envío.`
+    },
+    hygiene: [
+      `Conservar rol, reglas y restricciones obligatorias (Imprescindible)`,
+      `Sintetizar antecedentes y ejemplos en resúmenes breves (Útil)`,
+      `Eliminar saludos, confirmaciones repetidas y ruido (Redundante)`,
+      `Excluir borradores obsoletos y datos de otros casos (Prescindible)`
+    ]
+  },
+
+  solicitudes: {
+    agentName: `gestion-solicitudes-inscripcion`,
+    environment: `ChatGPT / ChatGPT Work`,
+    problem: `Las solicitudes recibidas por formulario se revisan, clasifican y responden manualmente, generando demoras y errores de carga.`,
+    goal: `Validar campos obligatorios de cada solicitud entrante, clasificarla por prioridad/tema, registrar los datos y redactar una confirmación cordial para aprobación.`,
+    sources: [`Formularios o consultas entrantes`, `Planillas (Excel / Sheets)`],
+    sourceDetail: `Formulario web de inscripciones o consultas + planilla de seguimiento de solicitudes`,
+    dataToExtract: `Nombre completo, correo de contacto, curso o trámite solicitado, fecha de envío, motivo y campos faltantes.`,
+    steps: [
+      `Recibir los datos de la nueva solicitud y verificar que todos los campos obligatorios estén completos.`,
+      `Clasificar la solicitud según tema y nivel de prioridad aplicando los criterios definidos.`,
+      `Registrar la solicitud en la planilla de seguimiento con estado "Pendiente de validación".`,
+      `Redactar un borrador de respuesta cordial utilizando únicamente información oficial confirmada.`,
+      `Presentar el registro y el borrador al responsable para su aprobación antes del envío.`
+    ],
+    frequency: `Al ocurrir un evento (nuevo formulario o archivo)`,
+    outputFormat: `Borrador de comunicación / correo listo para revisar`,
+    constraints: [
+      `Si falta un dato o hay ambigüedad, preguntar antes de inventar`,
+      `No enviar mensajes, borrar datos ni modificar registros críticos sin aprobación humana`,
+      `No procesar contraseñas, claves bancarias ni datos confidenciales sin autorización`
+    ],
+    extraLimits: `No confirmar vacantes ni responder consultas médicas, legales o financieras sin intervención humana previa.`,
+    humanCheck: `Comprobar destinatario, exactitud de fechas/horarios y tono de la respuesta antes de autorizar el envío.`,
+    workflowLevel: `Automatización conectada`,
+    connector: `Make / Zapier / n8n / Power Automate`,
+    fallbackPlan: `Si faltan datos obligatorios en el formulario, derivar a bandeja de revisión manual sin enviar respuesta automática.`,
+    stages: {
+      trigger: `Un usuario completa y envía el formulario de inscripción o consulta.`,
+      input: `Campos del formulario + tabla de criterios de clasificación y horarios vigentes.`,
+      process: `Validación de campos obligatorios, categorización por tema y redacción de respuesta modelo.`,
+      action: `Alta en planilla de seguimiento + notificación al responsable con el borrador preparado.`,
+      verify: `Una persona aprueba el registro y autoriza manualmente el envío del correo al solicitante.`
+    },
+    hygiene: [
+      `Conservar rol, reglas y restricciones obligatorias (Imprescindible)`,
+      `Eliminar saludos, confirmaciones repetidas y ruido (Redundante)`
+    ]
+  },
+
+  handover: {
+    agentName: `project-handover`,
+    environment: `Gemini (Skills)`,
+    problem: `Cuando una conversación de IA se alarga o hay que cambiar de cuenta o herramienta, se pierden decisiones, contexto y próximos pasos.`,
+    goal: `Consolidar conversaciones, archivos y acuerdos de un proyecto en un resumen maestro de continuidad para retomar el trabajo sin amnesia.`,
+    sources: [`Historial de chats / notas`, `Documentos PDF o texto`],
+    sourceDetail: `Chats del proyecto, documentos vigentes y notas de decisiones tomadas`,
+    dataToExtract: `Fuentes consultadas, archivos faltantes, decisiones vigentes con fecha, contradicciones detectadas, pendientes prioritarios y próximo paso.`,
+    steps: [
+      `Identificar qué chats y documentos estuvieron accesibles y señalar explícitamente si falta alguno.`,
+      `Detectar información duplicada, contradictoria o desactualizada entre fuentes.`,
+      `Consolidar objetivo, avances confirmados, decisiones vigentes y bloqueos con evidencia.`,
+      `Generar la ficha ESTADO_DEL_PROYECTO.md lista para adjuntar en una nueva sesión o herramienta.`,
+      `Listar el próximo paso inmediato recomendado para validar con el equipo.`
+    ],
+    frequency: `Bajo demanda (cuando el usuario lo solicita)`,
+    outputFormat: `Ficha de continuidad / estado de proyecto`,
+    constraints: [
+      `Si falta un dato o hay ambigüedad, preguntar antes de inventar`,
+      `No procesar contraseñas, claves bancarias ni datos confidenciales sin autorización`
+    ],
+    extraLimits: `No inventar fechas ni responsables que no aparezcan respaldados en las conversaciones o archivos revisados.`,
+    humanCheck: `Verificar que ninguna decisión obsoleta haya quedado marcada como vigente antes de transferir el paquete.`,
+    workflowLevel: `Estandarización (Skill)`,
+    connector: `Gemini Skills + Workspace`,
+    fallbackPlan: `Si una fuente no pudo leerse, declararla como "No consultada" en el encabezado del informe de continuidad.`,
+    stages: {
+      trigger: `Cierre de etapa, cambio de herramienta de IA o necesidad de traspasar el proyecto a otra persona.`,
+      input: `Resúmenes parciales de chats, documentos vigentes y registro de decisiones.`,
+      process: `Auditoría de consistencia, purga de borradores viejos y síntesis estructurada por evidencia.`,
+      action: `Entrega del documento ESTADO_DEL_PROYECTO.md portátil y ficha de pendientes prioritarios.`,
+      verify: `El responsable confirma las decisiones vigentes y archiva versiones anteriores antes del traspaso.`
+    },
+    hygiene: [
+      `Conservar rol, reglas y restricciones obligatorias (Imprescindible)`,
+      `Sintetizar antecedentes y ejemplos en resúmenes breves (Útil)`,
+      `Eliminar saludos, confirmaciones repetidas y ruido (Redundante)`,
+      `Excluir borradores obsoletos y datos de otros casos (Prescindible)`
+    ]
+  },
+
+  blank: {
+    agentName: ``,
+    environment: `ChatGPT / ChatGPT Work`,
+    problem: ``,
+    goal: ``,
+    sources: [],
+    sourceDetail: ``,
+    dataToExtract: ``,
+    steps: [
+      `Leer las instrucciones generales y revisar los archivos de entrada disponibles.`,
+      `Verificar si falta algún dato indispensable; si falta, preguntar antes de continuar.`,
+      `Procesar la información aplicando los criterios y reglas definidas.`
+    ],
+    frequency: `Bajo demanda (cuando el usuario lo solicita)`,
+    outputFormat: `Tabla comparativa estructurada (CSV / Excel)`,
+    constraints: [
+      `Si falta un dato o hay ambigüedad, preguntar antes de inventar`,
+      `No enviar mensajes, borrar datos ni modificar registros críticos sin aprobación humana`
+    ],
+    extraLimits: ``,
+    humanCheck: ``,
+    workflowLevel: `Agente operativo supervisado`,
+    connector: `ChatGPT Work / Tareas programadas`,
+    fallbackPlan: ``,
+    stages: {
+      trigger: ``,
+      input: ``,
+      process: ``,
+      action: ``,
+      verify: ``
+    },
+    hygiene: [
+      `Conservar rol, reglas y restricciones obligatorias (Imprescindible)`
+    ]
+  }
+};
+
+// Deep clone helper without external libs
+function cloneData(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+let appState = {
+  activeMode: 'agent',
+  outputFormat: 'ficha',
+  selectedStage: 'trigger',
+  activePreset: 'web',
+  evalCriteria: {
+    repeat: 'weekly',
+    steps: 'multiapp',
+    autonomy: 'trigger'
+  },
+  data: cloneData(PRESETS.web)
+};
+
+// =========================================================================
+// LOGO FALLBACK HANDLER
+// =========================================================================
+function handleLogoFallback(imgEl) {
+  if (!imgEl) return;
+  imgEl.style.display = 'none';
+  const svgFallback = document.getElementById('logo-ag-svg');
+  if (svgFallback) {
+    svgFallback.style.display = 'block';
+  }
+}
+
+// =========================================================================
+// PERSISTENCE (Guarded notebookAppApi + offline compatibility)
+// =========================================================================
+let saveTimer = null;
+function schedulePersist() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') {
+    return;
+  }
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async function () {
+    try {
+      await window.notebookAppApi.setAppState(appState);
+    } catch (err) {
+      // Safe silent fallback if host rejects transient payload
+    }
+  }, 250);
+}
+
+async function restoreSavedState() {
+  if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') {
+    return;
+  }
+  try {
+    const saved = await window.notebookAppApi.getAppState();
+    if (saved && typeof saved === 'object' && saved.data) {
+      appState = Object.assign({}, appState, saved);
+      if (!appState.data.stages) {
+        appState.data.stages = cloneData(PRESETS.web.stages);
+      }
+      if (!Array.isArray(appState.data.steps)) {
+        appState.data.steps = cloneData(PRESETS.web.steps);
+      }
+      if (!Array.isArray(appState.data.sources)) {
+        appState.data.sources = [];
+      }
+      if (!Array.isArray(appState.data.constraints)) {
+        appState.data.constraints = [];
+      }
+      if (!Array.isArray(appState.data.hygiene)) {
+        appState.data.hygiene = [];
+      }
+    }
+  } catch (err) {
+    // Keep default preset if no valid saved state
+  }
+}
+
+// =========================================================================
+// MODE, PRESET & FORM HANDLERS (Hoisted function declarations)
+// =========================================================================
+function switchMode(mode) {
+  appState.activeMode = mode === 'workflow' ? 'workflow' : 'agent';
+  const panelAgent = document.getElementById('panel-agent');
+  const panelWorkflow = document.getElementById('panel-workflow');
+  const tabAgent = document.getElementById('tab-btn-agent');
+  const tabWorkflow = document.getElementById('tab-btn-workflow');
+
+  if (panelAgent && panelWorkflow) {
+    if (appState.activeMode === 'agent') {
+      panelAgent.classList.remove('is-hidden');
+      panelWorkflow.classList.add('is-hidden');
+    } else {
+      panelAgent.classList.add('is-hidden');
+      panelWorkflow.classList.remove('is-hidden');
+    }
+  }
+  if (tabAgent && tabWorkflow) {
+    tabAgent.classList.toggle('is-active', appState.activeMode === 'agent');
+    tabAgent.setAttribute('aria-selected', appState.activeMode === 'agent' ? 'true' : 'false');
+    tabWorkflow.classList.toggle('is-active', appState.activeMode === 'workflow');
+    tabWorkflow.setAttribute('aria-selected', appState.activeMode === 'workflow' ? 'true' : 'false');
+  }
+  schedulePersist();
+}
+
+function loadPreset(presetKey) {
+  const preset = PRESETS[presetKey];
+  if (!preset) return;
+  appState.activePreset = presetKey;
+  appState.data = cloneData(preset);
+  syncFormFromState();
+  renderAllOutputs();
+  schedulePersist();
+  const labelMap = {
+    web: 'Monitor Web',
+    reformas: 'Presupuestos',
+    solicitudes: 'Solicitudes',
+    handover: 'Traspaso de Proyecto',
+    blank: 'Ficha en blanco'
+  };
+  setStatus(`Plantilla cargada: ${labelMap[presetKey] || presetKey}.`, 'success');
+}
+
+function updateField(fieldName, value) {
+  appState.data[fieldName] = value;
+  appState.activePreset = 'custom';
+  highlightActivePreset();
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function toggleArrayItem(arrayKey, value, isChecked) {
+  if (!Array.isArray(appState.data[arrayKey])) {
+    appState.data[arrayKey] = [];
+  }
+  const list = appState.data[arrayKey];
+  const idx = list.indexOf(value);
+  if (isChecked && idx === -1) {
+    list.push(value);
+  } else if (!isChecked && idx !== -1) {
+    list.splice(idx, 1);
+  }
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function addAgentStep() {
+  if (!Array.isArray(appState.data.steps)) appState.data.steps = [];
+  appState.data.steps.push(``);
+  renderStepsEditor();
+  renderAllOutputs();
+  schedulePersist();
+  const inputs = document.querySelectorAll('#agent-steps-container input[type="text"]');
+  if (inputs.length > 0) {
+    inputs[inputs.length - 1].focus();
+  }
+}
+
+function updateAgentStep(index, value) {
+  if (!Array.isArray(appState.data.steps)) return;
+  appState.data.steps[index] = value;
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function removeAgentStep(index) {
+  if (!Array.isArray(appState.data.steps)) return;
+  if (appState.data.steps.length <= 1) {
+    appState.data.steps[0] = ``;
+  } else {
+    appState.data.steps.splice(index, 1);
+  }
+  renderStepsEditor();
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function updateEval(key, val) {
+  appState.evalCriteria[key] = val;
+  renderEvaluator();
+  schedulePersist();
+}
+
+function getRecommendedLevel() {
+  const { repeat, steps, autonomy } = appState.evalCriteria;
+  if (repeat === 'once' && steps === 'single' && autonomy === 'manual') {
+    return `Asistencia puntual (Prompt)`;
+  }
+  if (steps === 'procedure' && autonomy !== 'trigger') {
+    return `Estandarización (Skill)`;
+  }
+  if (autonomy === 'trigger' && steps !== 'multiapp') {
+    return `Automatización conectada`;
+  }
+  if (steps === 'multiapp' || (repeat !== 'once' && autonomy === 'trigger')) {
+    return `Agente operativo supervisado`;
+  }
+  return `Estandarización (Skill)`;
+}
+
+function applyRecommendedLevel() {
+  const rec = getRecommendedLevel();
+  selectWorkflowLevel(rec);
+  setStatus(`Nivel actualizado a: ${rec}.`, 'success');
+}
+
+function selectWorkflowLevel(levelName) {
+  appState.data.workflowLevel = levelName;
+  syncWorkflowLevelCards();
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function selectStage(stageKey) {
+  appState.selectedStage = stageKey;
+  syncStageEditor();
+  schedulePersist();
+}
+
+function updateCurrentStageText(value) {
+  if (!appState.data.stages) appState.data.stages = {};
+  appState.data.stages[appState.selectedStage] = value;
+  renderPipelineSummaries();
+  renderAllOutputs();
+  schedulePersist();
+}
+
+function switchOutputFormat(fmt) {
+  appState.outputFormat = fmt;
+  const tabIds = ['ficha', 'agents', 'skill', 'prompt'];
+  tabIds.forEach(function (id) {
+    const el = document.getElementById(`fmt-tab-${id}`);
+    if (el) el.classList.toggle('is-active', id === fmt);
+  });
+  const mdLabel = document.getElementById('btn-download-md-label');
+  if (mdLabel) {
+    if (fmt === 'agents') mdLabel.textContent = 'Descargar agents.md';
+    else if (fmt === 'skill') mdLabel.textContent = 'Descargar SKILL.md';
+    else mdLabel.textContent = 'Descargar ficha (.MD)';
+  }
+  renderPreviewText();
+  schedulePersist();
+}
+
+function handleSafeReset(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = 'Confirmar reinicio';
+    setStatus('Hacé clic nuevamente en "Confirmar reinicio" para vaciar la ficha.', 'default');
+    setTimeout(function () {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'Reiniciar ficha';
+      }
+    }, 4500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = 'Reiniciar ficha';
+  loadPreset('blank');
+  setStatus('Ficha reiniciada en blanco.', 'success');
+}
+
+// =========================================================================
+// TEXT GENERATORS (4 Formats: TXT, agents.md, SKILL.md, Prompt Maestro)
+// =========================================================================
+function slugifyName(name) {
+  const clean = (name || 'mi-agente-ia')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return clean || 'mi-agente-ia';
+}
+
+function valOrPlaceholder(val, fallback) {
+  const trimmed = (val || '').trim();
+  return trimmed ? trimmed : fallback;
+}
+
+function buildFichaTxt() {
+  const d = appState.data;
+  const slug = slugifyName(d.agentName);
+  const stepsFormatted = (d.steps || [])
+    .filter(function (s) { return s.trim().length > 0; })
+    .map(function (s, i) { return `  ${i + 1}. ${s.trim()}`; })
+    .join('\n') || '  1. (Sin pasos definidos)';
+  const sourcesList = (d.sources || []).length ? d.sources.join(', ') : 'No especificado';
+  const constraintsList = (d.constraints || []).length
+    ? d.constraints.map(function (c) { return `  - ${c}`; }).join('\n')
+    : '  - Ninguna seleccionada';
+  const hygieneList = (d.hygiene || []).length
+    ? d.hygiene.map(function (h) { return `  - ${h}`; }).join('\n')
+    : '  - Sin controles marcados';
+
+  return `====================================================================
+FICHA DE ESPECIFICACIÓN DE AGENTE IA Y FLUJO DE TRABAJO
+Proyecto WebinarIA · Encuentro: Creación de Agentes / Automatización
+====================================================================
+
+1. IDENTIDAD Y PROPÓSITO
+------------------------
+- Nombre del agente: ${valOrPlaceholder(d.agentName, '(Sin definir)')}
+- Identificador (slug): ${slug}
+- Entorno objetivo: ${valOrPlaceholder(d.environment, 'No definido')}
+- Nivel de solución: ${valOrPlaceholder(d.workflowLevel, 'No definido')}
+- Problema a resolver:
+  ${valOrPlaceholder(d.problem, '(Sin describir)')}
+- Objetivo concreto:
+  ${valOrPlaceholder(d.goal, '(Sin describir)')}
+
+2. FUENTES DE INFORMACIÓN Y DATOS
+---------------------------------
+- Tipos de fuentes: ${sourcesList}
+- Detalle de fuentes: ${valOrPlaceholder(d.sourceDetail, '(Sin detallar)')}
+- Datos concretos a obtener:
+  ${valOrPlaceholder(d.dataToExtract, '(Sin especificar)')}
+
+3. PROCEDIMIENTO Y ENTREGABLE
+-----------------------------
+- Pasos operativos:
+${stepsFormatted}
+- Frecuencia de ejecución: ${valOrPlaceholder(d.frequency, 'Bajo demanda')}
+- Resultado esperado: ${valOrPlaceholder(d.outputFormat, 'No definido')}
+
+4. ARQUITECTURA DEL FLUJO DE TRABAJO (5 ETAPAS)
+-----------------------------------------------
+- Herramienta / Conector: ${valOrPlaceholder(d.connector, 'No definido')}
+  [01] Disparador: ${valOrPlaceholder(d.stages && d.stages.trigger, '(Por definir)')}
+  [02] Entrada de datos: ${valOrPlaceholder(d.stages && d.stages.input, '(Por definir)')}
+  [03] Procesamiento / Reglas: ${valOrPlaceholder(d.stages && d.stages.process, '(Por definir)')}
+  [04] Acción / Entregable: ${valOrPlaceholder(d.stages && d.stages.action, '(Por definir)')}
+  [05] Verificación humana: ${valOrPlaceholder(d.stages && d.stages.verify, '(Por definir)')}
+- Plan de contingencia: ${valOrPlaceholder(d.fallbackPlan, '(Sin definir)')}
+
+5. SEGURIDAD, LÍMITES E HIGIENE DE CONTEXTO
+-------------------------------------------
+- Reglas obligatorias:
+${constraintsList}
+- Límites adicionales:
+  ${valOrPlaceholder(d.extraLimits, 'Ninguno adicional')}
+- Punto de aprobación humana:
+  ${valOrPlaceholder(d.humanCheck, 'Revisión manual obligatoria antes de usar el resultado')}
+- Higiene del contexto (Tokens):
+${hygieneList}
+
+====================================================================
+Generado con el Constructor WebinarIA (100% sin programación)
+====================================================================`;
+}
+
+function buildAgentsMd() {
+  const d = appState.data;
+  const slug = slugifyName(d.agentName);
+  const constraints = (d.constraints || []).map(function (c) { return `- ${c}.`; }).join('\n');
+  return `# Manual del Agente: ${valOrPlaceholder(d.agentName, slug)}
+
+## Rol y Objetivo
+Actuás como agente especializado para: ${valOrPlaceholder(d.goal, 'ejecutar la tarea asignada siguiendo estrictamente los archivos de la carpeta.')}
+Entorno previsto: ${valOrPlaceholder(d.environment, 'Multi-plataforma')}.
+
+## Reglas Globales Inquebrantables
+1. Si falta un dato o hay ambigüedad, PREGUNTÁ antes de inventar o asumir valores.
+2. Apuntá por tu cuenta todo criterio nuevo o corrección recibida en \`memoria/aprendizajes.md\`.
+3. Mantené separada la información de cada caso dentro de \`proyectos/\`.
+${constraints}
+${d.extraLimits ? `- Restricción específica: ${d.extraLimits.trim()}` : ''}
+
+## Arquitectura de Carpeta (Enrutador)
+- \`contexto/\`: Información fija y reglas vigentes (${valOrPlaceholder(d.sourceDetail, 'tarifas, glosario, tono de comunicación')}).
+- \`skills/${slug}/SKILL.md\`: Consultá esta Skill únicamente cuando la tarea requiera este procedimiento.
+- \`memoria/\`: Recuperá las decisiones previas antes de comenzar un caso nuevo.
+- \`proyectos/\`: Leé aquí los datos de entrada particulares del encargo actual.
+
+## Control Humano Obligatorio
+Antes de entregar o dar por cerrado el trabajo:
+- Entregá el resultado en formato: ${valOrPlaceholder(d.outputFormat, 'estructura solicitada')}.
+- Verificación requerida por el usuario: ${valOrPlaceholder(d.humanCheck, 'revisión de exactitud, fuentes y límites antes de aprobar.')}`;
+}
+
+function buildSkillMd() {
+  const d = appState.data;
+  const slug = slugifyName(d.agentName);
+  const steps = (d.steps || [])
+    .filter(function (s) { return s.trim().length > 0; })
+    .map(function (s, i) { return `${i + 1}. ${s.trim()}`; })
+    .join('\n') || '1. Analizar las entradas recibidas y confirmar que estén completas.';
+
+  return `---
+name: ${slug}
+description: Úsala cuando el usuario necesite ${valOrPlaceholder(d.goal, 'resolver la tarea configurada')}. Se activa ante pedidos relacionados con ${valOrPlaceholder(d.agentName, 'este procedimiento')} o con fuentes como ${valOrPlaceholder(d.sourceDetail, 'archivos de entrada')}.
+---
+
+# Objetivo y Alcance
+${valOrPlaceholder(d.goal, 'Ejecutar el procedimiento de forma consistente y verificable.')}
+
+## Entradas Requeridas
+- Fuentes admitidas: ${(d.sources || []).join(', ') || 'Documentos o datos proporcionados por el usuario'}
+- Detalle de fuentes: ${valOrPlaceholder(d.sourceDetail, 'A indicar por el usuario')}
+- Datos concretos a extraer/procesar: ${valOrPlaceholder(d.dataToExtract, 'Campos definidos en el encargo')}
+
+## Procedimiento Paso a Paso
+${steps}
+
+## Manejo de Incertidumbre y Seguridad
+- Si falta un dato obligatorio, detené el flujo y preguntá antes de inventar.
+- No ejecutes envíos externos, borrados ni cambios críticos sin confirmación humana.
+${d.extraLimits ? `- Límite adicional: ${d.extraLimits.trim()}` : ''}
+
+## Salida Esperada y Criterios de Calidad
+- Formato de entrega: ${valOrPlaceholder(d.outputFormat, 'Tabla o informe estructurado')}
+- Frecuencia habitual: ${valOrPlaceholder(d.frequency, 'Bajo demanda')}
+- Control humano previo a aceptar: ${valOrPlaceholder(d.humanCheck, 'Validar datos, fuentes y consistencia final.')}`;
+}
+
+function buildMasterPrompt() {
+  const d = appState.data;
+  const steps = (d.steps || [])
+    .filter(function (s) { return s.trim().length > 0; })
+    .map(function (s, i) { return `  ${i + 1}) ${s.trim()}`; })
+    .join('\n');
+  const limits = (d.constraints || []).concat(d.extraLimits ? [d.extraLimits.trim()] : []).join(' | ');
+
+  return `Actuá como especialista operativo responsable de "${valOrPlaceholder(d.agentName, 'asistente de automatización')}".
+
+OBJETIVO:
+${valOrPlaceholder(d.goal, 'Completar la tarea asignada con precisión y estructura clara.')}
+
+CONTEXTO Y FUENTES DE ENTRADA:
+- Necesidad de origen: ${valOrPlaceholder(d.problem, 'Optimizar tarea manual repetitiva.')}
+- Fuentes disponibles: ${valOrPlaceholder(d.sourceDetail, (d.sources || []).join(', ') || 'Adjuntos del usuario')}
+- Datos concretos que debés obtener: ${valOrPlaceholder(d.dataToExtract, 'Campos clave solicitados')}
+
+PROCEDIMIENTO A SEGUIR:
+${steps || '  1) Revisar los datos de entrada y validar completitud.'}
+
+CONDICIONES Y LÍMITES OBLIGATORIOS:
+${limits || 'No inventes datos; si falta información, preguntame antes de asumir o completar.'}
+
+FORMATO DE SALIDA:
+Presentá el resultado como: ${valOrPlaceholder(d.outputFormat, 'tabla o informe breve')}.
+Incluí al final una breve lista de verificación para control humano: ${valOrPlaceholder(d.humanCheck, 'datos, fechas y coherencia general')}.`;
+}
+
+function getActiveExportText() {
+  if (appState.outputFormat === 'agents') return buildAgentsMd();
+  if (appState.outputFormat === 'skill') return buildSkillMd();
+  if (appState.outputFormat === 'prompt') return buildMasterPrompt();
+  return buildFichaTxt();
+}
+
+// =========================================================================
+// EXPORT HANDLERS (1. Blob TXT/MD, 2. Clipboard + Fallback, 3. Print/PDF)
+// =========================================================================
+function triggerNativeBlobDownload(content, filename) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () {
+    URL.revokeObjectURL(url);
+  }, 1000);
+
+  if (window.notebookAppApi && window.notebookAppApi.clientType === 'notebooklm-mobile' && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    try {
+      window.notebookAppApi.triggerFileDownload({
+        content: content,
+        contentType: 'text/plain',
+        encoding: 'UTF-8',
+        filename: filename
+      });
+    } catch (e) {
+      // Native Blob download already attempted
+    }
+  }
+}
+
+function downloadSpecTxt() {
+  try {
+    const texto = buildFichaTxt();
+    triggerNativeBlobDownload(texto, 'ficha_agente.txt');
+    setStatus('Descarga iniciada: ficha_agente.txt', 'success');
+  } catch (err) {
+    setStatus(`No se pudo descargar el archivo TXT: ${err.message}`, 'error');
+  }
+}
+
+function downloadActiveMarkdown() {
+  try {
+    let filename = 'ficha_agente.md';
+    let content = '';
+    if (appState.outputFormat === 'agents') {
+      filename = 'agents.md';
+      content = buildAgentsMd();
+    } else if (appState.outputFormat === 'skill') {
+      filename = 'SKILL.md';
+      content = buildSkillMd();
+    } else if (appState.outputFormat === 'prompt') {
+      filename = 'prompt_maestro.md';
+      content = buildMasterPrompt();
+    } else {
+      filename = 'ficha_agente.md';
+      content = `# Ficha de Agente y Flujo IA\n\n\`\`\`text\n${buildFichaTxt()}\n\`\`\`\n`;
+    }
+    triggerNativeBlobDownload(content, filename);
+    setStatus(`Descarga iniciada: ${filename}`, 'success');
+  } catch (err) {
+    setStatus(`No se pudo descargar el archivo MD: ${err.message}`, 'error');
+  }
+}
+
+function fallbackTextareaCopy(texto) {
+  const ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '0';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, texto.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyToClipboard() {
+  const texto = getActiveExportText();
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(texto).then(function () {
+      setStatus('Contenido copiado al portapapeles.', 'success');
+    }).catch(function () {
+      const ok = fallbackTextareaCopy(texto);
+      if (ok) {
+        setStatus('Contenido copiado al portapapeles (modo compatible).', 'success');
+      } else {
+        setStatus('No se pudo acceder al portapapeles automático. Seleccioná el texto de la vista previa y copiá con Ctrl+C / Cmd+C.', 'error');
+      }
+    });
+  } else {
+    const ok = fallbackTextareaCopy(texto);
+    if (ok) {
+      setStatus('Contenido copiado al portapapeles (modo local).', 'success');
+    } else {
+      setStatus('No se pudo copiar automáticamente. Seleccioná la vista previa y usá Ctrl+C / Cmd+C.', 'error');
+    }
+  }
+}
+
+function printDossierPdf() {
+  populatePrintSheet();
+  setStatus('Abriendo vista de impresión / Guardar como PDF…', 'success');
+  setTimeout(function () {
+    window.print();
+  }, 80);
+}
+
+// =========================================================================
+// RENDER & SYNC HELPERS
+// =========================================================================
+function setStatus(msg, tone) {
+  const bar = document.getElementById('export-status-bar');
+  if (!bar) return;
+  bar.textContent = msg;
+  bar.classList.remove('is-success', 'is-error');
+  if (tone === 'success') bar.classList.add('is-success');
+  if (tone === 'error') bar.classList.add('is-error');
+}
+
+function highlightActivePreset() {
+  const keys = ['web', 'reformas', 'solicitudes', 'handover', 'blank'];
+  keys.forEach(function (k) {
+    const btn = document.getElementById(`preset-btn-${k}`);
+    if (btn) btn.classList.toggle('is-selected', appState.activePreset === k);
+  });
+}
+
+function syncFormFromState() {
+  const d = appState.data;
+  const setVal = function (id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val || '';
+  };
+  setVal('agent-name', d.agentName);
+  setVal('agent-env', d.environment);
+  setVal('agent-problem', d.problem);
+  setVal('agent-goal', d.goal);
+  setVal('agent-source-detail', d.sourceDetail);
+  setVal('agent-data', d.dataToExtract);
+  setVal('agent-frequency', d.frequency);
+  setVal('agent-output', d.outputFormat);
+  setVal('agent-extra-limits', d.extraLimits);
+  setVal('agent-human-check', d.humanCheck);
+  setVal('workflow-connector', d.connector);
+  setVal('workflow-fallback', d.fallbackPlan);
+
+  setVal('eval-repeat', appState.evalCriteria.repeat);
+  setVal('eval-steps', appState.evalCriteria.steps);
+  setVal('eval-autonomy', appState.evalCriteria.autonomy);
+
+  // Checkboxes: sources, constraints, hygiene
+  const syncCheckGroup = function (containerId, activeArray) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    const inputs = box.querySelectorAll('input[type="checkbox"]');
+    inputs.forEach(function (cb) {
+      cb.checked = Array.isArray(activeArray) && activeArray.indexOf(cb.value) !== -1;
+    });
+  };
+  syncCheckGroup('sources-checkbox-grid', d.sources);
+  syncCheckGroup('constraints-checkbox-grid', d.constraints);
+  syncCheckGroup('hygiene-checkbox-grid', d.hygiene);
+
+  highlightActivePreset();
+  renderStepsEditor();
+  syncWorkflowLevelCards();
+  renderEvaluator();
+  syncStageEditor();
+  renderPipelineSummaries();
+}
+
+function renderStepsEditor() {
+  const container = document.getElementById('agent-steps-container');
+  if (!container) return;
+  container.innerHTML = '';
+  const steps = appState.data.steps || [];
+  steps.forEach(function (stepText, index) {
+    const row = document.createElement('div');
+    row.className = 'step-row';
+
+    const badge = document.createElement('span');
+    badge.className = 'step-num-badge';
+    badge.textContent = String(index + 1).padStart(2, '0');
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'text-input';
+    input.value = stepText;
+    input.placeholder = `Describí el paso ${index + 1} de la tarea…`;
+    input.setAttribute('aria-label', `Paso ${index + 1}`);
+    input.oninput = function () {
+      updateAgentStep(index, input.value);
+    };
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'icon-btn';
+    removeBtn.textContent = '×';
+    removeBtn.title = `Eliminar paso ${index + 1}`;
+    removeBtn.setAttribute('aria-label', `Eliminar paso ${index + 1}`);
+    removeBtn.onclick = function () {
+      removeAgentStep(index);
+    };
+
+    row.appendChild(badge);
+    row.appendChild(input);
+    row.appendChild(removeBtn);
+    container.appendChild(row);
+  });
+}
+
+function syncWorkflowLevelCards() {
+  const grid = document.getElementById('workflow-level-grid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.level-card');
+  cards.forEach(function (card) {
+    card.classList.toggle('is-active', card.dataset.level === appState.data.workflowLevel);
+  });
+}
+
+function renderEvaluator() {
+  const recEl = document.getElementById('eval-recommendation-text');
+  if (recEl) {
+    recEl.textContent = getRecommendedLevel();
+  }
+}
+
+function syncStageEditor() {
+  const stageMeta = {
+    trigger: '01 · Disparador (qué evento o frecuencia inicia el proceso)',
+    input: '02 · Entrada de datos (qué fuentes y datos recibe)',
+    process: '03 · Procesamiento y reglas (qué analiza, valida o transforma la IA)',
+    action: '04 · Acción o entregable (qué archivo, tabla o borrador produce)',
+    verify: '05 · Verificación humana (qué aprueba una persona antes de aceptar)'
+  };
+  const diagram = document.getElementById('pipeline-diagram');
+  if (diagram) {
+    diagram.querySelectorAll('.pipe-node').forEach(function (node) {
+      node.classList.toggle('is-selected', node.dataset.stage === appState.selectedStage);
+    });
+  }
+  const label = document.getElementById('stage-editor-label');
+  const input = document.getElementById('stage-editor-input');
+  if (label) {
+    label.textContent = `Detalle de etapa: ${stageMeta[appState.selectedStage] || ''}`;
+  }
+  if (input) {
+    input.value = (appState.data.stages && appState.data.stages[appState.selectedStage]) || '';
+  }
+}
+
+function renderPipelineSummaries() {
+  const stages = appState.data.stages || {};
+  ['trigger', 'input', 'process', 'action', 'verify'].forEach(function (key) {
+    const el = document.getElementById(`node-summary-${key}`);
+    if (el) {
+      el.textContent = (stages[key] || '').trim() || 'Pendiente de completar…';
+    }
+  });
+}
+
+function renderFolderTree() {
+  const treeEl = document.getElementById('folder-tree-preview');
+  if (!treeEl) return;
+  const slug = slugifyName(appState.data.agentName);
+  treeEl.textContent =
+`mi-agente-${slug}/
+├── agents.md            (manual director < 40 líneas)
+├── contexto/            (tarifas, glosario, estilo)
+├── skills/
+│   └── ${slug}/
+│       ├── SKILL.md     (disparador + pasos exactos)
+│       ├── references/  (criterios de calidad)
+│       └── scripts/     (cálculos exactos opcionales)
+├── memoria/             (criterios aprendidos)
+└── proyectos/           (casos y entregas por cliente)`;
+}
+
+function computeReadinessMetrics() {
+  const d = appState.data;
+  const checks = [
+    Boolean((d.agentName || '').trim()),
+    Boolean((d.problem || '').trim()),
+    Boolean((d.goal || '').trim()),
+    Boolean((d.sources || []).length || (d.sourceDetail || '').trim()),
+    Boolean((d.dataToExtract || '').trim()),
+    Boolean((d.steps || []).some(function (s) { return s.trim().length > 0; })),
+    Boolean((d.constraints || []).length),
+    Boolean((d.humanCheck || '').trim()),
+    Boolean(d.stages && (d.stages.trigger || '').trim()),
+    Boolean(d.stages && (d.stages.verify || '').trim())
+  ];
+  const passed = checks.filter(Boolean).length;
+  const pct = Math.round((passed / checks.length) * 100);
+
+  const stagesFilled = ['trigger', 'input', 'process', 'action', 'verify'].filter(function (k) {
+    return d.stages && (d.stages[k] || '').trim().length > 0;
+  }).length;
+
+  const controlsCount = (d.constraints || []).length + (d.hygiene || []).length;
+
+  const compEl = document.getElementById('metric-completeness');
+  const stepsEl = document.getElementById('metric-steps');
+  const ctrlEl = document.getElementById('metric-controls');
+  const badgeEl = document.getElementById('completeness-badge');
+
+  if (compEl) {
+    compEl.textContent = `${pct}%`;
+    compEl.classList.toggle('is-good', pct >= 80);
+    compEl.classList.toggle('is-warn', pct < 80);
+  }
+  if (stepsEl) {
+    stepsEl.textContent = `${stagesFilled} / 5`;
+  }
+  if (ctrlEl) {
+    ctrlEl.textContent = String(controlsCount);
+  }
+  if (badgeEl) {
+    if (pct === 100) badgeEl.textContent = 'Especificación completa';
+    else if (pct >= 70) badgeEl.textContent = 'Lista para exportar';
+    else badgeEl.textContent = 'En borrador';
+  }
+}
+
+function renderPreviewText() {
+  const previewEl = document.getElementById('live-output-preview');
+  if (!previewEl) return;
+  previewEl.textContent = getActiveExportText();
+}
+
+function renderAllOutputs() {
+  renderPreviewText();
+  renderFolderTree();
+  computeReadinessMetrics();
+}
+
+function populatePrintSheet() {
+  const d = appState.data;
+  const nowStr = new Date().toLocaleDateString('es-AR', { year: 'numeric', month: 'short', day: 'numeric' });
+  const titleEl = document.getElementById('print-title-text');
+  const metaEl = document.getElementById('print-meta-text');
+  if (titleEl) titleEl.textContent = `Ficha de Agente: ${valOrPlaceholder(d.agentName, 'Sin nombre')}`;
+  if (metaEl) metaEl.textContent = `Emitido: ${nowStr} · ${valOrPlaceholder(d.workflowLevel, 'Agente IA')}`;
+
+  const renderKV = function (containerId, rows) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    rows.forEach(function (pair) {
+      const k = document.createElement('div');
+      k.className = 'print-k';
+      k.textContent = pair[0];
+      const v = document.createElement('div');
+      v.className = 'print-v';
+      v.textContent = pair[1];
+      el.appendChild(k);
+      el.appendChild(v);
+    });
+  };
+
+  renderKV('print-sec-identity', [
+    ['Nombre / Slug:', `${valOrPlaceholder(d.agentName, '(Sin definir)')} (${slugifyName(d.agentName)})`],
+    ['Entorno:', valOrPlaceholder(d.environment, '—')],
+    ['Nivel de flujo:', valOrPlaceholder(d.workflowLevel, '—')],
+    ['Problema:', valOrPlaceholder(d.problem, '—')],
+    ['Objetivo:', valOrPlaceholder(d.goal, '—')]
+  ]);
+
+  renderKV('print-sec-sources', [
+    ['Fuentes:', (d.sources || []).join(', ') || 'No especificadas'],
+    ['Detalle fuentes:', valOrPlaceholder(d.sourceDetail, '—')],
+    ['Datos a obtener:', valOrPlaceholder(d.dataToExtract, '—')],
+    ['Frecuencia:', valOrPlaceholder(d.frequency, '—')],
+    ['Entregable:', valOrPlaceholder(d.outputFormat, '—')]
+  ]);
+
+  const stepsTxt = (d.steps || [])
+    .filter(function (s) { return s.trim(); })
+    .map(function (s, i) { return `${i + 1}. ${s.trim()}`; })
+    .join('\n') || '—';
+  const st = d.stages || {};
+  renderKV('print-sec-workflow', [
+    ['Procedimiento:', stepsTxt],
+    ['Conector:', valOrPlaceholder(d.connector, '—')],
+    ['01 Disparador:', valOrPlaceholder(st.trigger, '—')],
+    ['02 Entrada:', valOrPlaceholder(st.input, '—')],
+    ['03 Reglas / IA:', valOrPlaceholder(st.process, '—')],
+    ['04 Acción:', valOrPlaceholder(st.action, '—')],
+    ['05 Verificación:', valOrPlaceholder(st.verify, '—')]
+  ]);
+
+  const rulesTxt = (d.constraints || []).map(function (c) { return `• ${c}`; }).join('\n') || '—';
+  renderKV('print-sec-safety', [
+    ['Reglas obligatorias:', rulesTxt],
+    ['Límites adicionales:', valOrPlaceholder(d.extraLimits, 'Ninguno adicional')],
+    ['Control humano:', valOrPlaceholder(d.humanCheck, '—')],
+    ['Contingencia:', valOrPlaceholder(d.fallbackPlan, '—')]
+  ]);
+
+  const promptEl = document.getElementById('print-sec-prompt');
+  if (promptEl) promptEl.textContent = buildMasterPrompt();
+}
+
+// =========================================================================
+// BOOTSTRAP
+// =========================================================================
+document.addEventListener('DOMContentLoaded', async function () {
+  // Verify logo if cached broken before onerror
+  const logoImg = document.getElementById('logo-ag-img');
+  if (logoImg && logoImg.complete && logoImg.naturalWidth === 0) {
+    handleLogoFallback(logoImg);
+  }
+
+  await restoreSavedState();
+  switchMode(appState.activeMode);
+  switchOutputFormat(appState.outputFormat);
+  syncFormFromState();
+  renderAllOutputs();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+});
+</script>
+</body>
+</html>
