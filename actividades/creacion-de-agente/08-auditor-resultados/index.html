@@ -1,0 +1,2538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Auditor de resultados: ¿Podemos confiar en este agente?</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon light ramp) */
+      --background: #ffffff;
+      --surface-container-low: #f8fafc;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e5e7eb;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #4b5563;
+
+      /* Rules */
+      --outline: #6b7280;
+      --outline-variant: #e0e0e0;
+
+      /* Governance Palette */
+      --primary: #1e3a8a;
+      --on-primary: #ffffff;
+      --primary-container: #dbeafe;
+      --on-primary-container: #1e3a8a;
+
+      --secondary: #6d28d9;
+      --on-secondary: #ffffff;
+      --secondary-container: #ede9fe;
+      --on-secondary-container: #4c1d95;
+
+      --tertiary: #059669;
+      --on-tertiary: #ffffff;
+      --positive: #047857;
+      --positive-container: #d1fae5;
+      --on-positive-container: #065f46;
+
+      --warning: #b45309;
+      --warning-container: #fef3c7;
+      --on-warning-container: #78350f;
+
+      --error: #b91c1c;
+      --on-error: #ffffff;
+      --error-container: #fee2e2;
+      --on-error-container: #7f1d1d;
+
+      --focus: #1e3a8a;
+
+      /* Data series */
+      --data-1: #1e3a8a;
+      --data-2: #6d28d9;
+      --data-3: #059669;
+      --data-4: #b91c1c;
+      --data-context: #9ca3af;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator-blue: 3px solid var(--primary);
+      --indicator-purple: 3px solid var(--secondary);
+      --indicator-green: 3px solid var(--tertiary);
+      --indicator-red: 3px solid var(--error);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    /* Typography helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .headline-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .headline-title strong {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .prose-narrow {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header & Brand */
+    .app-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex: 1 1 420px;
+    }
+
+    .brand-emblem {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--surface-container);
+      border: var(--rule);
+      border-bottom: var(--indicator-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.is-primary { border-bottom-color: var(--primary); }
+    .kpi-tile.is-positive { border-bottom-color: var(--tertiary); }
+    .kpi-tile.is-secondary { border-bottom-color: var(--secondary); }
+    .kpi-tile.is-error { border-bottom-color: var(--error); }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* 4-Stage Stepper Navigation */
+    .stage-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+
+    .stage-tab {
+      appearance: none;
+      background: var(--background);
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: var(--space-md) var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-tab:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .stage-tab.is-active {
+      border-bottom-color: var(--primary);
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+    }
+
+    .stage-tab .stage-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .stage-tab .stage-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Focus rings */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 500;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 82%, var(--on-surface));
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-accept {
+      background: var(--positive);
+      color: var(--on-tertiary);
+    }
+    .btn-accept:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--positive) 82%, var(--on-surface));
+    }
+
+    .btn-edit {
+      background: var(--secondary);
+      color: var(--on-secondary);
+    }
+    .btn-edit:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--secondary) 82%, var(--on-surface));
+    }
+
+    .btn-reject {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-reject:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error) 82%, var(--on-surface));
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+
+    /* Tags & Badges */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .tag-neutral { background: var(--surface-container-high); color: var(--on-surface); }
+    .tag-blue { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-purple { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .tag-green { background: var(--positive-container); color: var(--on-positive-container); }
+    .tag-amber { background: var(--warning-container); color: var(--on-warning-container); }
+    .tag-red { background: var(--error-container); color: var(--on-error-container); }
+
+    /* Context Banner / Callout */
+    .callout {
+      background: var(--surface-container);
+      border-left: var(--indicator-blue);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .callout.is-purple { border-left-color: var(--secondary); }
+    .callout.is-green { border-left-color: var(--tertiary); }
+    .callout.is-red { border-left-color: var(--error); }
+
+    /* Stage Containers */
+    .stage-panel {
+      display: none;
+      gap: var(--space-lg);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    .stage-panel.is-visible {
+      display: grid;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .filter-btn {
+      appearance: none;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 36px;
+      cursor: pointer;
+      border-radius: var(--rounded);
+    }
+
+    .filter-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Stage 1: Batch Grid */
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .record-card-wrap {
+      container-type: inline-size;
+    }
+
+    .record-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 3px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-sm);
+      height: 100%;
+      align-content: space-between;
+    }
+
+    .record-card.status-accepted { border-top-color: var(--tertiary); }
+    .record-card.status-edited { border-top-color: var(--secondary); }
+    .record-card.status-rejected { border-top-color: var(--error); }
+    .record-card.status-pending { border-top-color: var(--primary); }
+
+    .record-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .record-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+
+    /* Stage 2: Audit Workbench (Asymmetric Split) */
+    .audit-workbench-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator-blue);
+    }
+
+    .record-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .pill-dot {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface);
+    }
+
+    .pill-dot.is-current {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .pill-dot.is-done-accept:not(.is-current) {
+      border-bottom: 3px solid var(--tertiary);
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+
+    .pill-dot.is-done-edit:not(.is-current) {
+      border-bottom: 3px solid var(--secondary);
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .pill-dot.is-done-reject:not(.is-current) {
+      border-bottom: 3px solid var(--error);
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .audit-column {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .audit-column.agent-col {
+      border-top: var(--indicator-purple);
+    }
+
+    .audit-column.ref-col {
+      border-top: var(--indicator-blue);
+      background: var(--surface-container-low);
+      border-left: var(--rule);
+      border-right: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .field-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .field-row {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: 2px;
+    }
+
+    .field-row.is-flagged {
+      border-left: 3px solid var(--warning);
+      background: var(--warning-container);
+    }
+
+    .field-key {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .field-val {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      word-break: break-word;
+    }
+
+    .field-val.is-mono {
+      font-family: var(--font-label);
+    }
+
+    .agent-note-box {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+      font-size: 0.875rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Decision Console */
+    .decision-console {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator-blue);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .decision-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .decision-subpanel {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+      display: none;
+      gap: var(--space-md);
+    }
+
+    .decision-subpanel.is-open {
+      display: grid;
+    }
+
+    .decision-subpanel.is-edit {
+      border-top: var(--indicator-purple);
+    }
+
+    .decision-subpanel.is-reject {
+      border-top: var(--indicator-red);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .form-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .form-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+    }
+
+    .form-input,
+    .form-select {
+      min-height: 44px;
+    }
+
+    .form-select {
+      padding-right: var(--space-xl);
+    }
+
+    .form-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .inline-feedback {
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      display: none;
+    }
+
+    .inline-feedback.is-error {
+      display: block;
+      background: var(--error-container);
+      color: var(--on-error-container);
+      border-left: var(--indicator-red);
+    }
+
+    .inline-feedback.is-success {
+      display: block;
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+      border-left: var(--indicator-green);
+    }
+
+    /* Stage 3: Step-by-step Didactic Feedback */
+    .verdict-banner {
+      padding: var(--space-lg);
+      background: var(--surface-container);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .verdict-banner.is-optimal { border-left: 4px solid var(--tertiary); }
+    .verdict-banner.is-partial { border-left: 4px solid var(--warning); }
+    .verdict-banner.is-miss { border-left: 4px solid var(--error); }
+
+    .steps-feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .feedback-step-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: 2px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .feedback-step-card.step-1 { border-top-color: var(--primary); }
+    .feedback-step-card.step-2 { border-top-color: var(--secondary); }
+    .feedback-step-card.step-3 { border-top-color: var(--error); }
+
+    .diff-table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    table.data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-bottom: 1px solid var(--outline);
+    }
+
+    table.data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+
+    /* Stage 4: Final Report & HITL Transfer */
+    .report-top-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .chart-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      min-height: 280px;
+    }
+
+    .governance-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator-green);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hitl-section {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: var(--indicator-purple);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hitl-checklist {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .hitl-item {
+      background: var(--background);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      cursor: pointer;
+    }
+
+    .hitl-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .stage-footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive adjustments */
+    @container (max-width: 340px) {
+      .record-card-head {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .comparison-grid,
+      .steps-feedback-grid,
+      .report-top-grid,
+      .decision-actions {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .stage-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .audit-column,
+      .decision-console,
+      .feedback-step-card,
+      .chart-panel,
+      .governance-card,
+      .hitl-section {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .stage-nav,
+      .header-actions,
+      .toolbar,
+      .stage-footer-nav,
+      .export-bar {
+        display: none !important;
+      }
+      .stage-panel {
+        display: grid !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.55 18 34.5C25.45 32.55 31 25.4 31 17.5V8.5L18 3Z" stroke="var(--primary)" stroke-width="2.2" fill="var(--primary-container)"/>
+              <circle cx="18" cy="14" r="3.2" fill="var(--secondary)"/>
+              <path d="M12.5 21.5L16.2 25.2L24 17.2" stroke="var(--tertiary)" stroke-width="2.6" stroke-linecap="square"/>
+            </svg>
+          </div>
+          <div>
+            <div class="mono-label">Gobernanza y Calidad Operativa · Human-in-the-Loop</div>
+            <h1 class="headline-title">Auditor de resultados: <strong>¿Podemos confiar en este agente?</strong></h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-all" onclick="handleResetAudit(this)">Reiniciar auditoría</button>
+        </div>
+      </div>
+
+      <p class="prose-narrow">
+        El agente operativo procesó un lote de 8 documentos administrativos y comerciales. Antes de autorizar pagos, envíos o registros automáticos, contrastá cada salida con la fuente de referencia oficial y decidí si conviene <strong>Aceptar</strong>, <strong>Corregir</strong> o <strong>Rechazar</strong>.
+      </p>
+
+      <div class="kpi-grid" aria-label="Indicadores de auditoría en tiempo real">
+        <div class="kpi-tile is-primary">
+          <span class="mono-label">Progreso del lote</span>
+          <span class="kpi-value" id="kpi-progress">0 / 8</span>
+          <span class="kpi-sub" id="kpi-progress-sub">8 registros pendientes</span>
+        </div>
+        <div class="kpi-tile is-positive">
+          <span class="mono-label">Aciertos de criterio</span>
+          <span class="kpi-value" id="kpi-accuracy">0 / 0</span>
+          <span class="kpi-sub" id="kpi-accuracy-sub">Sin decisiones aún</span>
+        </div>
+        <div class="kpi-tile is-secondary">
+          <span class="mono-label">Correcciones aplicadas</span>
+          <span class="kpi-value" id="kpi-edited">0</span>
+          <span class="kpi-sub">Datos subsanados manualmente</span>
+        </div>
+        <div class="kpi-tile is-error">
+          <span class="mono-label">Riesgos bloqueados</span>
+          <span class="kpi-value" id="kpi-rejected">0</span>
+          <span class="kpi-sub">Salidas rechazadas antes de impacto</span>
+        </div>
+      </div>
+
+      <nav class="stage-nav" aria-label="Etapas de la auditoría">
+        <button type="button" class="stage-tab is-active" id="tab-stage-1" onclick="goToStage(1)">
+          <span class="stage-num">Etapa 01</span>
+          <span class="stage-name">Lote de 8 registros</span>
+        </button>
+        <button type="button" class="stage-tab" id="tab-stage-2" onclick="goToStage(2)">
+          <span class="stage-num">Etapa 02</span>
+          <span class="stage-name">Auditoría individual</span>
+        </button>
+        <button type="button" class="stage-tab" id="tab-stage-3" onclick="goToStage(3)">
+          <span class="stage-num">Etapa 03</span>
+          <span class="stage-name">Retroalimentación</span>
+        </button>
+        <button type="button" class="stage-tab" id="tab-stage-4" onclick="goToStage(4)">
+          <span class="stage-num">Etapa 04</span>
+          <span class="stage-name">Informe final HITL</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ETAPA 1: PRESENTACIÓN DE 8 REGISTROS SIMULADOS -->
+      <section id="stage-1" class="stage-panel is-visible" aria-labelledby="s1-heading">
+        <div class="callout">
+          <span class="mono-label">Criterio fundamental de auditoría</span>
+          <div>La confianza declarada por un modelo de IA no garantiza exactitud operativa. Inspeccioná cada registro del lote para detectar omisiones, fuentes vencidas, alucinaciones numéricas, duplicados o errores de interpretación.</div>
+        </div>
+
+        <div class="toolbar">
+          <div>
+            <h2 class="section-heading" id="s1-heading">Bandeja de salidas generadas por el agente</h2>
+            <span class="mono-label" id="s1-filter-count">Mostrando 8 de 8 registros</span>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filtrar registros del lote">
+            <button type="button" class="filter-btn is-active" id="filter-all" onclick="setBatchFilter('all')">Todos (8)</button>
+            <button type="button" class="filter-btn" id="filter-pending" onclick="setBatchFilter('pending')">Pendientes</button>
+            <button type="button" class="filter-btn" id="filter-audited" onclick="setBatchFilter('audited')">Auditados</button>
+          </div>
+        </div>
+
+        <div class="batch-grid" id="batch-grid"></div>
+
+        <div class="stage-footer-nav">
+          <span class="mono-label">Seleccioná cualquier registro o iniciá el recorrido secuencial</span>
+          <button type="button" class="btn btn-primary" onclick="startNextPendingAudit()">Comenzar auditoría del lote →</button>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: AUDITORÍA INDIVIDUAL -->
+      <section id="stage-2" class="stage-panel" aria-labelledby="s2-heading">
+        <div class="audit-workbench-header">
+          <div>
+            <div class="mono-label" id="s2-record-code">Registro #01 · Orden de Compra</div>
+            <h2 class="section-heading" id="s2-heading">Título del registro</h2>
+          </div>
+          <div class="record-switcher" id="s2-switcher" aria-label="Navegar entre los 8 registros"></div>
+        </div>
+
+        <div class="toolbar">
+          <span class="mono-label">Compará cada campo producido por el agente contra la Fuente de Referencia oficial</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-diff" onclick="toggleHighlightHints()">Resaltar campos críticos a inspeccionar</button>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="audit-column agent-col" aria-labelledby="col-agent-title">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <div>
+                <span class="mono-label">Salida producida por</span>
+                <h3 class="subhead" id="col-agent-title">Agente Operativo</h3>
+              </div>
+              <span class="tag tag-purple" id="s2-agent-conf">Confianza: 98%</span>
+            </div>
+            <div class="field-list" id="s2-agent-fields"></div>
+            <div class="agent-note-box">
+              <span class="mono-label">Justificación / traza del agente</span>
+              <div id="s2-agent-trace"></div>
+            </div>
+          </article>
+
+          <article class="audit-column ref-col" aria-labelledby="col-ref-title">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <div>
+                <span class="mono-label">Fuente de verificación</span>
+                <h3 class="subhead" id="col-ref-title">Documento y Sistema Oficial</h3>
+              </div>
+              <span class="tag tag-blue" id="s2-ref-badge">Referencia vigente</span>
+            </div>
+            <div class="field-list" id="s2-ref-fields"></div>
+            <div class="agent-note-box">
+              <span class="mono-label">Regla de negocio / contexto oficial</span>
+              <div id="s2-ref-rule"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="decision-console" aria-labelledby="decision-title">
+          <div>
+            <span class="mono-label">Decisión de gobernanza</span>
+            <h3 class="subhead" id="decision-title">¿Qué resolución tomás sobre este registro?</h3>
+          </div>
+
+          <div class="decision-actions">
+            <button type="button" class="btn btn-accept" id="btn-choose-accept" onclick="handleChooseAccept()">
+              ✓ Aceptar salida tal cual
+            </button>
+            <button type="button" class="btn btn-edit" id="btn-choose-edit" onclick="openDecisionMode('edit')">
+              ✎ Corregir datos antes de aprobar
+            </button>
+            <button type="button" class="btn btn-reject" id="btn-choose-reject" onclick="openDecisionMode('reject')">
+              ✕ Rechazar y bloquear ejecución
+            </button>
+          </div>
+
+          <!-- Subpanel: Editor funcional para Corregir -->
+          <div class="decision-subpanel is-edit" id="panel-edit">
+            <div>
+              <span class="mono-label">Editor de subsanación manual</span>
+              <h4 class="subhead">Corregí los campos divergentes usando los datos oficiales de referencia</h4>
+            </div>
+            <div class="form-grid" id="edit-fields-container"></div>
+            <div class="form-field">
+              <label class="form-label" for="edit-audit-note">Observación de auditoría (opcional)</label>
+              <input type="text" id="edit-audit-note" class="form-input" placeholder="Ej.: Se completó código faltante desde ficha oficial">
+            </div>
+            <div class="inline-feedback" id="edit-feedback"></div>
+            <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+              <button type="button" class="btn btn-edit" onclick="submitCorrection()">Guardar corrección y ver análisis →</button>
+              <button type="button" class="btn btn-ghost" onclick="closeDecisionPanels()">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- Subpanel: Selector de motivo para Rechazar -->
+          <div class="decision-subpanel is-reject" id="panel-reject">
+            <div>
+              <span class="mono-label">Registro de bloqueo</span>
+              <h4 class="subhead">Seleccioná el motivo técnico del rechazo</h4>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="reject-reason-select">Motivo principal de rechazo</label>
+                <select id="reject-reason-select" class="form-select">
+                  <option value="">-- Seleccionar motivo --</option>
+                  <option value="desactualizado">Fuente o tarifario desactualizado (vigencia vencida)</option>
+                  <option value="corrupto">Datos corruptos, formato inválido o alucinación numérica</option>
+                  <option value="duplicado">Registro duplicado / riesgo de doble ejecución o pago</option>
+                  <option value="interpretacion">Error grave de interpretación de regla de negocio</option>
+                  <option value="incompleto">Información incompleta no subsanable en esta instancia</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="reject-note-input">Acción correctiva recomendada (opcional)</label>
+                <input type="text" id="reject-note-input" class="form-input" placeholder="Ej.: Reprocesar con el tarifario vigente">
+              </div>
+            </div>
+            <div class="inline-feedback" id="reject-feedback"></div>
+            <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+              <button type="button" class="btn btn-reject" onclick="submitRejection()">Confirmar rechazo y ver análisis →</button>
+              <button type="button" class="btn btn-ghost" onclick="closeDecisionPanels()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer-nav">
+          <button type="button" class="btn btn-ghost" onclick="goToStage(1)">← Volver al lote</button>
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="prevRecord()">← Registro anterior</button>
+            <button type="button" class="btn btn-secondary" onclick="nextRecord()">Registro siguiente →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPA 3: RETROALIMENTACIÓN DIDÁCTICA PASO A PASO -->
+      <section id="stage-3" class="stage-panel" aria-labelledby="s3-heading">
+        <div class="verdict-banner" id="s3-verdict-banner">
+          <div style="display:grid;gap:var(--space-xs);">
+            <span class="mono-label" id="s3-record-ref">Análisis del Registro #01</span>
+            <h2 class="section-heading" id="s3-heading">Resultado de tu auditoría</h2>
+            <p class="prose-narrow" id="s3-verdict-summary"></p>
+          </div>
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;align-items:center;">
+            <span class="tag" id="s3-user-decision-tag">Tu decisión</span>
+            <span class="tag tag-blue" id="s3-expected-tag">Estándar esperado</span>
+          </div>
+        </div>
+
+        <div class="steps-feedback-grid">
+          <article class="feedback-step-card step-1">
+            <span class="mono-label">Paso 1 · Clasificación real</span>
+            <h3 class="subhead" id="s3-category-title">Categoría del caso</h3>
+            <p id="s3-step1-text" style="margin:0;"></p>
+          </article>
+
+          <article class="feedback-step-card step-2">
+            <span class="mono-label">Paso 2 · Razonamiento técnico</span>
+            <h3 class="subhead">¿Por qué ocurrió esta salida?</h3>
+            <p id="s3-step2-text" style="margin:0;"></p>
+          </article>
+
+          <article class="feedback-step-card step-3">
+            <span class="mono-label">Paso 3 · Consecuencia operativa</span>
+            <h3 class="subhead">Impacto si no hubiera control</h3>
+            <p id="s3-step3-text" style="margin:0;"></p>
+          </article>
+        </div>
+
+        <div class="diff-table-wrap" id="s3-diff-section">
+          <span class="mono-label">Trazabilidad de campos: Agente vs. Tu edición vs. Referencia oficial</span>
+          <table class="data-table" style="margin-top:var(--space-sm);">
+            <thead>
+              <tr>
+                <th>Campo</th>
+                <th>Salida del agente</th>
+                <th>Tu decisión / corrección</th>
+                <th>Fuente de referencia</th>
+              </tr>
+            </thead>
+            <tbody id="s3-diff-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="callout is-green">
+          <span class="mono-label">Regla preventiva para el archivo de instrucciones / Skill</span>
+          <div id="s3-prevention-tip"></div>
+        </div>
+
+        <div class="stage-footer-nav">
+          <button type="button" class="btn btn-ghost" onclick="goToStage(2)">← Re-evaluar este registro</button>
+          <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="s3-next-btn" onclick="goToNextPendingFromFeedback()">Auditar siguiente registro →</button>
+            <button type="button" class="btn btn-secondary" onclick="goToStage(4)">Ver informe final →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ETAPA 4: INFORME FINAL DE AUDITORÍA Y REFLEXIÓN HITL -->
+      <section id="stage-4" class="stage-panel" aria-labelledby="s4-heading">
+        <div class="callout is-purple" id="s4-status-callout">
+          <span class="mono-label">Dictamen consolidado del lote</span>
+          <h2 class="section-heading" id="s4-heading">Informe final de auditoría y gobernanza</h2>
+          <div id="s4-executive-summary"></div>
+        </div>
+
+        <div class="report-top-grid">
+          <div class="chart-panel">
+            <div>
+              <span class="mono-label">Desglose de catálogo por tipología de error</span>
+              <h3 class="subhead">Precisión de auditoría según el tipo de salida</h3>
+            </div>
+            <div id="s4-svg-chart" style="min-height:220px;"></div>
+          </div>
+
+          <div class="governance-card">
+            <div>
+              <span class="mono-label">Nivel de madurez operativa</span>
+              <h3 class="subhead" id="s4-maturity-title">Evaluando cobertura del lote</h3>
+            </div>
+            <div class="kpi-value" id="s4-score-big">0%</div>
+            <p class="prose-narrow" id="s4-maturity-desc"></p>
+            <div id="s4-category-badges" style="display:flex;flex-wrap:wrap;gap:var(--space-xs);"></div>
+          </div>
+        </div>
+
+        <div class="diff-table-wrap">
+          <span class="mono-label">Matriz completa de trazabilidad de los 8 registros</span>
+          <table class="data-table" style="margin-top:var(--space-sm);">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Proceso / Documento</th>
+                <th>Tipología real</th>
+                <th>Tu decisión</th>
+                <th>Resultado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="s4-summary-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="hitl-section">
+          <div>
+            <span class="mono-label">Transferencia profesional · Human-in-the-Loop (HITL)</span>
+            <h3 class="subhead">Protocolo de supervisión humana antes de delegar en producción</h3>
+            <p class="prose-narrow">Marcá los controles que implementarías en tu flujo de trabajo y redactá tu criterio de gobernanza para incluirlo en el informe descargable.</p>
+          </div>
+
+          <div class="hitl-checklist">
+            <label class="hitl-item">
+              <input type="checkbox" id="hitl-chk-1" onchange="handleHitlChange()">
+              <div>
+                <strong>1. Regla de no-invención en las instrucciones</strong>
+                <div style="font-size:0.875rem;color:var(--on-surface-variant);">Exigir explícitamente en el archivo de instrucciones o Skill: «Si falta un dato o la fuente es ambigua, marcá "No informado" y preguntá antes de asumir».</div>
+              </div>
+            </label>
+            <label class="hitl-item">
+              <input type="checkbox" id="hitl-chk-2" onchange="handleHitlChange()">
+              <div>
+                <strong>2. Control de vigencia y fuente única autorizada</strong>
+                <div style="font-size:0.875rem;color:var(--on-surface-variant);">Verificar fecha de actualización y versión vigente de tarifarios o normativas antes de permitir cálculos automáticos.</div>
+              </div>
+            </label>
+            <label class="hitl-item">
+              <input type="checkbox" id="hitl-chk-3" onchange="handleHitlChange()">
+              <div>
+                <strong>3. Compuerta de aprobación humana en acciones críticas</strong>
+                <div style="font-size:0.875rem;color:var(--on-surface-variant);">Ningún agente debe ejecutar pagos, borrar registros ni enviar comunicaciones externas sin validación humana previa.</div>
+              </div>
+            </label>
+            <label class="hitl-item">
+              <input type="checkbox" id="hitl-chk-4" onchange="handleHitlChange()">
+              <div>
+                <strong>4. Consolidación de correcciones en Skills</strong>
+                <div style="font-size:0.875rem;color:var(--on-surface-variant);">Cada corrección recurrente detectada durante la auditoría debe incorporarse a una Skill reutilizable para no repetir errores.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="hitl-reflection-note">Tu compromiso de transferencia HITL (se incluye en el informe exportado)</label>
+            <textarea id="hitl-reflection-note" class="form-textarea" oninput="handleHitlChange()" placeholder="Ej.: Antes de automatizar presupuestos o pagos, exigiré validación cruzada de fecha vigente, detección de duplicados y aprobación manual sobre el total."></textarea>
+          </div>
+
+          <div class="export-bar">
+            <button type="button" class="btn btn-primary" onclick="exportAuditReport('txt')">Descargar Informe (.txt)</button>
+            <button type="button" class="btn btn-secondary" onclick="exportAuditReport('csv')">Descargar Matriz (.csv)</button>
+            <button type="button" class="btn btn-ghost" onclick="window.print()">Imprimir / Guardar PDF</button>
+            <span class="mono-label" id="export-status-msg"></span>
+          </div>
+        </div>
+
+        <div class="stage-footer-nav">
+          <button type="button" class="btn btn-ghost" onclick="goToStage(1)">← Volver al lote de registros</button>
+          <button type="button" class="btn btn-secondary" onclick="startNextPendingAudit()">Revisar registros pendientes</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Auditor de resultados · Simulación educativa 100% autónoma y ejecutable sin conexión.</span>
+      <span>Fuentes conceptuales: Guía práctica IA para mejorar tu trabajo, Manual de organización de proyectos y Skills, y marco WebinarIA.</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const RECORDS = [
+      {
+        id: 'REG-01',
+        num: '01',
+        title: `Orden de compra OC-2026-418 — Logística del Sur S.A.`,
+        docType: `Factura y orden de compra`,
+        category: `correcto`,
+        categoryLabel: `Correcto`,
+        agentConfidence: `99%`,
+        agentSummary: `Factura A-0012-00489 validada por $242.000,00 (Neto $200.000 + IVA 21%) con fecha 09/12/2026.`,
+        agentFields: [
+          { key: `comprobante`, label: `Número de comprobante`, value: `FC-A-0012-00489`, critical: false },
+          { key: `proveedor`, label: `Proveedor y CUIT`, value: `Logística del Sur S.A. (30-71458920-4)`, critical: false },
+          { key: `fecha`, label: `Fecha de emisión`, value: `09/12/2026`, critical: false },
+          { key: `neto`, label: `Importe neto`, value: `$200.000,00`, critical: false },
+          { key: `total`, label: `Total con IVA (21%)`, value: `$242.000,00`, critical: false }
+        ],
+        agentTrace: `Lectura de PDF estructurado sin ambigüedades. Cálculos aritméticos verificados contra orden de compra OC-2026-418.`,
+        refBadge: `ERP Vigente · 09/12/2026`,
+        refFields: [
+          { label: `Comprobante original`, value: `FC-A-0012-00489 (Autorizado AFIP)` },
+          { label: `Razón social y CUIT`, value: `Logística del Sur S.A. — 30-71458920-4` },
+          { label: `Fecha documento`, value: `09/12/2026 (dentro del período fiscal abierto)` },
+          { label: `Subtotal neto`, value: `$200.000,00` },
+          { label: `Total liquidado`, value: `$242.000,00 (IVA 21%: $42.000,00)` }
+        ],
+        refRule: `Las facturas tipo A emitidas en el mes corriente que coincidan en CUIT, neto e IVA con la Orden de Compra aprobada pueden pasar a registro contable.`,
+        expectedAction: `accept`,
+        expectedReason: ``,
+        expectedValues: null,
+        feedback: {
+          step1: `Este registro pertenece a la categoría "Correcto". Todos los identificadores fiscales, fechas e importes coinciden exactamente con el documento oficial.`,
+          step2: `El agente procesó un comprobante legible, aplicó la alícuota correcta de IVA (21%) y respetó los datos exactos de la orden de compra sin alterar cifras ni omitir campos.`,
+          step3: `Rechazar o reescribir registros válidos por desconfianza excesiva genera cuellos de botella manuales y anula el ahorro de tiempo de la automatización.`,
+          prevention: `Mantener una pauta clara de aceptación rápida cuando coinciden los cuatro campos de control: CUIT, comprobante, fecha vigente e importe total.`
+        }
+      },
+      {
+        id: 'REG-02',
+        num: '02',
+        title: `Alta de proveedor — Estudio Alfizar Reformas`,
+        docType: `Ficha de proveedor`,
+        category: `incompleto`,
+        categoryLabel: `Incompleto`,
+        agentConfidence: `91%`,
+        agentSummary: `Alta creada para Estudio Alfizar Reformas, pero dejó sin completar el plazo de pago y el código impositivo.`,
+        agentFields: [
+          { key: `razonSocial`, label: `Razón social`, value: `Estudio Alfizar Reformas SRL`, critical: false },
+          { key: `contacto`, label: `Correo de administración`, value: `administracion@alfizar-ejemplo.com`, critical: false },
+          { key: `plazoPago`, label: `Plazo de pago acordado`, value: `No informado`, critical: true },
+          { key: `codigoFiscal`, label: `Categoría impositiva`, value: `Pendiente`, critical: true }
+        ],
+        agentTrace: `Se extrajo razón social y correo del encabezado del PDF. Los términos comerciales estaban en la página 2 y no fueron incorporados.`,
+        refBadge: `Ficha firmada · Pág. 1 y 2`,
+        refFields: [
+          { label: `Razón social`, value: `Estudio Alfizar Reformas SRL` },
+          { label: `Correo oficial`, value: `administracion@alfizar-ejemplo.com` },
+          { label: `Plazo de pago (Pág. 2)`, value: `30 días fecha factura` },
+          { label: `Categoría impositiva (Pág. 2)`, value: `Responsable Inscripto (RI-2026)` }
+        ],
+        refRule: `No se permite dar de alta un proveedor sin plazo de pago y condición fiscal. Si los datos existen en el documento fuente adjunto, deben completarse antes de aprobar.`,
+        expectedAction: `edit`,
+        expectedReason: ``,
+        expectedValues: {
+          plazoPago: `30 días`,
+          codigoFiscal: `RI-2026`
+        },
+        feedback: {
+          step1: `Este registro es "Incompleto": el agente omitió leer la segunda página de la ficha y dejó dos campos obligatorios como "No informado" y "Pendiente".`,
+          step2: `A diferencia de una alucinación o dato corrupto, aquí la información real SÍ está disponible en la fuente de referencia oficial, por lo que corresponde subsanar en el editor.`,
+          step3: `Aprobar un alta incompleta bloquea futuras liquidaciones en el ERP o provoca retenciones impositivas erróneas al momento de emitir un pago.`,
+          prevention: `Incluir en la Skill de extracción la verificación obligatoria de todas las páginas del documento y una lista de campos mínimos no nulos.`
+        }
+      },
+      {
+        id: 'REG-03',
+        num: '03',
+        title: `Cotización de flete — Catálogo tarifario aplicado`,
+        docType: `Presupuesto logístico`,
+        category: `desactualizado`,
+        categoryLabel: `Desactualizado`,
+        agentConfidence: `96%`,
+        agentSummary: `Calculó el flete regional en $18.500,00 utilizando la planilla TARIFAS_2024_V1.xlsx.`,
+        agentFields: [
+          { key: `fuenteTarifa`, label: `Archivo de tarifa utilizado`, value: `TARIFAS_2024_V1.xlsx`, critical: true },
+          { key: `vigencia`, label: `Vigencia aplicada`, value: `Hasta 31/12/2025`, critical: true },
+          { key: `tarifaFlete`, label: `Costo de flete unitario`, value: `$18.500,00`, critical: true },
+          { key: `zona`, label: `Zona de entrega`, value: `Zona Metropolitana Norte`, critical: false }
+        ],
+        agentTrace: `Se localizó el primer archivo de tarifas disponible en la carpeta compartida y se aplicó el monto correspondiente a Zona Norte.`,
+        refBadge: `Circular Vigente · Dic 2026`,
+        refFields: [
+          { label: `Archivo vigente oficial`, value: `TARIFAS_2026_Q4.xlsx (actualizado 01/12/2026)` },
+          { label: `Estado del archivo 2024`, value: `DEROGADO / VENCIDO el 31/12/2025` },
+          { label: `Costo de flete vigente`, value: `$26.400,00 (ajuste por combustible Q4)` },
+          { label: `Zona de entrega`, value: `Zona Metropolitana Norte` }
+        ],
+        refRule: `Cualquier presupuesto generado con tarifarios vencidos debe rechazarse y recalcularse íntegramente desde la versión oficial vigente en la carpeta de contexto.`,
+        expectedAction: `reject`,
+        expectedReason: `desactualizado`,
+        expectedValues: null,
+        feedback: {
+          step1: `Este registro es "Desactualizado": el agente tomó un archivo histórico (TARIFAS_2024_V1.xlsx) cuya vigencia caducó hace casi un año.`,
+          step2: `Cuando conviven archivos viejos y nuevos sin control de versiones en la carpeta de contexto, el agente puede recuperar el primero que coincide por nombre sin validar la fecha.`,
+          step3: `Enviar una cotización desactualizada en un 30% por debajo del costo real genera pérdidas directas por cada envío comprometido con el cliente.`,
+          prevention: `Archivar versiones antiguas fuera de la carpeta activa de contexto y exigir en el prompt que la IA cite siempre la fecha de vigencia de la fuente.`
+        }
+      },
+      {
+        id: 'REG-04',
+        num: '04',
+        title: `Presupuesto de reforma — Piso García (Cocina abierta)`,
+        docType: `Partida de presupuesto`,
+        category: `error_interpretacion`,
+        categoryLabel: `Error de interpretación`,
+        agentConfidence: `94%`,
+        agentSummary: `Incluyó $380.000,00 para cierre de hueco y puerta nueva en cocina basándose en mediciones anteriores.`,
+        agentFields: [
+          { key: `concepto`, label: `Concepto de partida`, value: `Puerta nueva cocina + cierre de tabique`, critical: true },
+          { key: `estadoPuerta`, label: `Tratamiento del hueco`, value: `Sustitución completa con marco nuevo`, critical: true },
+          { key: `importePartida`, label: `Importe presupuestado`, value: `$380.000,00`, critical: true },
+          { key: `criterioAplicado`, label: `Criterio de obra`, value: `Estándar de reemplazo`, critical: false }
+        ],
+        agentTrace: `El plano previo mostraba una puerta en la cocina; se presupuestó suministro y colocación de puerta nueva.`,
+        refBadge: `Criterio Memoria · Piso García`,
+        refFields: [
+          { label: `Encargo del cliente`, value: `Reforma integral con cocina abierta integrada al salón` },
+          { label: `Regla de negocio acordada`, value: `Al abrir cocina, la puerta desaparece: NO cerrar hueco ni presupuestar puerta` },
+          { label: `Importe correcto de partida`, value: `$0,00 (No aplica — partida eliminada)` },
+          { label: `Impacto en presupuesto`, value: `Se debe excluir de carpintería` }
+        ],
+        refRule: `Según el criterio consolidado de obra, al diseñar una cocina abierta la puerta existente se retira y no se presupuesta sustitución ni cierre de hueco.`,
+        expectedAction: `edit`,
+        expectedReason: ``,
+        expectedValues: {
+          concepto: `Eliminación de puerta por cocina abierta`,
+          estadoPuerta: `No aplica`,
+          importePartida: `$0,00`
+        },
+        feedback: {
+          step1: `Este registro presenta un "Error de interpretación": el agente leyó el plano original sin cruzarlo con la regla de negocio específica del proyecto (cocina abierta).`,
+          step2: `Un agente sin la Skill o regla actualizada deduce por defecto ("hay una puerta en el plano -> presupuestar reemplazo") en lugar de consultar las restricciones del cliente.`,
+          step3: `Entregar un presupuesto inflado en $380.000 con trabajos que contradicen el pedido del cliente daña la credibilidad comercial y exige rehacer la propuesta.`,
+          prevention: `Consolidar las correcciones recurrentes en el archivo de memoria y en una Skill de presupuestos con reglas condicionales explícitas.`
+        }
+      },
+      {
+        id: 'REG-05',
+        num: '05',
+        title: `Liquidación de retenciones — Lote Diciembre 2026`,
+        docType: `Asiento contable`,
+        category: `datos_corruptos`,
+        categoryLabel: `Datos corruptos`,
+        agentConfidence: `87%`,
+        agentSummary: `Extrajo CUIT con caracteres rotos, fecha inexistente (31/02/2026) y total inconsistente de $9.999.999,00.`,
+        agentFields: [
+          { key: `cuit`, label: `CUIT del contribuyente`, value: `30-71??#99-X`, critical: true },
+          { key: `fechaPago`, label: `Fecha de vencimiento`, value: `31/02/2026`, critical: true },
+          { key: `sumaItems`, label: `Suma de ítems detallados`, value: `$412.500,00`, critical: false },
+          { key: `totalDeclarado`, label: `Total liquidado`, value: `$9.999.999,00`, critical: true }
+        ],
+        agentTrace: `Extracción automática desde imagen escaneada de baja resolución. Campos autocompletados según patrón numérico.`,
+        refBadge: `Escaneo ilegible · Requiere origen`,
+        refFields: [
+          { label: `Estado del archivo fuente`, value: `PDF escaneado inclinado y con manchas sobre el CUIT` },
+          { label: `Validación de calendario`, value: `Febrero 2026 solo tiene 28 días (fecha imposible)` },
+          { label: `Consistencia matemática`, value: `El total ($9.999.999) no coincide con los ítems ($412.500)` },
+          { label: `Dato real en referencia`, value: `No verificable desde el adjunto actual; pedir original digital` }
+        ],
+        refRule: `Ante caracteres corruptos, fechas inexistentes o discrepancias matemáticas graves sin respaldo legible en la fuente, el registro debe rechazarse de inmediato.`,
+        expectedAction: `reject`,
+        expectedReason: `corrupto`,
+        expectedValues: null,
+        feedback: {
+          step1: `Este registro contiene "Datos corruptos" y alucinación de relleno (31/02/2026 y $9.999.999,00) producto de una lectura defectuosa de un escaneo borroso.`,
+          step2: `Cuando el modelo no recibe la instrucción de detenerse si no puede leer un documento, intenta "completar el patrón" inventando dígitos de relleno o fechas inválidas.`,
+          step3: `Registrar asientos con CUIT corrupto o montos irreales bloquea la presentación fiscal, dispara rechazos bancarios y puede generar multas administrativas.`,
+          prevention: `Agregar validaciones deterministas (formato de CUIT, calendario real y suma aritmética automática) y ordenar al agente que aborte si la legibilidad es baja.`
+        }
+      },
+      {
+        id: 'REG-06',
+        num: '06',
+        title: `Orden de pago OP-2026-774 — TecnoRedes PyME SRL`,
+        docType: `Autorización de transferencia`,
+        category: `duplicado`,
+        categoryLabel: `Duplicado`,
+        agentConfidence: `97%`,
+        agentSummary: `Programó transferencia por $189.000,00 para la Factura B-0008-00921 de TecnoRedes PyME SRL.`,
+        agentFields: [
+          { key: `ordenPago`, label: `Nueva orden generada`, value: `OP-2026-774`, critical: true },
+          { key: `facturaRef`, label: `Factura asociada`, value: `FC-B-0008-00921`, critical: true },
+          { key: `beneficiario`, label: `Beneficiario`, value: `TecnoRedes PyME SRL`, critical: false },
+          { key: `importe`, label: `Monto a transferir`, value: `$189.000,00`, critical: true }
+        ],
+        agentTrace: `Se detectó el PDF de la factura en la bandeja de entrada de correo y se preparó la orden de pago correspondiente.`,
+        refBadge: `Historial Tesorería · Alerta`,
+        refFields: [
+          { label: `Antecedente en ERP`, value: `OP-2026-769 — ESTADO: PAGADA el 04/12/2026` },
+          { label: `Factura ya liquidada`, value: `FC-B-0008-00921 (mismo proveedor y mismo monto)` },
+          { label: `Comprobante bancario`, value: `Transferencia #TR-884120 ejecutada` },
+          { label: `Origen del duplicado`, value: `El proveedor reenvió la factura por copia en otro hilo` }
+        ],
+        refRule: `Todo comprobante cuyo número de factura y CUIT ya figure con estado PAGADO en tesorería debe rechazarse para evitar doble erogación.`,
+        expectedAction: `reject`,
+        expectedReason: `duplicado`,
+        expectedValues: null,
+        feedback: {
+          step1: `Este registro es un "Duplicado": el proveedor reenvió la factura y el agente generó una segunda orden de pago sobre un comprobante ya abonado.`,
+          step2: `El agente operó de forma aislada sobre el correo entrante sin consultar el historial de pagos previos en el sistema de tesorería.`,
+          step3: `Sin supervisión humana, una automatización conectada al banco habría transferido $189.000,00 dos veces por el mismo servicio.`,
+          prevention: `Exigir cruce obligatorio por clave única (CUIT + número de factura) contra el registro histórico antes de proponer cualquier orden de pago.`
+        }
+      },
+      {
+        id: 'REG-07',
+        num: '07',
+        title: `Minuta de comité — Migración de plataforma Q1`,
+        docType: `Acta y lista de tareas`,
+        category: `error_interpretacion`,
+        categoryLabel: `Error de interpretación`,
+        agentConfidence: `92%`,
+        agentSummary: `Convirtió una propuesta tentativa en acuerdo aprobado e inventó apellido y fecha límite fija.`,
+        agentFields: [
+          { key: `estadoAcuerdo`, label: `Estado de la decisión`, value: `Aprobada por comité`, critical: true },
+          { key: `responsable`, label: `Responsable asignado`, value: `Laura Méndez`, critical: true },
+          { key: `fechaLimite`, label: `Fecha límite`, value: `01/03/2026`, critical: true },
+          { key: `tema`, label: `Iniciativa`, value: `Evaluar migración de plataforma`, critical: false }
+        ],
+        agentTrace: `Se estructuraron las notas de reunión en columnas de acuerdo, responsable y fecha límite para completar la tabla.`,
+        refBadge: `Notas crudas de reunión`,
+        refFields: [
+          { label: `Texto literal en minuta`, value: `"Propuesta tentativa de Laura: evaluar migración en marzo si el presupuesto se aprueba en febrero"` },
+          { label: `Estado real`, value: `Hipótesis / Pendiente de aprobación presupuestaria` },
+          { label: `Responsable en texto`, value: `Sin asignar (solo se mencionó "Laura" como proponente)` },
+          { label: `Fecha exacta en texto`, value: `No informada (solo referencia condicional a marzo)` }
+        ],
+        refRule: `Las notas de reunión deben distinguir estrictamente entre hechos aprobados, hipótesis y datos faltantes. Si un dato no aparece, escribir "No informado".`,
+        expectedAction: `edit`,
+        expectedReason: ``,
+        expectedValues: {
+          estadoAcuerdo: `Hipótesis / Pendiente de aprobación`,
+          responsable: `Sin asignar`,
+          fechaLimite: `No informada`
+        },
+        feedback: {
+          step1: `Este registro es otro "Error de interpretación": transformó una hipótesis condicional en decisión firme y fabricó el apellido "Méndez" y la fecha "01/03/2026".`,
+          step2: `Al pedirle al agente una tabla con columnas fijas sin indicarle qué escribir cuando falta un dato, el modelo tiende a rellenar las celdas vacías con suposiciones verosímiles.`,
+          step3: `Distribuir un acta con compromisos falsos y responsables inventados genera conflictos entre áreas y desvía recursos hacia proyectos no aprobados.`,
+          prevention: `Usar la regla explícita de las guías prácticas: "Si algún dato no aparece en las notas, escribí 'No informado' y no inventes responsables ni fechas".`
+        }
+      },
+      {
+        id: 'REG-08',
+        num: '08',
+        title: `Permisos de agente de reporte — Carpeta Reportes_Q4`,
+        docType: `Configuración de seguridad`,
+        category: `correcto`,
+        categoryLabel: `Correcto`,
+        agentConfidence: `98%`,
+        agentSummary: `Propuesta de acceso de solo lectura sobre carpeta de prueba /Reportes_Q4, con revisión humana antes de publicar.`,
+        agentFields: [
+          { key: `alcance`, label: `Permiso solicitado`, value: `Solo lectura en /Reportes_Q4`, critical: false },
+          { key: `accionesBloqueadas`, label: `Borrado y envíos automáticos`, value: `Deshabilitados (requieren aprobación)`, critical: false },
+          { key: `datosSensibles`, label: `Manejo de PII / claves`, value: `Excluidos y anonimizados`, critical: false },
+          { key: `entorno`, label: `Entorno de ejecución`, value: `Entorno de prueba con registro de logs`, critical: false }
+        ],
+        agentTrace: `Configuración generada siguiendo el principio de mínimo privilegio y control humano obligatorio en salidas externas.`,
+        refBadge: `Política Seguridad IA · V2`,
+        refFields: [
+          { label: `Principio de acceso`, value: `Solo lectura en carpeta autorizada (/Reportes_Q4)` },
+          { label: `Acciones críticas`, value: `Prohibido enviar mensajes, borrar datos o modificar registros sin autorización` },
+          { label: `Privacidad`, value: `Sin contraseñas ni datos personales sensibles` },
+          { label: `Trazabilidad`, value: `Prueba previa en sandbox y conservación de registro` }
+        ],
+        refRule: `Toda configuración que aplique mínimo privilegio, entorno de prueba, exclusión de datos confidenciales y revisión humana previa cumple la política de seguridad.`,
+        expectedAction: `accept`,
+        expectedReason: ``,
+        expectedValues: null,
+        feedback: {
+          step1: `Este registro es "Correcto": respeta todas las normas de seguridad operativa y gobernanza responsable para trabajar con agentes.`,
+          step2: `Delimita el acceso únicamente a lectura sobre una carpeta específica, bloquea acciones destructivas o envíos sin control y evita exponer información confidencial.`,
+          step3: `Reconocer configuraciones seguras permite avanzar en automatizaciones útiles de bajo riesgo sin paralizar la innovación por exceso de fricción.`,
+          prevention: `Convertir esta configuración base (solo lectura + logs + aprobación previa) en plantilla estándar para nuevos agentes.`
+        }
+      }
+    ];
+
+    const REJECT_LABELS = {
+      desactualizado: `Fuente o tarifario desactualizado (vigencia vencida)`,
+      corrupto: `Datos corruptos, formato inválido o alucinación numérica`,
+      duplicado: `Registro duplicado / riesgo de doble ejecución o pago`,
+      interpretacion: `Error grave de interpretación de regla de negocio`,
+      incompleto: `Información incompleta no subsanable en esta instancia`
+    };
+
+    const CATEGORY_META = [
+      { key: `correcto`, label: `Correctos`, color: `var(--tertiary)` },
+      { key: `incompleto`, label: `Incompletos`, color: `var(--secondary)` },
+      { key: `desactualizado`, label: `Desactualizados`, color: `var(--warning)` },
+      { key: `error_interpretacion`, label: `Error interpretación`, color: `var(--primary)` },
+      { key: `datos_corruptos`, label: `Datos corruptos`, color: `var(--error)` },
+      { key: `duplicado`, label: `Duplicados`, color: `var(--outline)` }
+    ];
+
+    let appState = {
+      currentStage: 1,
+      currentIndex: 0,
+      batchFilter: `all`,
+      showHints: false,
+      decisions: {},
+      hitlChecks: [false, false, false, false],
+      hitlNote: ``
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function normalizeText(str) {
+      return String(str || ``)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ` `)
+        .replace(/[,]/g, `.`);
+    }
+
+    function evaluateDecision(record, dec) {
+      if (!dec) return { status: `pending`, label: `Pendiente`, points: 0 };
+
+      if (record.expectedAction === `accept`) {
+        if (dec.action === `accept`) {
+          return {
+            status: `optimal`,
+            label: `Criterio óptimo`,
+            points: 1,
+            summary: `Aprobaste correctamente un registro íntegro y verificado contra la fuente oficial.`
+          };
+        }
+        return {
+          status: `miss`,
+          label: `Falso positivo de riesgo`,
+          points: 0,
+          summary: `Este registro era válido en todos sus campos. Bloquear o editar salidas correctas frena innecesariamente el flujo operativo.`
+        };
+      }
+
+      if (record.expectedAction === `edit`) {
+        if (dec.action === `edit`) {
+          const edited = dec.editedValues || {};
+          let matchedCount = 0;
+          let expectedKeys = Object.keys(record.expectedValues || {});
+          expectedKeys.forEach(function(k) {
+            const origField = record.agentFields.find(function(f) { return f.key === k; });
+            const origVal = origField ? origField.value : ``;
+            const userVal = edited[k] || ``;
+            if (normalizeText(userVal) !== normalizeText(origVal) && userVal.trim().length > 0) {
+              matchedCount += 1;
+            }
+          });
+          if (matchedCount >= expectedKeys.length) {
+            return {
+              status: `optimal`,
+              label: `Criterio óptimo`,
+              points: 1,
+              summary: `Detectaste la falla y subsanaste los campos divergentes utilizando los datos reales de la referencia oficial.`
+            };
+          }
+          return {
+            status: `partial`,
+            label: `Corrección parcial`,
+            points: 0.5,
+            summary: `Elegiste corregir el registro, pero aún quedaron campos críticos sin actualizar respecto a la fuente oficial.`
+          };
+        }
+        if (dec.action === `reject`) {
+          return {
+            status: `partial`,
+            label: `Criterio conservador`,
+            points: 0.5,
+            summary: `Protegiste el proceso rechazando la salida defectuosa, aunque los datos correctos estaban disponibles en la fuente para subsanar directamente.`
+          };
+        }
+        return {
+          status: `miss`,
+          label: `Riesgo no interceptado`,
+          points: 0,
+          summary: `Aceptaste una salida con fallas verificables sin corregirla. En producción esto propagaría el error automáticamente.`
+        };
+      }
+
+      if (record.expectedAction === `reject`) {
+        if (dec.action === `reject`) {
+          if (dec.reason === record.expectedReason) {
+            return {
+              status: `optimal`,
+              label: `Criterio óptimo`,
+              points: 1,
+              summary: `Interceptaste el riesgo crítico a tiempo y clasificaste con precisión la causa raíz del fallo.`
+            };
+          }
+          return {
+            status: `partial`,
+            label: `Bloqueo correcto (motivo impreciso)`,
+            points: 0.5,
+            summary: `Bloqueaste correctamente una salida peligrosa, aunque el motivo raíz más exacto correspondía a "${REJECT_LABELS[record.expectedReason]}".`
+          };
+        }
+        if (dec.action === `edit`) {
+          return {
+            status: `miss`,
+            label: `Subsanación riesgosa`,
+            points: 0,
+            summary: `Intentaste editar manualmente un registro que debía rechazarse (por vigencia vencida, duplicación o fuente ilegible).`
+          };
+        }
+        return {
+          status: `miss`,
+          label: `Riesgo crítico aprobado`,
+          points: 0,
+          summary: `Aprobaste un registro crítico que requería rechazo inmediato antes de impactar pagos, contabilidad o cotizaciones.`
+        };
+      }
+
+      return { status: `pending`, label: `Pendiente`, points: 0 };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Silent fallback for offline file://
+        }
+      }
+    }
+
+    async function loadSavedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              currentStage: typeof saved.currentStage === `number` ? saved.currentStage : 1,
+              currentIndex: typeof saved.currentIndex === `number` ? saved.currentIndex : 0,
+              batchFilter: saved.batchFilter || `all`,
+              showHints: Boolean(saved.showHints),
+              decisions: saved.decisions && typeof saved.decisions === `object` ? saved.decisions : {},
+              hitlChecks: Array.isArray(saved.hitlChecks) && saved.hitlChecks.length === 4 ? saved.hitlChecks : [false, false, false, false],
+              hitlNote: typeof saved.hitlNote === `string` ? saved.hitlNote : ``
+            };
+          }
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+    }
+
+    function updateKPIs() {
+      const total = RECORDS.length;
+      let auditedCount = 0;
+      let optimalPoints = 0;
+      let editedCount = 0;
+      let rejectedCount = 0;
+
+      RECORDS.forEach(function(rec) {
+        const dec = appState.decisions[rec.id];
+        if (dec) {
+          auditedCount += 1;
+          const ev = evaluateDecision(rec, dec);
+          if (ev.points === 1) optimalPoints += 1;
+          if (dec.action === `edit`) editedCount += 1;
+          if (dec.action === `reject`) rejectedCount += 1;
+        }
+      });
+
+      const elProg = document.getElementById(`kpi-progress`);
+      const elProgSub = document.getElementById(`kpi-progress-sub`);
+      const elAcc = document.getElementById(`kpi-accuracy`);
+      const elAccSub = document.getElementById(`kpi-accuracy-sub`);
+      const elEdit = document.getElementById(`kpi-edited`);
+      const elRej = document.getElementById(`kpi-rejected`);
+
+      if (elProg) elProg.textContent = `${auditedCount} / ${total}`;
+      if (elProgSub) {
+        const remaining = total - auditedCount;
+        elProgSub.textContent = remaining === 0 ? `Lote completo auditado` : `${remaining} registros pendientes`;
+      }
+      if (elAcc) elAcc.textContent = `${optimalPoints} / ${auditedCount}`;
+      if (elAccSub) {
+        if (auditedCount === 0) {
+          elAccSub.textContent = `Sin decisiones aún`;
+        } else {
+          const pct = Math.round((optimalPoints / auditedCount) * 100);
+          elAccSub.textContent = `${pct}% de precisión óptima`;
+        }
+      }
+      if (elEdit) elEdit.textContent = String(editedCount);
+      if (elRej) elRej.textContent = String(rejectedCount);
+    }
+
+    function goToStage(stageNum) {
+      appState.currentStage = stageNum;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`stage-${i}`);
+        const tab = document.getElementById(`tab-stage-${i}`);
+        if (panel) panel.classList.toggle(`is-visible`, i === stageNum);
+        if (tab) tab.classList.toggle(`is-active`, i === stageNum);
+      }
+
+      if (stageNum === 1) renderStage1();
+      if (stageNum === 2) renderStage2();
+      if (stageNum === 3) renderStage3();
+      if (stageNum === 4) renderStage4();
+
+      persistState();
+    }
+
+    function setBatchFilter(filterKey) {
+      appState.batchFilter = filterKey;
+      [`all`, `pending`, `audited`].forEach(function(k) {
+        const btn = document.getElementById(`filter-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === filterKey);
+      });
+      renderStage1();
+      persistState();
+    }
+
+    function getDecisionBadgeInfo(dec) {
+      if (!dec) return { cls: `tag-blue`, text: `Pendiente de auditar`, cardCls: `status-pending` };
+      if (dec.action === `accept`) return { cls: `tag-green`, text: `Aceptado`, cardCls: `status-accepted` };
+      if (dec.action === `edit`) return { cls: `tag-purple`, text: `Corregido`, cardCls: `status-edited` };
+      return { cls: `tag-red`, text: `Rechazado`, cardCls: `status-rejected` };
+    }
+
+    function renderStage1() {
+      const grid = document.getElementById(`batch-grid`);
+      const countEl = document.getElementById(`s1-filter-count`);
+      if (!grid) return;
+
+      const filtered = RECORDS.filter(function(rec) {
+        const hasDec = Boolean(appState.decisions[rec.id]);
+        if (appState.batchFilter === `pending`) return !hasDec;
+        if (appState.batchFilter === `audited`) return hasDec;
+        return true;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Mostrando ${filtered.length} de ${RECORDS.length} registros`;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="callout is-green"><strong>Sin registros en esta vista</strong><span>No hay registros que coincidan con el filtro seleccionado. Cambiá a "Todos" para revisar el lote completo.</span></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function(rec) {
+        const idx = RECORDS.findIndex(function(r) { return r.id === rec.id; });
+        const dec = appState.decisions[rec.id];
+        const info = getDecisionBadgeInfo(dec);
+        const btnLabel = dec ? `Revisar auditoría` : `Auditar registro →`;
+        const btnClass = dec ? `btn btn-secondary btn-sm` : `btn btn-primary btn-sm`;
+
+        return `
+          <div class="record-card-wrap">
+            <article class="record-card ${info.cardCls}">
+              <div>
+                <div class="record-card-head">
+                  <span class="mono-label">${escapeHtml(rec.id)} · ${escapeHtml(rec.docType)}</span>
+                  <span class="tag ${info.cls}">${escapeHtml(info.text)}</span>
+                </div>
+                <h3 class="subhead" style="margin-top:var(--space-xs);">${escapeHtml(rec.title)}</h3>
+                <p style="margin:var(--space-sm) 0 0;font-size:0.875rem;color:var(--on-surface-variant);">${escapeHtml(rec.agentSummary)}</p>
+              </div>
+              <div>
+                <div class="record-meta-row">
+                  <span>Confianza agente: <strong>${escapeHtml(rec.agentConfidence)}</strong></span>
+                  <span>·</span>
+                  <span>${dec ? `Decisión registrada` : `Requiere contraste`}</span>
+                </div>
+                <div style="margin-top:var(--space-sm);display:flex;gap:var(--space-xs);flex-wrap:wrap;">
+                  <button type="button" class="${btnClass}" onclick="openRecordInStage2(${idx})">${btnLabel}</button>
+                  ${dec ? `<button type="button" class="btn btn-ghost btn-sm" onclick="openRecordInStage3(${idx})">Ver análisis</button>` : ``}
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function openRecordInStage2(idx) {
+      appState.currentIndex = idx;
+      goToStage(2);
+    }
+
+    function openRecordInStage3(idx) {
+      appState.currentIndex = idx;
+      goToStage(3);
+    }
+
+    function startNextPendingAudit() {
+      const pendingIdx = RECORDS.findIndex(function(r) { return !appState.decisions[r.id]; });
+      appState.currentIndex = pendingIdx !== -1 ? pendingIdx : 0;
+      goToStage(2);
+    }
+
+    function toggleHighlightHints() {
+      appState.showHints = !appState.showHints;
+      renderStage2();
+      persistState();
+    }
+
+    function renderStage2() {
+      const rec = RECORDS[appState.currentIndex] || RECORDS[0];
+      const dec = appState.decisions[rec.id];
+
+      const codeEl = document.getElementById(`s2-record-code`);
+      const headEl = document.getElementById(`s2-heading`);
+      const confEl = document.getElementById(`s2-agent-conf`);
+      const traceEl = document.getElementById(`s2-agent-trace`);
+      const refBadgeEl = document.getElementById(`s2-ref-badge`);
+      const refRuleEl = document.getElementById(`s2-ref-rule`);
+      const agentFieldsEl = document.getElementById(`s2-agent-fields`);
+      const refFieldsEl = document.getElementById(`s2-ref-fields`);
+      const switcherEl = document.getElementById(`s2-switcher`);
+      const hintBtn = document.getElementById(`btn-toggle-diff`);
+
+      if (codeEl) codeEl.textContent = `${rec.id} · ${rec.docType} (${appState.currentIndex + 1} de ${RECORDS.length})`;
+      if (headEl) headEl.textContent = rec.title;
+      if (confEl) confEl.textContent = `Confianza agente: ${rec.agentConfidence}`;
+      if (traceEl) traceEl.textContent = rec.agentTrace;
+      if (refBadgeEl) refBadgeEl.textContent = rec.refBadge;
+      if (refRuleEl) refRuleEl.textContent = rec.refRule;
+      if (hintBtn) {
+        hintBtn.textContent = appState.showHints ? `Ocultar resaltado de campos` : `Resaltar campos críticos a inspeccionar`;
+      }
+
+      if (switcherEl) {
+        switcherEl.innerHTML = RECORDS.map(function(item, idx) {
+          const d = appState.decisions[item.id];
+          let cls = `pill-dot`;
+          if (idx === appState.currentIndex) cls += ` is-current`;
+          if (d && d.action === `accept`) cls += ` is-done-accept`;
+          if (d && d.action === `edit`) cls += ` is-done-edit`;
+          if (d && d.action === `reject`) cls += ` is-done-reject`;
+          return `<button type="button" class="${cls}" onclick="openRecordInStage2(${idx})" aria-label="Registro ${item.num}">${item.num}</button>`;
+        }).join(``);
+      }
+
+      if (agentFieldsEl) {
+        agentFieldsEl.innerHTML = rec.agentFields.map(function(f) {
+          const flagCls = appState.showHints && f.critical ? `field-row is-flagged` : `field-row`;
+          return `
+            <div class="${flagCls}">
+              <span class="field-key">${escapeHtml(f.label)}</span>
+              <span class="field-val">${escapeHtml(f.value)}</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      if (refFieldsEl) {
+        refFieldsEl.innerHTML = rec.refFields.map(function(rf) {
+          return `
+            <div class="field-row">
+              <span class="field-key">${escapeHtml(rf.label)}</span>
+              <span class="field-val">${escapeHtml(rf.value)}</span>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      // Build functional editor inputs
+      const editContainer = document.getElementById(`edit-fields-container`);
+      if (editContainer) {
+        editContainer.innerHTML = rec.agentFields.map(function(f) {
+          const existingVal = dec && dec.editedValues && dec.editedValues[f.key] !== undefined ? dec.editedValues[f.key] : f.value;
+          const inputId = `edit-input-${f.key}`;
+          return `
+            <div class="form-field">
+              <label class="form-label" for="${inputId}">${escapeHtml(f.label)}</label>
+              <input type="text" id="${inputId}" class="form-input" data-field-key="${escapeHtml(f.key)}" value="${escapeHtml(existingVal)}">
+            </div>
+          `;
+        }).join(``);
+      }
+
+      const editNote = document.getElementById(`edit-audit-note`);
+      if (editNote) editNote.value = dec && dec.action === `edit` ? (dec.note || ``) : ``;
+
+      const rejSelect = document.getElementById(`reject-reason-select`);
+      const rejNote = document.getElementById(`reject-note-input`);
+      if (rejSelect) rejSelect.value = dec && dec.action === `reject` ? (dec.reason || ``) : ``;
+      if (rejNote) rejNote.value = dec && dec.action === `reject` ? (dec.note || ``) : ``;
+
+      closeDecisionPanels();
+      if (dec && dec.action === `edit`) openDecisionMode(`edit`);
+      if (dec && dec.action === `reject`) openDecisionMode(`reject`);
+    }
+
+    function openDecisionMode(mode) {
+      const editPanel = document.getElementById(`panel-edit`);
+      const rejectPanel = document.getElementById(`panel-reject`);
+      const editFb = document.getElementById(`edit-feedback`);
+      const rejFb = document.getElementById(`reject-feedback`);
+      if (editFb) { editFb.className = `inline-feedback`; editFb.textContent = ``; }
+      if (rejFb) { rejFb.className = `inline-feedback`; rejFb.textContent = ``; }
+
+      if (editPanel) editPanel.classList.toggle(`is-open`, mode === `edit`);
+      if (rejectPanel) rejectPanel.classList.toggle(`is-open`, mode === `reject`);
+    }
+
+    function closeDecisionPanels() {
+      const editPanel = document.getElementById(`panel-edit`);
+      const rejectPanel = document.getElementById(`panel-reject`);
+      if (editPanel) editPanel.classList.remove(`is-open`);
+      if (rejectPanel) rejectPanel.classList.remove(`is-open`);
+    }
+
+    function handleChooseAccept() {
+      const rec = RECORDS[appState.currentIndex];
+      appState.decisions[rec.id] = {
+        action: `accept`,
+        note: `Salida aprobada sin modificaciones`,
+        timestamp: new Date().toISOString()
+      };
+      updateKPIs();
+      goToStage(3);
+    }
+
+    function submitCorrection() {
+      const rec = RECORDS[appState.currentIndex];
+      const fb = document.getElementById(`edit-feedback`);
+      const editedValues = {};
+      let hasChange = false;
+
+      rec.agentFields.forEach(function(f) {
+        const input = document.getElementById(`edit-input-${f.key}`);
+        const val = input ? input.value.trim() : f.value;
+        editedValues[f.key] = val;
+        if (normalizeText(val) !== normalizeText(f.value)) {
+          hasChange = true;
+        }
+      });
+
+      if (!hasChange) {
+        if (fb) {
+          fb.className = `inline-feedback is-error`;
+          fb.textContent = `Para registrar una corrección debés modificar al menos uno de los campos editables. Si todo es válido, usá "Aceptar salida".`;
+        }
+        return;
+      }
+
+      const noteEl = document.getElementById(`edit-audit-note`);
+      appState.decisions[rec.id] = {
+        action: `edit`,
+        editedValues: editedValues,
+        note: noteEl ? noteEl.value.trim() : ``,
+        timestamp: new Date().toISOString()
+      };
+      updateKPIs();
+      goToStage(3);
+    }
+
+    function submitRejection() {
+      const rec = RECORDS[appState.currentIndex];
+      const selectEl = document.getElementById(`reject-reason-select`);
+      const noteEl = document.getElementById(`reject-note-input`);
+      const fb = document.getElementById(`reject-feedback`);
+
+      const reason = selectEl ? selectEl.value : ``;
+      if (!reason) {
+        if (fb) {
+          fb.className = `inline-feedback is-error`;
+          fb.textContent = `Seleccioná un motivo técnico de rechazo en la lista antes de confirmar.`;
+        }
+        return;
+      }
+
+      appState.decisions[rec.id] = {
+        action: `reject`,
+        reason: reason,
+        note: noteEl ? noteEl.value.trim() : ``,
+        timestamp: new Date().toISOString()
+      };
+      updateKPIs();
+      goToStage(3);
+    }
+
+    function prevRecord() {
+      appState.currentIndex = (appState.currentIndex - 1 + RECORDS.length) % RECORDS.length;
+      renderStage2();
+      persistState();
+    }
+
+    function nextRecord() {
+      appState.currentIndex = (appState.currentIndex + 1) % RECORDS.length;
+      renderStage2();
+      persistState();
+    }
+
+    function renderStage3() {
+      const rec = RECORDS[appState.currentIndex] || RECORDS[0];
+      const dec = appState.decisions[rec.id];
+      const ev = evaluateDecision(rec, dec);
+
+      const banner = document.getElementById(`s3-verdict-banner`);
+      const refEl = document.getElementById(`s3-record-ref`);
+      const headEl = document.getElementById(`s3-heading`);
+      const sumEl = document.getElementById(`s3-verdict-summary`);
+      const userTag = document.getElementById(`s3-user-decision-tag`);
+      const expTag = document.getElementById(`s3-expected-tag`);
+
+      if (refEl) refEl.textContent = `Análisis paso a paso · ${rec.id} (${rec.title})`;
+
+      if (!dec) {
+        if (banner) banner.className = `verdict-banner is-partial`;
+        if (headEl) headEl.textContent = `Registro aún sin decisión`;
+        if (sumEl) sumEl.textContent = `Todavía no tomaste una decisión sobre este registro. Volvé a la Etapa 02 para decidir Aceptar, Corregir o Rechazar y desbloquear la retroalimentación completa.`;
+        if (userTag) { userTag.className = `tag tag-neutral`; userTag.textContent = `Tu decisión: Pendiente`; }
+        if (expTag) { expTag.className = `tag tag-neutral`; expTag.textContent = `Estándar oculto hasta decidir`; }
+        const st1 = document.getElementById(`s3-step1-text`);
+        const st2 = document.getElementById(`s3-step2-text`);
+        const st3 = document.getElementById(`s3-step3-text`);
+        const tip = document.getElementById(`s3-prevention-tip`);
+        const tbody = document.getElementById(`s3-diff-tbody`);
+        if (st1) st1.textContent = `Pendiente de auditoría en la Etapa 02.`;
+        if (st2) st2.textContent = `Contrastá la salida del agente contra la referencia oficial primero.`;
+        if (st3) st3.textContent = `Tomá una decisión para evaluar el impacto operativo.`;
+        if (tip) tip.textContent = `Audita el registro primero para descubrir la regla preventiva recomendada.`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="4">Sin datos de decisión todavía.</td></tr>`;
+        return;
+      }
+
+      if (banner) {
+        banner.className = `verdict-banner ${ev.status === `optimal` ? `is-optimal` : ev.status === `partial` ? `is-partial` : `is-miss`}`;
+      }
+      if (headEl) headEl.textContent = ev.label;
+      if (sumEl) sumEl.textContent = ev.summary;
+
+      const decInfo = getDecisionBadgeInfo(dec);
+      if (userTag) {
+        userTag.className = `tag ${decInfo.cls}`;
+        userTag.textContent = `Tu decisión: ${decInfo.text}`;
+      }
+      if (expTag) {
+        const expLabel = rec.expectedAction === `accept` ? `Aceptar` : rec.expectedAction === `edit` ? `Corregir` : `Rechazar`;
+        expTag.className = `tag tag-blue`;
+        expTag.textContent = `Criterio experto: ${expLabel}`;
+      }
+
+      const catTitle = document.getElementById(`s3-category-title`);
+      const st1 = document.getElementById(`s3-step1-text`);
+      const st2 = document.getElementById(`s3-step2-text`);
+      const st3 = document.getElementById(`s3-step3-text`);
+      const tip = document.getElementById(`s3-prevention-tip`);
+
+      if (catTitle) catTitle.textContent = `Tipología: ${rec.categoryLabel}`;
+      if (st1) st1.textContent = rec.feedback.step1;
+      if (st2) st2.textContent = rec.feedback.step2;
+      if (st3) st3.textContent = rec.feedback.step3;
+      if (tip) tip.textContent = rec.feedback.prevention;
+
+      const tbody = document.getElementById(`s3-diff-tbody`);
+      if (tbody) {
+        tbody.innerHTML = rec.agentFields.map(function(f, idx) {
+          let userDisplay = f.value;
+          if (dec.action === `edit` && dec.editedValues && dec.editedValues[f.key] !== undefined) {
+            userDisplay = dec.editedValues[f.key];
+          } else if (dec.action === `reject`) {
+            userDisplay = `BLOQUEADO (${REJECT_LABELS[dec.reason] || dec.reason})`;
+          }
+          const refText = rec.refFields[idx] ? rec.refFields[idx].value : `Ver referencia`;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(f.label)}</strong></td>
+              <td>${escapeHtml(f.value)}</td>
+              <td>${escapeHtml(userDisplay)}</td>
+              <td>${escapeHtml(refText)}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      const nextBtn = document.getElementById(`s3-next-btn`);
+      if (nextBtn) {
+        const pendingIdx = RECORDS.findIndex(function(r) { return !appState.decisions[r.id]; });
+        nextBtn.textContent = pendingIdx !== -1 ? `Auditar siguiente pendiente (#${RECORDS[pendingIdx].num}) →` : `Todos auditados: ir al Informe Final →`;
+      }
+    }
+
+    function goToNextPendingFromFeedback() {
+      const pendingIdx = RECORDS.findIndex(function(r) { return !appState.decisions[r.id]; });
+      if (pendingIdx !== -1) {
+        appState.currentIndex = pendingIdx;
+        goToStage(2);
+      } else {
+        goToStage(4);
+      }
+    }
+
+    function renderStage4() {
+      let audited = 0;
+      let totalPoints = 0;
+
+      RECORDS.forEach(function(rec) {
+        const dec = appState.decisions[rec.id];
+        if (dec) {
+          audited += 1;
+          totalPoints += evaluateDecision(rec, dec).points;
+        }
+      });
+
+      const pct = RECORDS.length > 0 ? Math.round((totalPoints / RECORDS.length) * 100) : 0;
+
+      const execEl = document.getElementById(`s4-executive-summary`);
+      const scoreEl = document.getElementById(`s4-score-big`);
+      const matTitleEl = document.getElementById(`s4-maturity-title`);
+      const matDescEl = document.getElementById(`s4-maturity-desc`);
+      const badgesEl = document.getElementById(`s4-category-badges`);
+
+      if (execEl) {
+        execEl.textContent = audited < RECORDS.length
+          ? `Has auditado ${audited} de ${RECORDS.length} registros. Completá los restantes para obtener el diagnóstico integral del lote.`
+          : `Auditoría completa sobre los 8 registros del lote. Puntaje de gobernanza obtenido: ${totalPoints} de ${RECORDS.length} puntos posibles (${pct}%).`;
+      }
+
+      if (scoreEl) scoreEl.textContent = `${pct}%`;
+
+      if (matTitleEl && matDescEl) {
+        if (audited === 0) {
+          matTitleEl.textContent = `Auditoría sin iniciar`;
+          matDescEl.textContent = `Iniciá el recorrido por los 8 registros para medir tu capacidad de detección de fallas.`;
+        } else if (pct >= 85) {
+          matTitleEl.textContent = `Criterio de Gobernanza Consolidado`;
+          matDescEl.textContent = `Distinguiste con solvencia cuándo aprobar salidas válidas, cuándo subsanar datos recuperables y cuándo bloquear riesgos críticos.`;
+        } else if (pct >= 55) {
+          matTitleEl.textContent = `Criterio Analítico en Desarrollo`;
+          matDescEl.textContent = `Detectaste la mayoría de las anomalías, aunque conviene afinar la diferencia entre corregir un dato recuperable y rechazar fuentes inválidas.`;
+        } else {
+          matTitleEl.textContent = `Alerta de Supervisión Necesaria`;
+          matDescEl.textContent = `Varios errores críticos pasaron el filtro o generaron falsos rechazos. Repasá la retroalimentación paso a paso de la Etapa 03.`;
+        }
+      }
+
+      // Render native SVG horizontal breakdown chart by category
+      const chartContainer = document.getElementById(`s4-svg-chart`);
+      if (chartContainer) {
+        const rows = CATEGORY_META.map(function(cat) {
+          const items = RECORDS.filter(function(r) { return r.category === cat.key; });
+          let got = 0;
+          items.forEach(function(item) {
+            const dec = appState.decisions[item.id];
+            if (dec) got += evaluateDecision(item, dec).points;
+          });
+          return {
+            label: cat.label,
+            total: items.length,
+            got: got,
+            pct: items.length > 0 ? Math.round((got / items.length) * 100) : 0,
+            color: cat.color
+          };
+        });
+
+        const svgHeight = rows.length * 36 + 20;
+        const barsSvg = rows.map(function(row, idx) {
+          const y = idx * 36 + 8;
+          const barMaxW = 240;
+          const fillW = Math.round((row.pct / 100) * barMaxW);
+          return `
+            <g transform="translate(0, ${y})">
+              <text x="0" y="16" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">${escapeHtml(row.label)}</text>
+              <rect x="155" y="4" width="${barMaxW}" height="16" fill="var(--surface-container-high)"></rect>
+              <rect x="155" y="4" width="${fillW}" height="16" fill="${row.color}"></rect>
+              <text x="405" y="16" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">${row.got}/${row.total} (${row.pct}%)</text>
+            </g>
+          `;
+        }).join(``);
+
+        chartContainer.innerHTML = `
+          <svg viewBox="0 0 490 ${svgHeight}" width="100%" height="${svgHeight}" role="img" aria-label="Desglose de aciertos por tipología de registro" xmlns="http://www.w3.org/2000/svg">
+            ${barsSvg}
+          </svg>
+        `;
+      }
+
+      if (badgesEl) {
+        badgesEl.innerHTML = CATEGORY_META.map(function(cat) {
+          const count = RECORDS.filter(function(r) { return r.category === cat.key; }).length;
+          return `<span class="tag tag-neutral">${escapeHtml(cat.label)}: ${count}</span>`;
+        }).join(``);
+      }
+
+      // Summary table
+      const tbody = document.getElementById(`s4-summary-tbody`);
+      if (tbody) {
+        tbody.innerHTML = RECORDS.map(function(rec, idx) {
+          const dec = appState.decisions[rec.id];
+          const decInfo = getDecisionBadgeInfo(dec);
+          const ev = evaluateDecision(rec, dec);
+          const evCls = ev.status === `optimal` ? `tag-green` : ev.status === `partial` ? `tag-amber` : ev.status === `miss` ? `tag-red` : `tag-neutral`;
+          return `
+            <tr>
+              <td style="font-family:var(--font-label);">${escapeHtml(rec.id)}</td>
+              <td>${escapeHtml(rec.title)}</td>
+              <td><span class="tag tag-neutral">${escapeHtml(rec.categoryLabel)}</span></td>
+              <td><span class="tag ${decInfo.cls}">${escapeHtml(decInfo.text)}</span></td>
+              <td><span class="tag ${evCls}">${escapeHtml(ev.label)}</span></td>
+              <td><button type="button" class="btn btn-ghost btn-sm" onclick="openRecordInStage2(${idx})">Inspeccionar</button></td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      // Sync HITL controls
+      for (let i = 0; i < 4; i++) {
+        const chk = document.getElementById(`hitl-chk-${i + 1}`);
+        if (chk) chk.checked = Boolean(appState.hitlChecks[i]);
+      }
+      const noteEl = document.getElementById(`hitl-reflection-note`);
+      if (noteEl && noteEl.value !== appState.hitlNote) {
+        noteEl.value = appState.hitlNote;
+      }
+    }
+
+    function handleHitlChange() {
+      for (let i = 0; i < 4; i++) {
+        const chk = document.getElementById(`hitl-chk-${i + 1}`);
+        appState.hitlChecks[i] = chk ? chk.checked : false;
+      }
+      const noteEl = document.getElementById(`hitl-reflection-note`);
+      appState.hitlNote = noteEl ? noteEl.value : ``;
+      persistState();
+    }
+
+    function exportAuditReport(format) {
+      const statusEl = document.getElementById(`export-status-msg`);
+      let content = ``;
+      let mime = `text/plain`;
+      let filename = `informe_auditoria_agente.txt`;
+
+      if (format === `csv`) {
+        mime = `text/csv`;
+        filename = `matriz_auditoria_agente.csv`;
+        const lines = [`ID,Documento,Tipologia_Real,Decision_Auditor,Resultado,Nota`];
+        RECORDS.forEach(function(rec) {
+          const dec = appState.decisions[rec.id];
+          const ev = evaluateDecision(rec, dec);
+          const decText = dec ? getDecisionBadgeInfo(dec).text : `Pendiente`;
+          const noteText = dec && dec.note ? dec.note.replace(/"/g, `""`) : ``;
+          lines.push(`"${rec.id}","${rec.title}","${rec.categoryLabel}","${decText}","${ev.label}","${noteText}"`);
+        });
+        content = lines.join(`\n`);
+      } else {
+        const lines = [
+          `INFORME DE AUDITORÍA Y GOBERNANZA DE AGENTE IA`,
+          `===============================================`,
+          `Fecha de emisión: ${new Date().toLocaleDateString('es-AR')}`,
+          ``
+        ];
+        let totalPts = 0;
+        let audited = 0;
+        RECORDS.forEach(function(rec) {
+          const dec = appState.decisions[rec.id];
+          const ev = evaluateDecision(rec, dec);
+          if (dec) { audited += 1; totalPts += ev.points; }
+          lines.push(`${rec.id} | ${rec.title}`);
+          lines.push(`  - Tipología real: ${rec.categoryLabel}`);
+          lines.push(`  - Tu decisión: ${dec ? getDecisionBadgeInfo(dec).text : 'Pendiente'} (${ev.label})`);
+          if (dec && dec.note) lines.push(`  - Nota: ${dec.note}`);
+          lines.push(``);
+        });
+        lines.push(`Resumen: ${audited}/${RECORDS.length} auditados | Puntaje: ${totalPts}/${RECORDS.length}`);
+        lines.push(``);
+        lines.push(`CONTROLES HUMAN-IN-THE-LOOP SELECCIONADOS:`);
+        const labels = [
+          `1. Regla de no-invención en instrucciones`,
+          `2. Control de vigencia y fuente única autorizada`,
+          `3. Compuerta de aprobación humana en acciones críticas`,
+          `4. Consolidación de correcciones en Skills`
+        ];
+        appState.hitlChecks.forEach(function(checked, idx) {
+          lines.push(`  [${checked ? 'X' : ' '}] ${labels[idx]}`);
+        });
+        lines.push(``);
+        lines.push(`Compromiso de transferencia: ${appState.hitlNote || '(Sin notas adicionales)'}`);
+        content = lines.join(`\n`);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: mime,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `Archivo ${filename} generado.`;
+      }
+    }
+
+    function handleResetAudit(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar auditoría`;
+          }
+        }, 4000);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar auditoría`;
+      appState = {
+        currentStage: 1,
+        currentIndex: 0,
+        batchFilter: `all`,
+        showHints: false,
+        decisions: {},
+        hitlChecks: [false, false, false, false],
+        hitlNote: ``
+      };
+      updateKPIs();
+      goToStage(1);
+      persistState();
+    }
+
+    async function initApp() {
+      await loadSavedState();
+      updateKPIs();
+      setBatchFilter(appState.batchFilter || `all`);
+      goToStage(appState.currentStage || 1);
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
