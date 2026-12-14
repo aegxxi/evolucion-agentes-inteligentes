@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>Transformador y Reestructurador de Prompts Modulares</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon Light) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic & Governance tokens */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --on-positive-container: #0e6027;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --on-warning-container: #684e00;
+      --error-container: #fff1f1;
+      --on-error-container: #a2191f;
+      --focus: #0f62fe;
+
+      /* Data series & Owner colors */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --owner-human: #005d5d;
+      --owner-human-bg: #d9fbfb;
+      --owner-ai: #0f62fe;
+      --owner-ai-bg: #d0e2ff;
+      --owner-collab: #6929c4;
+      --owner-collab-bg: #e8daff;
+
+      /* Code & Tag highlights */
+      --var-bg: #e8daff;
+      --var-fg: #491d8b;
+      --val-bg: #defbe6;
+      --val-fg: #0e6027;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #161616;
+      --surface-container-low: #262626;
+      --surface-container: #262626;
+      --surface-container-high: #393939;
+
+      --on-surface: #f4f4f4;
+      --on-surface-variant: #c6c6c6;
+
+      --outline: #8d8d8d;
+      --outline-variant: #393939;
+
+      --primary: #78a9ff;
+      --on-primary: #161616;
+      --primary-container: #002d9c;
+      --on-primary-container: #edf5ff;
+      --secondary: #a8a8a8;
+      --tertiary: #42be65;
+      --error: #ff8389;
+      --on-error: #161616;
+
+      --positive: #42be65;
+      --positive-container: #073b1a;
+      --on-positive-container: #a7f0ba;
+      --warning: #f1c21b;
+      --warning-container: #382c00;
+      --on-warning-container: #fddc69;
+      --error-container: #520408;
+      --on-error-container: #ffd7d9;
+      --focus: #78a9ff;
+
+      --data-1: #78a9ff;
+      --data-2: #be95ff;
+      --data-3: #3ddbd9;
+      --data-4: #ff7eb6;
+      --data-context: #6f6f6f;
+
+      --owner-human: #3ddbd9;
+      --owner-human-bg: #003b3b;
+      --owner-ai: #78a9ff;
+      --owner-ai-bg: #002d9c;
+      --owner-collab: #be95ff;
+      --owner-collab-bg: #31135e;
+
+      --var-bg: #31135e;
+      --var-fg: #e8daff;
+      --val-bg: #073b1a;
+      --val-fg: #a7f0ba;
+
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.45);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .display-title {
+      font-size: var(--display-size);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+    }
+    .subhead-title {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .helper-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Top Header & Global Toolbar */
+    .top-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .header-main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .header-copy {
+      max-width: 65ch;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-group.grow {
+      flex: 1 1 280px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Carbon Inputs & Selects */
+    .carbon-input, .carbon-select, .carbon-textarea {
+      width: 100%;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .carbon-input, .carbon-select {
+      min-height: 44px;
+    }
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .carbon-textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .layer .carbon-input,
+    .layer .carbon-select,
+    .layer .carbon-textarea {
+      background: var(--background);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 22%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-neutral:hover {
+      background: var(--outline-variant);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .btn-danger.armed {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Inline Status Banner */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      font-size: 0.875rem;
+    }
+    .status-strip.is-positive { border-left-color: var(--positive); }
+    .status-strip.is-warning { border-left-color: var(--warning); }
+    .status-strip.is-error { border-left-color: var(--error); }
+
+    /* 7-Step Pipeline Strip */
+    .pipeline-section {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      background: var(--outline-variant);
+      border: var(--rule);
+    }
+    .pipeline-step {
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pipeline-step:hover {
+      background: var(--surface-container-high);
+    }
+    .pipeline-step.is-active {
+      background: var(--background);
+      border-bottom: var(--indicator);
+    }
+    .step-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .step-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .step-meta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Containers */
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .layer {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Asymmetric 2-Column Grids */
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-6-6 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Chips & Tags */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 24px;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-mono {
+      font-family: var(--font-label);
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .tag-error {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .tag-human {
+      background: var(--owner-human-bg);
+      color: var(--owner-human);
+    }
+    .tag-ai {
+      background: var(--owner-ai-bg);
+      color: var(--owner-ai);
+    }
+    .tag-collab {
+      background: var(--owner-collab-bg);
+      color: var(--owner-collab);
+    }
+    .tag-var {
+      background: var(--var-bg);
+      color: var(--var-fg);
+      font-family: var(--font-label);
+    }
+    .tag-val {
+      background: var(--val-bg);
+      color: var(--val-fg);
+      font-family: var(--font-label);
+    }
+
+    /* Lexical Analysis Grid */
+    .lexical-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .lexical-item {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .lexical-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Module Editor Cards */
+    .modules-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .module-card {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .module-card.is-disabled {
+      border-left-color: var(--outline);
+      opacity: 0.68;
+    }
+    .module-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .module-id-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1 1 200px;
+    }
+    .module-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .module-title-input {
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: 4px 6px;
+      min-height: 36px;
+      flex: 1 1 140px;
+    }
+    .module-title-input:hover,
+    .module-title-input:focus {
+      border-bottom-color: var(--outline);
+      background: var(--surface-container);
+    }
+    .module-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .owner-select {
+      min-height: 36px;
+      padding: 4px var(--space-lg) 4px var(--space-sm);
+      background: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .module-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Variables Parametrization */
+    .var-card {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .var-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .val-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 2px var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .val-pill.is-selected {
+      background: var(--val-bg);
+      color: var(--val-fg);
+      border-color: var(--positive);
+      font-weight: 600;
+    }
+    .val-remove {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      padding: 0 4px;
+      font-weight: 700;
+      min-width: 24px;
+      min-height: 24px;
+    }
+    .inline-add-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-xs);
+    }
+
+    /* 6-Criteria Governance Audit Matrix */
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .audit-card {
+      background: var(--surface-container);
+      border-left: 4px solid var(--outline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .audit-card.status-pass { border-left-color: var(--positive); }
+    .audit-card.status-warn { border-left-color: var(--warning); }
+    .audit-card.status-fail { border-left-color: var(--error); }
+    .audit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    /* 5 Real-Time Diagnostic Diagrams Grid (All 5 visible simultaneously) */
+    .diagrams-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .diag-card {
+      background: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .diag-span-6 { grid-column: span 6; }
+    .diag-span-4 { grid-column: span 4; }
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .diag-canvas-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .diag-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .key-metric {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dual Output View */
+    .output-pane {
+      background: var(--background);
+      border: var(--rule);
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .output-pane-head {
+      background: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .output-body {
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 460px;
+      overflow-y: auto;
+      margin: 0;
+    }
+    .hl-val {
+      background: var(--val-bg);
+      color: var(--val-fg);
+      padding: 1px 4px;
+      font-weight: 600;
+    }
+    .hl-var {
+      background: var(--var-bg);
+      color: var(--var-fg);
+      padding: 1px 4px;
+      font-weight: 600;
+    }
+    .hl-mod {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .json-preview-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      white-space: pre;
+      overflow: auto;
+      max-height: 360px;
+      margin: 0;
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    /* Hidden utility */
+    .is-hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .pipeline-track {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .split-7-5, .split-6-6 {
+        grid-template-columns: 1fr;
+      }
+      .diag-span-6, .diag-span-4 {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .diag-span-6, .diag-span-4 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .pipeline-track {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .toolbar-row {
+        padding: var(--space-sm);
+      }
+      .btn {
+        width: 100%;
+      }
+      .module-controls .btn,
+      .inline-add-row .btn,
+      .audit-card .btn,
+      .output-pane-head .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER & GLOBAL CONTROLS -->
+    <header class="top-header">
+      <div class="header-main">
+        <div class="header-copy">
+          <span class="mono-label">Arquitectura de Trabajo con IA · Taller de Automatización y Skills</span>
+          <h1 class="headline display-title">Transformador y Reestructurador de <strong>Prompts Modulares</strong></h1>
+          <p class="helper-text">Convierte instrucciones coloquiales en arquitectura modular reutilizable, parametrizada con etiquetas <code>{variable}</code> y listas <code>[valores]</code>, auditada bajo gobernanza humana y exportable en JSON para el Constructor Modular.</p>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="btn btn-neutral" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y modo oscuro">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span id="theme-label">Modo Oscuro</span>
+          </button>
+          <button type="button" class="btn btn-danger" id="btn-reset" onclick="resetWorkspace(this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LIBRARY & PERSISTENCE TOOLBAR -->
+      <div class="toolbar-row" role="region" aria-label="Biblioteca operativa y persistencia">
+        <div class="field-group grow">
+          <label class="field-label" for="template-select">Biblioteca Operativa (Plantillas del Taller)</label>
+          <select id="template-select" class="carbon-select" onchange="loadSelectedTemplate(this.value)">
+            <option value="blank">0. Lienzo en Blanco</option>
+            <option value="auditor">1. Auditor de Resultados (Human-in-the-Loop)</option>
+            <option value="flow_designer">2. Diseñador de Flujos de Automatización</option>
+            <option value="change_detector">3. Detector de Cambios y Monitoreo Web</option>
+            <option value="skill_builder">4. Constructor de Skill (SKILL.md Portable)</option>
+            <option value="web_extractor">5. Analista de Extracción Web y Datos Estructurados</option>
+            <option value="rescue_handover">6. Prompt de Rescate y Continuidad (Handover)</option>
+            <option value="agent_orchestrator">7. Orquestador de Agente Multi-Paso (Carpeta Maestra)</option>
+            <option value="context_purger">8. Purgador de Contexto y Tokens (Alquimia)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="saveWorkspaceState()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>Guardar local</span>
+        </button>
+
+        <button type="button" class="btn btn-neutral" onclick="loadWorkspaceState()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Cargar guardado</span>
+        </button>
+
+        <button type="button" class="btn btn-neutral" onclick="triggerImportJson()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importar JSON</span>
+        </button>
+        <input type="file" id="json-file-input" accept=".json" class="is-hidden" onchange="handleImportJsonFile(event)">
+
+        <button type="button" class="btn btn-primary" onclick="exportConstructorJson()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span>Exportar JSON</span>
+        </button>
+      </div>
+
+      <div id="status-strip" class="status-strip" role="status" aria-live="polite">
+        <span id="status-message">Listo para transformar un prompt coloquial en arquitectura modular y parametrizada.</span>
+        <span class="mono-label" id="status-timestamp">Sin cambios pendientes</span>
+      </div>
+    </header>
+
+    <!-- 7-STEP INTERACTIVE PIPELINE -->
+    <section class="pipeline-section" aria-label="Pipeline de transformación en 7 pasos">
+      <div class="pipeline-track" id="pipeline-track">
+        <button type="button" class="pipeline-step is-active" data-step="1" onclick="focusPipelineStep(1, 'sec-entrada')">
+          <span class="step-code">Paso 01</span>
+          <span class="step-name">Dominio</span>
+          <span class="step-meta" id="pipe-domain">—</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="2" onclick="focusPipelineStep(2, 'sec-entrada')">
+          <span class="step-code">Paso 02</span>
+          <span class="step-name">Entrada coloquial</span>
+          <span class="step-meta" id="pipe-words">0 palabras</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="3" onclick="focusPipelineStep(3, 'sec-lexico')">
+          <span class="step-code">Paso 03</span>
+          <span class="step-name">Análisis e intención</span>
+          <span class="step-meta" id="pipe-intent">0 verbos</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="4" onclick="focusPipelineStep(4, 'sec-modulos')">
+          <span class="step-code">Paso 04</span>
+          <span class="step-name">Módulos</span>
+          <span class="step-meta" id="pipe-modules">0/0 activos</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="5" onclick="focusPipelineStep(5, 'sec-variables')">
+          <span class="step-code">Paso 05</span>
+          <span class="step-name">Variables { } y [ ]</span>
+          <span class="step-meta" id="pipe-vars">0 vars</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="6" onclick="focusPipelineStep(6, 'sec-auditoria')">
+          <span class="step-code">Paso 06</span>
+          <span class="step-name">Tokens y Auditoría</span>
+          <span class="step-meta" id="pipe-audit">0/6 · 0 tok</span>
+        </button>
+        <button type="button" class="pipeline-step" data-step="7" onclick="focusPipelineStep(7, 'sec-salida')">
+          <span class="step-code">Paso 07</span>
+          <span class="step-name">Salida y JSON</span>
+          <span class="step-meta" id="pipe-output">Listo</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2 & 3: INFORMAL INPUT + REAL-TIME LEXICAL INTELLIGENCE -->
+    <section class="section-block" id="sec-entrada">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Etapas 01–03 · De lenguaje informal a estructura operativa</span>
+          <h2 class="headline section-title">Origen Informal e <strong>Inteligencia Léxica</strong></h2>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="loadWeakColloquialExample()">Cargar ejemplo débil</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearInformalInput()">Limpiar entrada</button>
+        </div>
+      </div>
+
+      <div class="split-7-5">
+        <div class="layer">
+          <div class="field-group">
+            <label class="field-label" for="informal-input">Prompt en lenguaje coloquial, informal o desestructurado</label>
+            <textarea id="informal-input" class="carbon-textarea" rows="6" oninput="handleInformalInput()" placeholder="Ejemplo: Che, fijate estos pdfs que me pasaron y hazme algo rápido para saber si los precios están bien o si inventaron algo, armalo en una tablita porfa..."></textarea>
+          </div>
+          <div class="chip-row" style="justify-content: space-between;">
+            <span class="helper-text">El análisis léxico se actualiza al escribir. Pulsa el botón para generar o regenerar los módulos automáticamente desde este texto.</span>
+            <button type="button" class="btn btn-primary" onclick="transformColloquialToModules()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Transformar a Módulos</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="layer" id="sec-lexico">
+          <div class="section-head">
+            <h3 class="subhead-title">Panel de Análisis Léxico e Intención</h3>
+            <span class="tag tag-mono" id="lex-word-badge">0 palabras</span>
+          </div>
+          <div class="lexical-grid">
+            <div class="lexical-item">
+              <span class="mono-label">Dominio profesional clasificado</span>
+              <div class="chip-row" id="lex-domain-box"></div>
+            </div>
+            <div class="lexical-item">
+              <span class="mono-label">Verbos clave de acción detectados</span>
+              <div class="chip-row" id="lex-verbs-box"></div>
+            </div>
+            <div class="lexical-item">
+              <span class="mono-label">Restricciones y señales identificadas</span>
+              <div class="chip-row" id="lex-constraints-box"></div>
+            </div>
+            <div class="lexical-item">
+              <span class="mono-label">Muletillas o vicios coloquiales detectados</span>
+              <div class="chip-row" id="lex-fillers-box"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4 & 5: MODULAR EDITOR + PARAMETRIZATION -->
+    <section class="section-block" id="sec-modulos">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Etapas 04–05 · Arquitectura modular y variables reutilizables</span>
+          <h2 class="headline section-title">Estructura Modular y <strong>Parametrización</strong></h2>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="btn btn-neutral btn-sm" onclick="toggleAllModules(true)">Activar todos</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="toggleAllModules(false)">Desactivar todos</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCustomModuleForm()">+ Módulo personalizado</button>
+        </div>
+      </div>
+
+      <!-- Inline Form for Custom Module -->
+      <div id="custom-module-panel" class="layer is-hidden">
+        <div class="section-head">
+          <h3 class="subhead-title">Nuevo módulo personalizado</h3>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="toggleCustomModuleForm()">Cerrar</button>
+        </div>
+        <div class="split-6-6">
+          <div class="field-group">
+            <label class="field-label" for="new-mod-title">Nombre del módulo</label>
+            <input type="text" id="new-mod-title" class="carbon-input" placeholder="Ej. Límites de Privacidad / Criterio de Cierre">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-mod-owner">Responsable de Gobernanza</label>
+            <select id="new-mod-owner" class="carbon-select">
+              <option value="Humano">Humano (Control / Decisión)</option>
+              <option value="IA">IA (Procesamiento)</option>
+              <option value="Colaborativo">Colaborativo (Humano + IA)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-mod-content">Contenido del módulo (admite etiquetas {variable})</label>
+          <textarea id="new-mod-content" class="carbon-textarea" rows="3" placeholder="Redacta las reglas imperativas de este bloque..."></textarea>
+        </div>
+        <div class="chip-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addCustomModule()">Agregar al flujo modular</button>
+        </div>
+      </div>
+
+      <div class="split-7-5">
+        <!-- Modules List -->
+        <div class="layer">
+          <div class="section-head">
+            <h3 class="subhead-title">Módulos Independientes</h3>
+            <span class="mono-label" id="modules-counter">0 activos</span>
+          </div>
+          <div class="modules-stack" id="modules-container"></div>
+        </div>
+
+        <!-- Variables & Values Parametrization -->
+        <div class="layer" id="sec-variables">
+          <div class="section-head">
+            <h3 class="subhead-title">Variables <code>{etiqueta}</code> y <code>[valores]</code></h3>
+            <span class="mono-label" id="vars-counter">0 variables</span>
+          </div>
+          <p class="helper-text">Haz clic en <strong>Insertar</strong> para pegar la etiqueta <code>{variable}</code> en el módulo que estés editando, o selecciona el <code>[valor]</code> activo para compilar el prompt final.</p>
+
+          <div class="layer">
+            <div class="field-group">
+              <label class="field-label" for="new-var-name">Nombre de nueva variable (sin llaves)</label>
+              <input type="text" id="new-var-name" class="carbon-input" placeholder="ej. audiencia_destino">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-var-values">Lista de valores iniciales (separados por coma)</label>
+              <input type="text" id="new-var-values" class="carbon-input" placeholder="ej. Equipo directivo, Clientes PyME, Área técnica">
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addNewVariable()">+ Agregar variable parametrizada</button>
+          </div>
+
+          <div id="variables-container" class="modules-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6: GOVERNANCE & QUALITY AUDIT MATRIX -->
+    <section class="section-block" id="sec-auditoria">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Etapa 06 · Gobernanza y prevención de errores</span>
+          <h2 class="headline section-title">Control de Calidad y <strong>Auditoría (6 Criterios)</strong></h2>
+        </div>
+        <div class="chip-row">
+          <span class="tag tag-mono" id="audit-score-badge">0 / 6 aprobados</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="autoFixAllAuditCriteria()">Auto-reparar criterios faltantes</button>
+        </div>
+      </div>
+
+      <div class="audit-grid" id="audit-matrix-container"></div>
+    </section>
+
+    <!-- 5 REAL-TIME DIAGNOSTIC DIAGRAMS (ALL 5 SIMULTANEOUSLY VISIBLE) -->
+    <section class="section-block" id="sec-diagnosticos">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Telemetría en vivo · Los 5 paneles visibles simultáneamente</span>
+          <h2 class="headline section-title">Diagramas de <strong>Diagnóstico en Tiempo Real</strong></h2>
+        </div>
+        <div class="field-group" style="min-width: 210px;">
+          <label class="field-label" for="budget-limit-select">Presupuesto máximo de contexto</label>
+          <select id="budget-limit-select" class="carbon-select" onchange="updateBudgetLimit(this.value)">
+            <option value="1000">1,000 tokens (Micro-Skill)</option>
+            <option value="2000" selected>2,000 tokens (Estándar operativo)</option>
+            <option value="4000">4,000 tokens (Proyecto amplio)</option>
+            <option value="8000">8,000 tokens (Agente complejo)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="diagrams-grid">
+        <!-- 01 · SECUENCIA -->
+        <article class="diag-card diag-span-6">
+          <div class="diag-header">
+            <div>
+              <span class="mono-label">01 · Secuencia</span>
+              <h3 class="subhead-title">Grafo de secuencia modular</h3>
+            </div>
+            <span class="tag tag-mono" id="diag1-badge">0 nodos activos</span>
+          </div>
+          <div class="diag-canvas-box" id="diag1-container"></div>
+          <p class="helper-text">Muestra el orden real de ejecución de los bloques activos; los bloques desactivados quedan punteados como omitidos.</p>
+        </article>
+
+        <!-- 02 · DEPENDENCIAS -->
+        <article class="diag-card diag-span-6">
+          <div class="diag-header">
+            <div>
+              <span class="mono-label">02 · Dependencias</span>
+              <h3 class="subhead-title">Red interactiva de variables y valores</h3>
+            </div>
+            <span class="tag tag-mono" id="diag2-badge">0 enlaces</span>
+          </div>
+          <div class="diag-canvas-box" id="diag2-container"></div>
+          <p class="helper-text">Haz clic sobre cualquier nodo <code>{variable}</code> para resaltar qué módulos la consumen y su <code>[valor]</code> activo.</p>
+        </article>
+
+        <!-- 03 · PRESUPUESTO -->
+        <article class="diag-card diag-span-4">
+          <div class="diag-header">
+            <div>
+              <span class="mono-label">03 · Presupuesto</span>
+              <h3 class="subhead-title">Context Budget (Tokens)</h3>
+            </div>
+            <span class="tag tag-mono" id="diag3-status-tag">Óptimo</span>
+          </div>
+          <div class="diag-canvas-box" id="diag3-container"></div>
+          <p class="helper-text">Estimación en tiempo real (~1.33 tokens por palabra + etiquetas) frente al límite configurado para evitar fatiga de atención.</p>
+        </article>
+
+        <!-- 04 · GOBERNANZA -->
+        <article class="diag-card diag-span-4">
+          <div class="diag-header">
+            <div>
+              <span class="mono-label">04 · Gobernanza</span>
+              <h3 class="subhead-title">Balance Humano / IA / Col</h3>
+            </div>
+            <span class="tag tag-mono" id="diag4-balance-tag">H:0 · IA:0 · Col:0</span>
+          </div>
+          <div class="diag-canvas-box" id="diag4-container"></div>
+          <p class="helper-text">Proporción de responsabilidad operativa entre control humano, ejecución de IA y validación colaborativa.</p>
+        </article>
+
+        <!-- 05 · AUDITORÍA -->
+        <article class="diag-card diag-span-4">
+          <div class="diag-header">
+            <div>
+              <span class="mono-label">05 · Auditoría</span>
+              <h3 class="subhead-title">Semáforo de calidad y seguridad</h3>
+            </div>
+            <span class="tag tag-mono" id="diag5-score-tag">0%</span>
+          </div>
+          <div class="diag-canvas-box" id="diag5-container"></div>
+          <p class="helper-text">Estado visual de las 6 reglas de gobernanza: completitud, anti-alucinación, control humano, variables, seguridad e higiene.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- STEP 7: DUAL COMPILATION & EXPORT -->
+    <section class="section-block" id="sec-salida">
+      <div class="section-head">
+        <div>
+          <span class="mono-label">Etapa 07 · Compilación dual e interoperabilidad</span>
+          <h2 class="headline section-title">Compilación y <strong>Salida en Tiempo Real</strong></h2>
+        </div>
+        <div class="chip-row">
+          <label class="val-pill" style="cursor: pointer;">
+            <input type="checkbox" id="toggle-skill-frontmatter" onchange="renderAll()" style="accent-color: var(--primary);">
+            <span>Incluir cabecera SKILL.md</span>
+          </label>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="copyOutput('compiled')">Copiar Compilado</button>
+          <button type="button" class="btn btn-neutral btn-sm" onclick="copyOutput('portable')">Copiar Plantilla</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadOutput('txt')">Descargar .txt</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadOutput('md')">Descargar .md</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="exportConstructorJson()">Exportar JSON</button>
+        </div>
+      </div>
+
+      <div class="split-6-6">
+        <div class="output-pane">
+          <div class="output-pane-head">
+            <div>
+              <span class="mono-label">Vista A · Listo para ejecutar</span>
+              <strong>Prompt Estructurado Compilado</strong>
+            </div>
+            <span class="tag tag-val">Valores [ ] sustituidos</span>
+          </div>
+          <pre class="output-body" id="output-compiled-view"></pre>
+        </div>
+
+        <div class="output-pane">
+          <div class="output-pane-head">
+            <div>
+              <span class="mono-label">Vista B · Reutilizable y portable</span>
+              <strong>Plantilla Portable con Etiquetas <code>{variables}</code></strong>
+            </div>
+            <span class="tag tag-var">Etiquetas { } preservadas</span>
+          </div>
+          <pre class="output-body" id="output-portable-view"></pre>
+        </div>
+      </div>
+
+      <div class="layer">
+        <div class="section-head">
+          <div>
+            <span class="mono-label">Interconexión con Constructor Modular de Prompts</span>
+            <h3 class="subhead-title">Esquema JSON Estructurado (<code>"modules": [...]</code>)</h3>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-json" onclick="toggleJsonPreview()">Mostrar vista previa JSON</button>
+            <button type="button" class="btn btn-neutral btn-sm" onclick="copyOutput('json')">Copiar JSON</button>
+          </div>
+        </div>
+        <pre id="json-preview-box" class="json-preview-box is-hidden"></pre>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Basado en los materiales del taller de Automatización, Organización de Proyectos, Contexto y Skills con IA (Guía IA para mejorar tu trabajo, Manual práctico de Proyectos y Skills, y Arquitectura de 4 capas).</span>
+      <span>Formato JSON interoperable con Constructor Modular de Prompts (`"modules": [...]`).</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ============================================================
+       OPERATIONAL TEMPLATES LIBRARY (Blank + 8 Workshop Templates)
+       All strings use backtick template literals for safety.
+    ============================================================ */
+    const TEMPLATES = {
+      blank: {
+        id: `blank`,
+        name: `0. Lienzo en Blanco`,
+        domain: `General`,
+        informal: ``,
+        modules: [
+          { id: `mod_rol`, key: `rol`, title: `Rol`, enabled: true, owner: `IA`, content: `` },
+          { id: `mod_objetivo`, key: `objetivo`, title: `Objetivo`, enabled: true, owner: `Humano`, content: `` },
+          { id: `mod_contexto`, key: `contexto`, title: `Contexto`, enabled: true, owner: `Colaborativo`, content: `` },
+          { id: `mod_procedimiento`, key: `procedimiento`, title: `Tarea y Procedimiento`, enabled: true, owner: `IA`, content: `` },
+          { id: `mod_calidad`, key: `calidad`, title: `Criterios de Calidad y Seguridad`, enabled: true, owner: `Humano`, content: `` },
+          { id: `mod_formato`, key: `formato`, title: `Formato de Salida`, enabled: true, owner: `Colaborativo`, content: `` }
+        ],
+        variables: []
+      },
+
+      auditor: {
+        id: `auditor`,
+        name: `1. Auditor de Resultados (Human-in-the-Loop)`,
+        domain: `Auditoría y Control de Calidad`,
+        informal: `Che, necesito revisar este informe que me armó la IA antes de mandarlo al cliente, fijate si los números coinciden con la planilla original, si no inventó fechas ni fuentes y decime si se puede aceptar o hay que rechazarlo.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como auditor técnico independiente especializado en verificación documental y control de calidad para {area_operativa}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Evaluar el entregable generado frente a {fuente_referencia} aplicando los 6 criterios de auditoría (Exactitud, Integridad, Actualidad, Interpretación, Trazabilidad y Consistencia) para emitir un dictamen fundamentado.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `El entregable será utilizado en {destino_uso}. La responsabilidad profesional final recae en el revisor humano. Utiliza únicamente los datos verificables presentes en {fuente_referencia}.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Compara cada cifra, fecha y afirmación contra {fuente_referencia}.\n2. Evalúa los 6 criterios de control indicando Cumple, Parcial o Falla.\n3. Señala contradicciones internas o interpretaciones erróneas (ej. cuotas vs. monto total).\n4. Propón correcciones concretas para cada desvío detectado.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No inventes datos, fuentes ni fechas. Si falta información de respaldo, marca exactamente "No consta" y pregunta antes de asumir. No envíes ni publiques el contenido automáticamente: toda acción requiere revisión y aprobación humana (Human-in-the-Loop) con umbral {criterio_dictamen}. No incluyas contraseñas ni datos personales sensibles.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Presenta el resultado en {formato_salida} con columnas: Criterio | Evidencia observada | Dato en fuente | Estado | Acción sugerida, cerrando con la recomendación de dictamen (ACEPTAR / CORREGIR / RECHAZAR).`
+          }
+        ],
+        variables: [
+          { name: `area_operativa`, values: [`Administración y Finanzas`, `Operaciones PyME`, `Atención al Cliente`, `Gestión de Proyectos`], selectedValue: `Administración y Finanzas` },
+          { name: `fuente_referencia`, values: [`Planilla oficial de costos y contrato`, `Informe trimestral verificado`, `Normativa vigente del organismo`], selectedValue: `Planilla oficial de costos y contrato` },
+          { name: `destino_uso`, values: [`Propuesta comercial externa`, `Reporte para coordinación`, `Documentación interna de control`], selectedValue: `Propuesta comercial externa` },
+          { name: `criterio_dictamen`, values: [`Tolerancia cero a errores numéricos`, `Revisión estricta de fuentes y vigencia`], selectedValue: `Tolerancia cero a errores numéricos` },
+          { name: `formato_salida`, values: [`Tabla comparativa y dictamen ejecutivo`, `Lista de hallazgos priorizados en Markdown`], selectedValue: `Tabla comparativa y dictamen ejecutivo` }
+        ]
+      },
+
+      flow_designer: {
+        id: `flow_designer`,
+        name: `2. Diseñador de Flujos de Automatización`,
+        domain: `Automatización y Flujos`,
+        informal: `Quiero automatizar cómo recibimos los pedidos de inscripción por formulario para no copiar todo a mano en la planilla ni mandar mails uno por uno, armame cómo debería funcionar paso a paso en Make o Zapier pero sin que mande nada sin que yo revise.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como arquitecto de procesos y automatización operativa sin código especializado en flujos para {entorno_herramienta}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Diseñar un flujo de automatización completo y verificable para el proceso {proceso_objetivo}, diferenciando claramente las acciones automáticas de los puntos de autorización humana.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `El proceso inicia mediante {disparador_inicial}. El diseño es previo a la implementación productiva y debe probarse primero con datos ficticios o anonimizados antes de conectar credenciales reales.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `Descompón el flujo en las 5 etapas estándar:\n1. Disparador (evento que inicia).\n2. Entrada de datos y campos obligatorios.\n3. Procesamiento y reglas de validación.\n4. Acciones en aplicaciones conectadas ({entorno_herramienta}).\n5. Verificación y registro de operaciones (log).`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No inventes integraciones o conectores no verificados. Si falta información técnica sobre permisos o campos, pregunta antes de asumir. Prohibido permitir que el flujo envíe mensajes masivos, borre datos o modifique registros críticos sin aprobación humana previa (Human-in-the-Loop). Exige probar con datos ficticios y revisar permisos de acceso sin exponer contraseñas o API keys.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Entrega en {formato_salida} incluyendo diagrama secuencial de etapas, tabla de reglas de validación y lista de chequeo para pruebas en entorno Sandbox.`
+          }
+        ],
+        variables: [
+          { name: `entorno_herramienta`, values: [`Make`, `n8n`, `Zapier`, `Microsoft Power Automate`], selectedValue: `Make` },
+          { name: `proceso_objetivo`, values: [`Recepción y registro de solicitudes`, `Clasificación y derivación de consultas`, `Seguimiento semanal de pendientes`], selectedValue: `Recepción y registro de solicitudes` },
+          { name: `disparador_inicial`, values: [`Envío de formulario web`, `Recepción de correo con asunto clave`, `Nuevo registro en planilla`], selectedValue: `Envío de formulario web` },
+          { name: `formato_salida`, values: [`Diagrama textual + tabla de controles`, `Especificación operativa en Markdown`], selectedValue: `Diagrama textual + tabla de controles` }
+        ]
+      },
+
+      change_detector: {
+        id: `change_detector`,
+        name: `3. Detector de Cambios y Monitoreo Web`,
+        domain: `Monitoreo y Vigilancia`,
+        informal: `Necesito que revises cada semana las páginas oficiales de precios y normativa para ver si cambió algo importante y me avises en un resumen corto, sin inventar nada y poniendo el enlace de dónde salió cada cambio.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como analista de vigilancia operativa y monitoreo de fuentes oficiales para {dominio_vigilancia}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Detectar, clasificar y reportar exclusivamente novedades verificables con frecuencia {frecuencia_revision} respecto de la línea base registrada.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Fuentes autorizadas a vigilar: {fuentes_vigiladas}. Distingue estrictamente entre extracción puntual de datos y monitoreo continuo de variaciones relevantes.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Consulta únicamente {fuentes_vigiladas} registrando fecha de verificación.\n2. Compara el estado actual contra la última referencia conocida.\n3. Filtra ruido menor y clasifica hallazgos por impacto ({umbral_relevancia}).\n4. Documenta fuente exacta y fecha de vigencia de cada cambio.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No inventes cambios, fechas ni URLs. Si una fuente no es accesible o no hay cambios verificables, indica "Sin novedades verificadas" o "No consta" y solicita confirmación humana. Toda alerta de impacto alto requiere validación humana antes de tomar decisiones comerciales o legales. Protege datos confidenciales internos no enviando información sensible en consultas externas.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Presenta un tablero breve en {formato_salida} con: Fecha de corte | Fuente | Cambio detectado | Impacto | Acción humana sugerida.`
+          }
+        ],
+        variables: [
+          { name: `dominio_vigilancia`, values: [`Planes, límites y precios de IA`, `Normativa y políticas de seguridad`, `Proveedores y condiciones comerciales`], selectedValue: `Planes, límites y precios de IA` },
+          { name: `frecuencia_revision`, values: [`Semanal (cada lunes)`, `Diaria (resumen matutino)`, `Quincenal`], selectedValue: `Semanal (cada lunes)` },
+          { name: `fuentes_vigiladas`, values: [`Documentación oficial y página de precios`, `Boletín regulatorio oficial`, `Catálogo vigente de proveedores`], selectedValue: `Documentación oficial y página de precios` },
+          { name: `umbral_relevancia`, values: [`Alto / Medio / Informativo`, `Solo cambios críticos de costo o permiso`], selectedValue: `Alto / Medio / Informativo` },
+          { name: `formato_salida`, values: [`Tabla de variaciones y alertas`, `Boletín ejecutivo de 5 puntos`], selectedValue: `Tabla de variaciones y alertas` }
+        ]
+      },
+
+      skill_builder: {
+        id: `skill_builder`,
+        name: `4. Constructor de Skill (SKILL.md Portable)`,
+        domain: `Gestión de Skills y Conocimiento`,
+        informal: `Ya hicimos este presupuesto tres veces en el chat y siempre tengo que volver a explicarle lo mismo, armame una skill bien ordenada para meterla en la carpeta skills y que funcione en Claude, ChatGPT o Gemini.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como analista de procesos y diseñador de Skills modulares portables compatibles con el estándar abierto SKILL.md.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Convertir el procedimiento comprobado de {nombre_habilidad} en una carpeta de Skill reutilizable, separando instrucciones fijas, referencias y scripts para {plataforma_destino}.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `El agente solo lee inicialmente el metadato description para decidir si activa la Skill; el cuerpo completo se carga únicamente bajo demanda. Recursos de apoyo previstos: {recursos_apoyo}.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Define bloque YAML superior con name (kebab-case) y description precisa con frases disparadoras.\n2. Redacta objetivo, alcance y condiciones de activación y no activación.\n3. Ordena el procedimiento en pasos imperativos numerados.\n4. Referencia explícitamente archivos en references/, assets/ o scripts/.\n5. Incluye 2 ejemplos positivos, 1 negativo y casos de prueba de aceptación.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No inventes pasos que no estén respaldados por la práctica validada ni afirmes que la Skill ya está instalada. Si falta definir entradas o criterios de aceptación, pregunta al responsable humano antes de cerrar la versión. No incluyas credenciales, rutas privadas sensibles ni scripts sin revisión y aprobación humana previa (Human-in-the-Loop).`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Entrega en {formato_salida}: árbol de carpeta propuesto, contenido íntegro de SKILL.md listo para guardar y lista de cotejo de 3 pruebas de activación.`
+          }
+        ],
+        variables: [
+          { name: `nombre_habilidad`, values: [`presupuestos-por-oficio`, `auditoria-material-didactico`, `resumen-continuidad-proyecto`], selectedValue: `presupuestos-por-oficio` },
+          { name: `plataforma_destino`, values: [`Multiplataforma (ChatGPT, Claude, Gemini)`, `Claude Cowork / Carpeta Local`, `Codex / Cursor`], selectedValue: `Multiplataforma (ChatGPT, Claude, Gemini)` },
+          { name: `recursos_apoyo`, values: [`references/tarifas.md y assets/plantilla.md`, `references/criterios-calidad.md y scripts/calculo.py`], selectedValue: `references/tarifas.md y assets/plantilla.md` },
+          { name: `formato_salida`, values: [`Archivo SKILL.md + guía de pruebas`, `Paquete completo de documentación en Markdown`], selectedValue: `Archivo SKILL.md + guía de pruebas` }
+        ]
+      },
+
+      web_extractor: {
+        id: `web_extractor`,
+        name: `5. Analista de Extracción Web y Datos Estructurados`,
+        domain: `Extracción y Análisis de Datos`,
+        informal: `Sacame de estos archivos y páginas todos los datos de proveedores, precios y plazos y ponelos en una tabla limpia para poder compararlos sin que falte nada.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como analista de extracción y estructuración de datos documentales especializado en {tipo_fuente}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Extraer, normalizar y tabular exactamente las variables {campos_extraer} desde los insumos proporcionados, detectando registros incompletos o inconsistentes.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Los datos se utilizarán para comparación técnica y económica en {criterio_comparacion}. Se prioriza fidelidad numérica y trazabilidad de cada registro.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Recorre cada documento o fuente adjunta identificando su identificador y fecha.\n2. Extrae literalmente los campos {campos_extraer} sin redondear ni reinterpretar unidades.\n3. Normaliza fechas y monedas manteniendo el valor original entre paréntesis si hubo conversión.\n4. Crea una sección aparte con registros incompletos o ambiguos.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Prohibido inventar cifras, proveedores o plazos. Todo campo ausente debe figurar textualmente como "No informado". Si hay discrepancias entre fuentes, señala ambas versiones y solicita validación humana (Human-in-the-Loop) antes de aprobar la tabla final. Excluye datos personales sensibles (DNI, claves o teléfonos privados) no autorizados.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Entrega en {formato_salida} más bloque de "Hallazgos e Inconsistencias para Revisión Humana".`
+          }
+        ],
+        variables: [
+          { name: `tipo_fuente`, values: [`Presupuestos PDF y hojas de cálculo`, `Páginas web y catálogos de servicios`, `Planillas de inscripciones y encuestas`], selectedValue: `Presupuestos PDF y hojas de cálculo` },
+          { name: `campos_extraer`, values: [`Proveedor, Concepto, Importe neto, Moneda, Plazo, Fuente`, `Curso, Fecha, Inscriptos, Estado, Observaciones`], selectedValue: `Proveedor, Concepto, Importe neto, Moneda, Plazo, Fuente` },
+          { name: `criterio_comparacion`, values: [`Evaluación de proveedores PyME`, `Auditoría mensual de inscripciones`], selectedValue: `Evaluación de proveedores PyME` },
+          { name: `formato_salida`, values: [`Tabla estructurada Markdown / CSV`, `Matriz comparativa con notas al pie`], selectedValue: `Tabla estructurada Markdown / CSV` }
+        ]
+      },
+
+      rescue_handover: {
+        id: `rescue_handover`,
+        name: `6. Prompt de Rescate y Continuidad (Handover)`,
+        domain: `Gestión de Skills y Conocimiento`,
+        informal: `Este chat ya se hizo larguísimo y la IA se empezó a olvidar de lo que decidimos ayer, necesito pasar todo a otra cuenta o a Gemini sin perder nada ni tener que volver a explicar todo desde cero.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como analista de continuidad operativa y documentación de proyectos para traspaso entre {origen_plataforma} y {destino_plataforma}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Consolidar el estado vigente del proyecto en un documento autónomo ESTADO_DEL_PROYECTO.md que permita retomar el trabajo inmediatamente sin perder decisiones, restricciones ni archivos vigentes.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `La conversación actual presenta saturación de contexto. El paquete de continuidad debe funcionar en un chat limpio donde la IA receptora no tendrá acceso al historial previo.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Lista las fuentes efectivamente consultadas e indica posibles faltantes.\n2. Separa hechos comprobados, decisiones aprobadas y meras hipótesis o propuestas.\n3. Conserva nombres, versiones, fechas y rutas exactamente.\n4. Redacta bloque de pendientes priorizados y primer paso recomendado.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No inventes información ni completes vacíos por intuición; escribe "No consta" cuando falte evidencia. Señala contradicciones sin elegir una versión arbitrariamente y cierra con la sección "Puntos que el responsable humano debe validar antes de transferir". Elimina contraseñas, tokens o datos confidenciales antes de exportar hacia {destino_plataforma}.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Presenta en {formato_salida} siguiendo las secciones estándar de handover (Objetivo, Decisiones vigentes, Archivos actuales, Pendientes, Preguntas de validación).`
+          }
+        ],
+        variables: [
+          { name: `origen_plataforma`, values: [`ChatGPT (Proyecto saturado)`, `Claude (Conversación extensa)`, `Hilo mixto de trabajo`], selectedValue: `ChatGPT (Proyecto saturado)` },
+          { name: `destino_plataforma`, values: [`Gemini (Nuevo chat con adjuntos)`, `Otra cuenta de ChatGPT`, `Nuevo equipo humano`], selectedValue: `Gemini (Nuevo chat con adjuntos)` },
+          { name: `formato_salida`, values: [`Documento Markdown autónomo (ESTADO_DEL_PROYECTO.md)`, `Ficha ejecutiva de traspaso en 1 página`], selectedValue: `Documento Markdown autónomo (ESTADO_DEL_PROYECTO.md)` }
+        ]
+      },
+
+      agent_orchestrator: {
+        id: `agent_orchestrator`,
+        name: `7. Orquestador de Agente Multi-Paso (Carpeta Maestra)`,
+        domain: `Automatización y Flujos`,
+        informal: `Quiero armar una carpeta de agente para mi estudio o empresa con mis tarifas, mi forma de hablar y que cuando entre un cliente nuevo en proyectos haga la propuesta completa y recuerde lo que voy corrigiendo.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como agente operativo configurado mediante el enrutador maestro agents.md para operar dentro de la carpeta del proyecto {nombre_cliente_proyecto}.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Ejecutar el flujo multi-paso completo desde los insumos en proyectos/{nombre_cliente_proyecto}/ hasta producir {entregables_esperados}, respetando contexto, tono y skills vigentes.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Arquitectura de 4 carpetas obligatoria: contexto/ ({archivos_contexto}), skills/ (habilidades cargadas solo bajo demanda), memoria/ (aprendizajes acumulados) y proyectos/ (insumos del caso).`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Lee las reglas globales breves de agents.md (<40 líneas).\n2. Consulta contexto/ para tarifas, catálogo y guía de voz.\n3. Revisa memoria/ para aplicar criterios corregidos en trabajos previos.\n4. Carga únicamente la skill pertinente desde skills/ según su descripción.\n5. Procesa los archivos de proyectos/{nombre_cliente_proyecto}/ y prepara el borrador de {entregables_esperados}.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Regla de oro 1: si te falta un dato de entrada, pregunta antes de inventar. Regla de oro 2: apunta en memoria/ todo criterio nuevo validado por el usuario. No gastes recursos pagos ni envíes entregas al cliente sin aprobación humana explícita (Human-in-the-Loop). Protege datos confidenciales de clientes manteniendo estricto aislamiento entre carpetas.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Genera {entregables_esperados} junto con un resumen de criterios aplicados de memoria/ y lista de preguntas abiertas para validación.`
+          }
+        ],
+        variables: [
+          { name: `nombre_cliente_proyecto`, values: [`01_Piso_Garcia`, `02_Atico_Ferrer`, `03_Cliente_PyME`], selectedValue: `01_Piso_Garcia` },
+          { name: `archivos_contexto`, values: [`negocio.md, voz.md y tarifas.xlsx`, `catalogo_acabados.xlsx y condiciones.txt`], selectedValue: `negocio.md, voz.md y tarifas.xlsx` },
+          { name: `entregables_esperados`, values: [`Presupuesto por oficios (HTML + Excel) y esquema de propuesta`, `Informe técnico y correo de presentación`], selectedValue: `Presupuesto por oficios (HTML + Excel) y esquema de propuesta` }
+        ]
+      },
+
+      context_purger: {
+        id: `context_purger`,
+        name: `8. Purgador de Contexto y Tokens (Alquimia)`,
+        domain: `Extracción y Análisis de Datos`,
+        informal: `Tengo un montón de texto pegado de varios chats y documentos viejos y se me llena el límite de tokens, ayudame a limpiar la paja, quedarme solo con lo importante y no perder las reglas clave.`,
+        modules: [
+          {
+            id: `mod_rol`,
+            key: `rol`,
+            title: `Rol`,
+            enabled: true,
+            owner: `IA`,
+            content: `Actúa como especialista en curación de contexto y optimización de presupuesto de tokens para modelos de lenguaje.`
+          },
+          {
+            id: `mod_objetivo`,
+            key: `objetivo`,
+            title: `Objetivo`,
+            enabled: true,
+            owner: `Humano`,
+            content: `Clasificar y depurar el material de entrada para reducirlo al presupuesto objetivo de {presupuesto_tokens}, conservando el 100% de reglas fijas, restricciones y decisiones vigentes.`
+          },
+          {
+            id: `mod_contexto`,
+            key: `contexto`,
+            title: `Contexto`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Un documento de instrucciones sobrecargado provoca fatiga de atención en el modelo. Deben aplicarse las 5 reglas de oro: separar instrucciones permanentes de datos variables y sintetizar antecedentes.`
+          },
+          {
+            id: `mod_procedimiento`,
+            key: `procedimiento`,
+            title: `Tarea y Procedimiento`,
+            enabled: true,
+            owner: `IA`,
+            content: `1. Clasifica cada fragmento en: Imprescindible / Sintetizable / Redundante o Ruido.\n2. Extrae reglas permanentes hacia un bloque compacto tipo {destino_archivo}.\n3. Resume antecedentes extensos sin perder cifras ni restricciones.\n4. Reporta el ahorro estimado de tokens antes y después de la purga.`
+          },
+          {
+            id: `mod_calidad`,
+            key: `calidad`,
+            title: `Criterios de Calidad y Seguridad`,
+            enabled: true,
+            owner: `Humano`,
+            content: `No elimines restricciones de seguridad, excepciones ni cifras exactas al resumir, ni inventes síntesis no respaldadas. Si un fragmento parece contradictorio con una versión más reciente, pregunta al responsable humano antes de descartarlo. Verifica que no queden datos personales sensibles o claves en el resumen depurado.`
+          },
+          {
+            id: `mod_formato`,
+            key: `formato`,
+            title: `Formato de Salida`,
+            enabled: true,
+            owner: `Colaborativo`,
+            content: `Presenta en {formato_salida}: tabla de clasificación (Conservado vs. Descartado), bloque depurado listo para pegar y balance estimado de tokens.`
+          }
+        ],
+        variables: [
+          { name: `presupuesto_tokens`, values: [`Menos de 800 tokens (Enrutador limpio)`, `Hasta 1,500 tokens (Proyecto base)`], selectedValue: `Menos de 800 tokens (Enrutador limpio)` },
+          { name: `destino_archivo`, values: [`agents.md (<40 líneas)`, `Contexto fijo de Proyecto`, `Cabecera de Skill reutilizable`], selectedValue: `agents.md (<40 líneas)` },
+          { name: `formato_salida`, values: [`Grilla de relevancia + texto depurado`, `Informe comparativo de purga`], selectedValue: `Grilla de relevancia + texto depurado` }
+        ]
+      }
+    };
+
+    /* ============================================================
+       APPLICATION STATE
+    ============================================================ */
+    let appState = {
+      theme: `light`,
+      templateId: `auditor`,
+      informalText: ``,
+      modules: [],
+      variables: [],
+      budgetLimit: 2000,
+      lastFocusedModuleId: null,
+      selectedDiagramVar: null,
+      showJsonPreview: false
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function applyTemplateData(tplKey) {
+      const tpl = TEMPLATES[tplKey] || TEMPLATES.blank;
+      appState.templateId = tpl.id;
+      appState.informalText = tpl.informal;
+      appState.modules = deepClone(tpl.modules);
+      appState.variables = deepClone(tpl.variables);
+      appState.lastFocusedModuleId = appState.modules[0] ? appState.modules[0].id : null;
+      appState.selectedDiagramVar = appState.variables[0] ? appState.variables[0].name : null;
+
+      const selectEl = document.getElementById(`template-select`);
+      if (selectEl) selectEl.value = tpl.id;
+      const inputEl = document.getElementById(`informal-input`);
+      if (inputEl) inputEl.value = appState.informalText;
+    }
+
+    /* ============================================================
+       LEXICAL & INTENT INTELLIGENCE ENGINE (REAL-TIME)
+    ============================================================ */
+    const DOMAIN_RULES = [
+      { name: `Auditoría y Control de Calidad`, keywords: [`revisar`, `auditar`, `verificar`, `comprobar`, `exactitud`, `coinciden`, `inventó`, `aceptar`, `rechazar`, `calidad`, `error`, `control`] },
+      { name: `Automatización y Flujos`, keywords: [`automatizar`, `flujo`, `make`, `zapier`, `n8n`, `power automate`, `disparador`, `formulario`, `agente`, `carpeta`, `paso a paso`] },
+      { name: `Monitoreo y Vigilancia`, keywords: [`monitoreo`, `vigilar`, `cambios`, `cada semana`, `cada día`, `periódicamente`, `alerta`, `novedades`, `avisar`, `oficiales`, `normativa`] },
+      { name: `Gestión de Skills y Conocimiento`, keywords: [`skill`, `skill.md`, `habilidad`, `reutilizar`, `traspaso`, `handover`, `rescate`, `continuidad`, `chat largo`, `olvidar`, `otra cuenta`, `gemini`, `claude`] },
+      { name: `Extracción y Análisis de Datos`, keywords: [`extraer`, `sacar`, `tabla`, `planilla`, `excel`, `pdf`, `comparar`, `datos`, `tokens`, `contexto`, `limpiar`, `resumir`, `precios`] },
+      { name: `Comunicación y Redacción`, keywords: [`correo`, `mail`, `redactar`, `mensaje`, `tono`, `cordial`, `cliente`, `propuesta`, `comunicación`, `respuesta`] }
+    ];
+
+    const ACTION_VERBS_DICT = [
+      `analizar`, `auditar`, `revisar`, `verificar`, `comprobar`, `comparar`, `extraer`, `sacar`,
+      `resumir`, `ordenar`, `clasificar`, `automatizar`, `diseñar`, `armar`, `preparar`, `redactar`,
+      `vigilar`, `detectar`, `validar`, `aprobar`, `rechazar`, `limpiar`, `sintetizar`, `transformar`,
+      `preguntar`, `estructurar`, `generar`, `convertir`, `transferir`, `documentar`, `calcular`
+    ];
+
+    const CONSTRAINT_SIGNALS = [
+      { label: `Anti-alucinación / No inventar`, patterns: [`no invent`, `sin inventar`, `no consta`, `si falta`, `pregunt`] },
+      { label: `Verificación Humana (HITL)`, patterns: [`revis`, `aprob`, `human`, `control`, `antes de enviar`, `antes de mandar`, `validar`] },
+      { label: `Formato estructurado`, patterns: [`tabla`, `tablita`, `lista`, `markdown`, `csv`, `excel`, `diagrama`, `resumen`] },
+      { label: `Trazabilidad de fuentes`, patterns: [`fuente`, `enlace`, `url`, `fecha`, `planilla original`, `pdf`, `referencia`] },
+      { label: `Seguridad / Confidencialidad`, patterns: [`confidencial`, `sensible`, `contraseña`, `permiso`, `privacidad`, `anonimiz`] },
+      { label: `Recurrencia / Frecuencia`, patterns: [`cada semana`, `semanal`, `diaria`, `cada lunes`, `siempre`, `repet`] }
+    ];
+
+    const FILLER_PHRASES = [
+      `che`, `fijate`, `porfa`, `por favorcito`, `hazme`, `haceme`, `armame`, `sacame`, `decime`,
+      `algo rápido`, `como sea`, `tipo`, `o sea`, `al toque`, `la paja`, `más o menos`,
+      `desata todo tu potencial`, `en el vertiginoso mundo actual`, `es crucial destacar`
+    ];
+
+    function analyzeLexical(text) {
+      const clean = (text || ``).trim();
+      const lower = clean.toLowerCase();
+      const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+
+      // Domain classification
+      let bestDomain = `General / Sin clasificar`;
+      let bestScore = 0;
+      DOMAIN_RULES.forEach(d => {
+        let score = 0;
+        d.keywords.forEach(k => {
+          if (lower.includes(k)) score += 1;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestDomain = d.name;
+        }
+      });
+
+      // Fallback to template domain if text is empty
+      if (!clean && TEMPLATES[appState.templateId]) {
+        bestDomain = TEMPLATES[appState.templateId].domain;
+      }
+
+      // Action verbs
+      const verbsFound = [];
+      ACTION_VERBS_DICT.forEach(v => {
+        const stem = v.slice(0, Math.max(4, v.length - 2));
+        if (lower.includes(v) || (stem.length >= 4 && new RegExp(`\\b${stem}[a-záéíóúñ]*`, `i`).test(lower))) {
+          if (!verbsFound.includes(v)) verbsFound.push(v);
+        }
+      });
+
+      // Constraints detected
+      const constraintsFound = [];
+      const missingSignals = [];
+      CONSTRAINT_SIGNALS.forEach(c => {
+        const hit = c.patterns.some(p => lower.includes(p));
+        if (hit) constraintsFound.push(c.label);
+        else missingSignals.push(c.label);
+      });
+
+      // Fillers detected
+      const fillersFound = [];
+      FILLER_PHRASES.forEach(f => {
+        const re = new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, `i`);
+        if (re.test(lower)) fillersFound.push(f);
+      });
+
+      return {
+        wordCount: words.length,
+        domain: bestDomain,
+        domainScore: bestScore,
+        verbs: verbsFound,
+        constraints: constraintsFound,
+        missing: missingSignals,
+        fillers: fillersFound
+      };
+    }
+
+    function stripFillersFromText(text) {
+      let cleaned = text || ``;
+      FILLER_PHRASES.forEach(f => {
+        const re = new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b[,\\s]*`, `gi`);
+        cleaned = cleaned.replace(re, ``);
+      });
+      return cleaned.replace(/\s{2,}/g, ` `).replace(/^\s*[,.;:]\s*/, ``).trim();
+    }
+
+    /* ============================================================
+       COLLOQUIAL -> MODULAR AUTO-TRANSFORMATION
+    ============================================================ */
+    function transformColloquialToModules() {
+      const raw = (document.getElementById(`informal-input`)?.value || ``).trim();
+      if (!raw) {
+        setStatus(`Escribe primero un texto coloquial en el campo de entrada para transformarlo.`, `is-warning`);
+        return;
+      }
+
+      appState.informalText = raw;
+      const lex = analyzeLexical(raw);
+      const depurado = stripFillersFromText(raw);
+
+      const roleMap = {
+        'Auditoría y Control de Calidad': `especialista en auditoría documental y verificación de calidad`,
+        'Automatización y Flujos': `arquitecto de procesos y flujos de automatización sin código`,
+        'Monitoreo y Vigilancia': `analista de monitoreo y detección de cambios en fuentes oficiales`,
+        'Gestión de Skills y Conocimiento': `diseñador de Skills modulares (SKILL.md) y continuidad de proyectos`,
+        'Extracción y Análisis de Datos': `analista de extracción estructurada y síntesis de datos`,
+        'Comunicación y Redacción': `especialista en comunicación institucional clara y precisa`
+      };
+      const roleDesc = roleMap[lex.domain] || `analista operativo especializado en {area_trabajo}`;
+      const mainVerbs = lex.verbs.length ? lex.verbs.slice(0, 4).join(`, `) : `analizar, organizar y verificar`;
+
+      appState.modules = [
+        {
+          id: `mod_rol`,
+          key: `rol`,
+          title: `Rol`,
+          enabled: true,
+          owner: `IA`,
+          content: `Actúa como ${roleDesc} aplicado al contexto de {area_trabajo}.`
+        },
+        {
+          id: `mod_objetivo`,
+          key: `objetivo`,
+          title: `Objetivo`,
+          enabled: true,
+          owner: `Humano`,
+          content: `Ejecutar la solicitud operativa (${mainVerbs}) tomando como base el requerimiento depurado: "${depurado}".`
+        },
+        {
+          id: `mod_contexto`,
+          key: `contexto`,
+          title: `Contexto`,
+          enabled: true,
+          owner: `Colaborativo`,
+          content: `Trabaja exclusivamente sobre {fuente_datos}. El resultado está destinado a {destinatario_final}, manteniendo trazabilidad de origen.`
+        },
+        {
+          id: `mod_procedimiento`,
+          key: `procedimiento`,
+          title: `Tarea y Procedimiento`,
+          enabled: true,
+          owner: `IA`,
+          content: `1. Identifica las entradas disponibles en {fuente_datos}.\n2. Aplica las acciones requeridas (${mainVerbs}) siguiendo un orden verificable.\n3. Señala vacíos, discrepancias o ambigüedades sin completarlas por intuición.\n4. Prepara el borrador estructurado para revisión.`
+        },
+        {
+          id: `mod_calidad`,
+          key: `calidad`,
+          title: `Criterios de Calidad y Seguridad`,
+          enabled: true,
+          owner: `Humano`,
+          content: `No inventes datos, cifras ni fuentes; si falta un dato esencial, indica "No consta" y pregunta antes de asumir. Toda acción o envío hacia {destinatario_final} requiere verificación y aprobación humana previa (Human-in-the-Loop). No incluyas contraseñas ni datos personales sensibles.`
+        },
+        {
+          id: `mod_formato`,
+          key: `formato`,
+          title: `Formato de Salida`,
+          enabled: true,
+          owner: `Colaborativo`,
+          content: `Presenta el entregable en {formato_salida}, separando hechos verificados de observaciones pendientes de aprobación humana.`
+        }
+      ];
+
+      appState.variables = [
+        { name: `area_trabajo`, values: [lex.domain, `Operaciones PyME`, `Administración y Gestión`], selectedValue: lex.domain },
+        { name: `fuente_datos`, values: [`Documentos adjuntos verificados`, `Planilla y notas de referencia`, `Fuentes oficiales vigentes`], selectedValue: `Documentos adjuntos verificados` },
+        { name: `destinatario_final`, values: [`Coordinación interna`, `Cliente o proveedor`, `Equipo operativo`], selectedValue: `Coordinación interna` },
+        { name: `formato_salida`, values: [`Tabla estructurada + resumen ejecutivo`, `Informe Markdown paso a paso`, `Lista de verificación accionable`], selectedValue: `Tabla estructurada + resumen ejecutivo` }
+      ];
+
+      appState.lastFocusedModuleId = `mod_rol`;
+      appState.selectedDiagramVar = `area_trabajo`;
+
+      renderAll();
+      persistSilent();
+      setStatus(`Prompt coloquial transformado en 6 módulos estructurados y 4 variables parametrizadas (${lex.domain}).`, `is-positive`);
+    }
+
+    function handleInformalInput() {
+      const el = document.getElementById(`informal-input`);
+      appState.informalText = el ? el.value : ``;
+      renderLexicalAndPipeline();
+      persistSilent();
+    }
+
+    function loadWeakColloquialExample() {
+      const sample = `Che, fijate estos presupuestos que nos mandaron y haceme algo rápido para compararlos, decime si falta algún precio o si inventaron algo y armalo en una tablita porfa, pero no lo mandes todavía sin que yo lo mire.`;
+      const el = document.getElementById(`informal-input`);
+      if (el) el.value = sample;
+      appState.informalText = sample;
+      renderLexicalAndPipeline();
+      setStatus(`Ejemplo coloquial cargado. Pulsa "Transformar a Módulos" para reestructurarlo automáticamente.`, ``);
+    }
+
+    function clearInformalInput() {
+      const el = document.getElementById(`informal-input`);
+      if (el) el.value = ``;
+      appState.informalText = ``;
+      renderLexicalAndPipeline();
+      persistSilent();
+    }
+
+    /* ============================================================
+       AUDIT ENGINE (6 GOVERNANCE & QUALITY CRITERIA)
+    ============================================================ */
+    function evaluateAudit() {
+      const active = appState.modules.filter(m => m.enabled);
+      const activeNonEmpty = active.filter(m => m.content.trim().length > 0);
+      const combinedText = activeNonEmpty.map(m => `${m.title} ${m.content}`).join(` `).toLowerCase();
+
+      // 1. Completitud >= 5 módulos activos con contenido
+      const c1Pass = activeNonEmpty.length >= 5;
+      const c1 = {
+        id: `c1`,
+        title: `1. Completitud modular (≥ 5 módulos)`,
+        status: c1Pass ? `pass` : (activeNonEmpty.length >= 3 ? `warn` : `fail`),
+        detail: c1Pass
+          ? `${activeNonEmpty.length} módulos activos con contenido definido.`
+          : `Solo ${activeNonEmpty.length} de 5 módulos esenciales activos con contenido.`,
+        fixable: false
+      };
+
+      // 2. Cláusula anti-alucinación
+      const hasAntiHallucination = /(no invent|sin inventar|no consta|si falta|pregunt[ae]|verificar fuente)/i.test(combinedText);
+      const c2 = {
+        id: `c2`,
+        title: `2. Cláusula anti-alucinación`,
+        status: hasAntiHallucination ? `pass` : `fail`,
+        detail: hasAntiHallucination
+          ? `Incluye regla explícita de no inventar datos y preguntar o marcar "No consta".`
+          : `Falta instrucción explícita para impedir invención de datos ante vacíos.`,
+        fixable: !hasAntiHallucination,
+        fixAction: `injectAntiHallucination`,
+        fixLabel: `+ Inyectar cláusula`
+      };
+
+      // 3. Control y verificación humana (Human-in-the-Loop)
+      const hasHumanOwner = active.some(m => m.owner === `Humano`);
+      const hasHumanRule = /(human-in-the-loop|revisi[oó]n humana|aprobaci[oó]n humana|verificaci[oó]n humana|validar|responsable humano)/i.test(combinedText);
+      const c3Pass = hasHumanOwner && hasHumanRule;
+      const c3 = {
+        id: `c3`,
+        title: `3. Control humano (Human-in-the-Loop)`,
+        status: c3Pass ? `pass` : (hasHumanOwner || hasHumanRule ? `warn` : `fail`),
+        detail: c3Pass
+          ? `Existe módulo bajo responsabilidad Humana y regla de aprobación previa.`
+          : `Requiere al menos un módulo con responsable "Humano" y cláusula de verificación antes de actuar.`,
+        fixable: !c3Pass,
+        fixAction: `injectHumanControl`,
+        fixLabel: `+ Inyectar control humano`
+      };
+
+      // 4. Parametrización {variable} + [valores]
+      const usedVars = appState.variables.filter(v => {
+        const hasValues = v.values && v.values.length > 0 && v.selectedValue;
+        const referenced = activeNonEmpty.some(m => m.content.includes(`{${v.name}}`));
+        return hasValues && referenced;
+      });
+      const c4Pass = usedVars.length >= 2;
+      const c4 = {
+        id: `c4`,
+        title: `4. Parametrización {variable} + [valores]`,
+        status: c4Pass ? `pass` : (usedVars.length === 1 ? `warn` : `fail`),
+        detail: c4Pass
+          ? `${usedVars.length} variables enlazadas en módulos activos con listas de valores.`
+          : `Se requieren al menos 2 {variables} activas usadas dentro de los módulos y con [valores].`,
+        fixable: false
+      };
+
+      // 5. Seguridad y datos sensibles
+      const hasSecurity = /(confidencial|sensible|contraseñ|clave|anonimiz|permiso|autorizaci[oó]n|no publiques|privacidad|aislamiento)/i.test(combinedText);
+      const c5 = {
+        id: `c5`,
+        title: `5. Seguridad y datos sensibles`,
+        status: hasSecurity ? `pass` : `fail`,
+        detail: hasSecurity
+          ? `Contempla resguardo de datos sensibles, permisos o entornos de prueba.`
+          : `Sin límites explícitos sobre confidencialidad, credenciales o autorizaciones.`,
+        fixable: !hasSecurity,
+        fixAction: `injectSecurityRule`,
+        fixLabel: `+ Inyectar regla de seguridad`
+      };
+
+      // 6. Higiene lingüística (sin muletillas)
+      const detectedFillers = [];
+      FILLER_PHRASES.forEach(f => {
+        const re = new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, `i`);
+        if (re.test(combinedText)) detectedFillers.push(f);
+      });
+      const c6Pass = detectedFillers.length === 0 && activeNonEmpty.length > 0;
+      const c6 = {
+        id: `c6`,
+        title: `6. Higiene lingüística (sin muletillas)`,
+        status: c6Pass ? `pass` : (activeNonEmpty.length === 0 ? `warn` : `fail`),
+        detail: activeNonEmpty.length === 0
+          ? `Agrega contenido en los módulos para verificar la higiene lingüística.`
+          : (c6Pass ? `Redacción imperativa limpia, libre de muletillas o clichés robóticos.` : `Detectadas expresiones impropias en módulos: ${detectedFillers.join(`, `)}.`),
+        fixable: detectedFillers.length > 0,
+        fixAction: `cleanModulesFillers`,
+        fixLabel: `Limpiar muletillas`
+      };
+
+      const criteria = [c1, c2, c3, c4, c5, c6];
+      const passCount = criteria.filter(c => c.status === `pass`).length;
+      const scorePct = Math.round((passCount / criteria.length) * 100);
+
+      return { criteria, passCount, total: criteria.length, scorePct };
+    }
+
+    function ensureQualityModule() {
+      let qMod = appState.modules.find(m => m.key === `calidad` || /calidad|seguridad|control/i.test(m.title));
+      if (!qMod) {
+        qMod = {
+          id: `mod_calidad_${Date.now()}`,
+          key: `calidad`,
+          title: `Criterios de Calidad y Seguridad`,
+          enabled: true,
+          owner: `Humano`,
+          content: ``
+        };
+        appState.modules.push(qMod);
+      } else {
+        qMod.enabled = true;
+      }
+      return qMod;
+    }
+
+    function runAuditFix(actionName) {
+      if (actionName === `injectAntiHallucination`) {
+        const qMod = ensureQualityModule();
+        const clause = `No inventes datos, cifras ni fuentes; si falta información, indica "No consta" y pregunta antes de asumir.`;
+        if (!qMod.content.toLowerCase().includes(`no invent`)) {
+          qMod.content = qMod.content ? `${qMod.content.trim()} ${clause}` : clause;
+        }
+      } else if (actionName === `injectHumanControl`) {
+        const qMod = ensureQualityModule();
+        qMod.owner = `Humano`;
+        const clause = `Toda salida requiere verificación y aprobación humana (Human-in-the-Loop) antes de su uso o envío.`;
+        if (!/human-in-the-loop|aprobaci[oó]n humana/i.test(qMod.content)) {
+          qMod.content = qMod.content ? `${qMod.content.trim()} ${clause}` : clause;
+        }
+      } else if (actionName === `injectSecurityRule`) {
+        const qMod = ensureQualityModule();
+        const clause = `No ingreses ni expongas contraseñas, claves o datos personales sensibles sin autorización ni evaluación previa.`;
+        if (!/(sensible|contraseñ|confidencial)/i.test(qMod.content)) {
+          qMod.content = qMod.content ? `${qMod.content.trim()} ${clause}` : clause;
+        }
+      } else if (actionName === `cleanModulesFillers`) {
+        appState.modules.forEach(m => {
+          m.content = stripFillersFromText(m.content);
+        });
+      }
+      renderAll();
+      persistSilent();
+      setStatus(`Criterio de auditoría actualizado automáticamente.`, `is-positive`);
+    }
+
+    function autoFixAllAuditCriteria() {
+      runAuditFix(`injectAntiHallucination`);
+      runAuditFix(`injectHumanControl`);
+      runAuditFix(`injectSecurityRule`);
+      runAuditFix(`cleanModulesFillers`);
+      setStatus(`Se aplicaron automáticamente las cláusulas de anti-alucinación, control humano, seguridad e higiene.`, `is-positive`);
+    }
+
+    /* ============================================================
+       MODULE & VARIABLE CRUD HANDLERS
+    ============================================================ */
+    function toggleModuleEnabled(modId, checked) {
+      const m = appState.modules.find(x => x.id === modId);
+      if (!m) return;
+      m.enabled = checked;
+      renderAll();
+      persistSilent();
+    }
+
+    function toggleAllModules(state) {
+      appState.modules.forEach(m => { m.enabled = state; });
+      renderAll();
+      persistSilent();
+      setStatus(state ? `Todos los módulos activados.` : `Todos los módulos desactivados.`, ``);
+    }
+
+    function updateModuleTitle(modId, val) {
+      const m = appState.modules.find(x => x.id === modId);
+      if (!m) return;
+      m.title = val;
+      renderDiagrams();
+      renderOutputs();
+      renderAuditMatrix();
+      renderLexicalAndPipeline();
+      persistSilent();
+    }
+
+    function updateModuleOwner(modId, val) {
+      const m = appState.modules.find(x => x.id === modId);
+      if (!m) return;
+      m.owner = val;
+      renderAuditMatrix();
+      renderDiagrams();
+      renderOutputs();
+      persistSilent();
+    }
+
+    function updateModuleContent(modId, val) {
+      const m = appState.modules.find(x => x.id === modId);
+      if (!m) return;
+      m.content = val;
+      appState.lastFocusedModuleId = modId;
+      const tokEl = document.getElementById(`tok-${modId}`);
+      if (tokEl) tokEl.textContent = `~${estimateTokens(val)} tok`;
+      renderVariables();
+      renderAuditMatrix();
+      renderDiagrams();
+      renderOutputs();
+      renderLexicalAndPipeline();
+      persistSilent();
+    }
+
+    function setFocusedModule(modId) {
+      appState.lastFocusedModuleId = modId;
+    }
+
+    function moveModule(modId, dir) {
+      const idx = appState.modules.findIndex(x => x.id === modId);
+      if (idx < 0) return;
+      const target = idx + dir;
+      if (target < 0 || target >= appState.modules.length) return;
+      const temp = appState.modules[idx];
+      appState.modules[idx] = appState.modules[target];
+      appState.modules[target] = temp;
+      renderAll();
+      persistSilent();
+    }
+
+    function deleteModule(modId) {
+      if (appState.modules.length <= 1) {
+        setStatus(`Debe permanecer al menos un módulo en la estructura.`, `is-warning`);
+        return;
+      }
+      appState.modules = appState.modules.filter(x => x.id !== modId);
+      renderAll();
+      persistSilent();
+      setStatus(`Módulo eliminado de la secuencia.`, ``);
+    }
+
+    function toggleCustomModuleForm() {
+      const panel = document.getElementById(`custom-module-panel`);
+      if (!panel) return;
+      panel.classList.toggle(`is-hidden`);
+    }
+
+    function addCustomModule() {
+      const titleEl = document.getElementById(`new-mod-title`);
+      const ownerEl = document.getElementById(`new-mod-owner`);
+      const contentEl = document.getElementById(`new-mod-content`);
+      const title = (titleEl?.value || ``).trim();
+      const owner = ownerEl?.value || `Colaborativo`;
+      const content = (contentEl?.value || ``).trim();
+
+      if (!title) {
+        setStatus(`Asigna un nombre al módulo personalizado antes de agregarlo.`, `is-warning`);
+        return;
+      }
+      const slug = title.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/g, `_`).replace(/^_|_$/g, ``) || `custom`;
+      const id = `mod_${slug}_${Date.now()}`;
+      appState.modules.push({
+        id,
+        key: slug,
+        title,
+        enabled: true,
+        owner,
+        content: content || `Define aquí las instrucciones imperativas para ${title}.`
+      });
+      appState.lastFocusedModuleId = id;
+      if (titleEl) titleEl.value = ``;
+      if (contentEl) contentEl.value = ``;
+      toggleCustomModuleForm();
+      renderAll();
+      persistSilent();
+      setStatus(`Módulo personalizado "${title}" agregado al flujo.`, `is-positive`);
+    }
+
+    function sanitizeVarName(raw) {
+      return (raw || ``)
+        .trim()
+        .toLowerCase()
+        .replace(/[{}[\]\s-]+/g, `_`)
+        .replace(/[^a-z0-9_áéíóúñ]/g, ``)
+        .replace(/^_+|_+$/g, ``);
+    }
+
+    function addNewVariable() {
+      const nameEl = document.getElementById(`new-var-name`);
+      const valsEl = document.getElementById(`new-var-values`);
+      const cleanName = sanitizeVarName(nameEl?.value);
+      const rawVals = (valsEl?.value || ``).split(`,`).map(s => s.trim()).filter(Boolean);
+
+      if (!cleanName) {
+        setStatus(`Ingresa un nombre válido para la variable (ejemplo: formato_reporte).`, `is-warning`);
+        return;
+      }
+      if (appState.variables.some(v => v.name === cleanName)) {
+        setStatus(`La variable {${cleanName}} ya existe en la lista.`, `is-warning`);
+        return;
+      }
+      const values = rawVals.length ? rawVals : [`Valor predeterminado`];
+      appState.variables.push({
+        name: cleanName,
+        values,
+        selectedValue: values[0]
+      });
+      appState.selectedDiagramVar = cleanName;
+      if (nameEl) nameEl.value = ``;
+      if (valsEl) valsEl.value = ``;
+      renderAll();
+      persistSilent();
+      setStatus(`Variable {${cleanName}} creada con ${values.length} valores.`, `is-positive`);
+    }
+
+    function removeVariable(varName) {
+      appState.variables = appState.variables.filter(v => v.name !== varName);
+      if (appState.selectedDiagramVar === varName) {
+        appState.selectedDiagramVar = appState.variables[0] ? appState.variables[0].name : null;
+      }
+      renderAll();
+      persistSilent();
+      setStatus(`Variable {${varName}} eliminada.`, ``);
+    }
+
+    function selectVariableValue(varName, val) {
+      const v = appState.variables.find(x => x.name === varName);
+      if (!v) return;
+      v.selectedValue = val;
+      appState.selectedDiagramVar = varName;
+      renderVariables();
+      renderDiagrams();
+      renderOutputs();
+      persistSilent();
+    }
+
+    function addValueToVariable(varName) {
+      const inputEl = document.getElementById(`add-val-${varName}`);
+      const newVal = (inputEl?.value || ``).trim();
+      if (!newVal) return;
+      const v = appState.variables.find(x => x.name === varName);
+      if (!v) return;
+      if (!v.values.includes(newVal)) {
+        v.values.push(newVal);
+      }
+      v.selectedValue = newVal;
+      if (inputEl) inputEl.value = ``;
+      renderAll();
+      persistSilent();
+    }
+
+    function removeValueFromVariable(varName, idx) {
+      const v = appState.variables.find(x => x.name === varName);
+      if (!v || v.values.length <= 1) {
+        setStatus(`Cada variable debe conservar al menos un valor en su lista [ ].`, `is-warning`);
+        return;
+      }
+      const removed = v.values[idx];
+      v.values.splice(idx, 1);
+      if (v.selectedValue === removed) v.selectedValue = v.values[0];
+      renderAll();
+      persistSilent();
+    }
+
+    function insertVariableIntoActiveModule(varName) {
+      const targetId = appState.lastFocusedModuleId || (appState.modules[0] && appState.modules[0].id);
+      const m = appState.modules.find(x => x.id === targetId);
+      if (!m) return;
+      const tag = `{${varName}}`;
+      const ta = document.getElementById(`ta-${m.id}`);
+      if (ta && typeof ta.selectionStart === `number`) {
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        m.content = m.content.slice(0, start) + tag + m.content.slice(end);
+        renderAll();
+        const updatedTa = document.getElementById(`ta-${m.id}`);
+        if (updatedTa) {
+          updatedTa.focus();
+          updatedTa.setSelectionRange(start + tag.length, start + tag.length);
+        }
+      } else {
+        m.content = m.content ? `${m.content.trim()} ${tag}` : tag;
+        renderAll();
+      }
+      persistSilent();
+      setStatus(`Etiqueta ${tag} insertada en el módulo "${m.title}".`, `is-positive`);
+    }
+
+    /* ============================================================
+       TOKEN ESTIMATION & COMPILATION
+    ============================================================ */
+    function estimateTokens(text) {
+      const clean = (text || ``).trim();
+      if (!clean) return 0;
+      const words = clean.split(/\s+/).filter(Boolean).length;
+      return Math.ceil(words * 1.35 + 4);
+    }
+
+    function buildCompiledText() {
+      const active = appState.modules.filter(m => m.enabled && m.content.trim());
+      const includeSkill = document.getElementById(`toggle-skill-frontmatter`)?.checked;
+      const lines = [];
+
+      if (includeSkill) {
+        const tplName = (TEMPLATES[appState.templateId]?.name || `prompt-modular`).toLowerCase().replace(/[^a-z0-9]+/g, `-`).replace(/^-|-$/g, ``);
+        lines.push(`---`);
+        lines.push(`name: ${tplName}`);
+        lines.push(`description: Habilidad compilada para ${(analyzeLexical(appState.informalText).domain || `operaciones`).toLowerCase()}.`);
+        lines.push(`---`);
+        lines.push(``);
+      }
+
+      active.forEach(m => {
+        let body = m.content;
+        appState.variables.forEach(v => {
+          const val = v.selectedValue || `[${v.name}]`;
+          body = body.split(`{${v.name}}`).join(val);
+        });
+        lines.push(`### ${m.title.toUpperCase()} [${m.owner}]`);
+        lines.push(body);
+        lines.push(``);
+      });
+
+      return lines.join(`\n`).trim();
+    }
+
+    function buildPortableText() {
+      const active = appState.modules.filter(m => m.enabled && m.content.trim());
+      const includeSkill = document.getElementById(`toggle-skill-frontmatter`)?.checked;
+      const lines = [];
+
+      if (includeSkill) {
+        const tplName = (TEMPLATES[appState.templateId]?.name || `prompt-modular`).toLowerCase().replace(/[^a-z0-9]+/g, `-`).replace(/^-|-$/g, ``);
+        lines.push(`---`);
+        lines.push(`name: ${tplName}`);
+        lines.push(`description: Plantilla portable para ${(analyzeLexical(appState.informalText).domain || `operaciones`).toLowerCase()}.`);
+        lines.push(`---`);
+        lines.push(``);
+      }
+
+      active.forEach(m => {
+        lines.push(`### ${m.title.toUpperCase()} [${m.owner}]`);
+        lines.push(m.content);
+        lines.push(``);
+      });
+
+      if (appState.variables.length > 0) {
+        lines.push(`### PARÁMETROS REUTILIZABLES`);
+        appState.variables.forEach(v => {
+          lines.push(`- {${v.name}}: [${v.values.join(` | `)}]`);
+        });
+      }
+
+      return lines.join(`\n`).trim();
+    }
+
+    function buildConstructorJsonObject() {
+      const lex = analyzeLexical(appState.informalText);
+      const audit = evaluateAudit();
+      return {
+        schemaVersion: `1.0`,
+        compatibleWith: `Constructor Modular de Prompts`,
+        exportedAt: new Date().toISOString(),
+        templateId: appState.templateId,
+        domain: lex.domain,
+        informalOrigin: appState.informalText,
+        budgetLimitTokens: appState.budgetLimit,
+        modules: appState.modules.map(m => ({
+          id: m.id,
+          key: m.key,
+          title: m.title,
+          enabled: Boolean(m.enabled),
+          owner: m.owner,
+          content: m.content
+        })),
+        variables: appState.variables.map(v => ({
+          name: v.name,
+          values: v.values,
+          selectedValue: v.selectedValue
+        })),
+        compiledPrompt: buildCompiledText(),
+        portableTemplate: buildPortableText(),
+        audit: {
+          score: audit.passCount,
+          maxScore: audit.total,
+          readinessPct: audit.scorePct
+        }
+      };
+    }
+
+    /* ============================================================
+       ESCAPE HTML HELPERS
+    ============================================================ */
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    /* ============================================================
+       RENDERING FUNCTIONS
+    ============================================================ */
+    function renderAll() {
+      renderLexicalAndPipeline();
+      renderModules();
+      renderVariables();
+      renderAuditMatrix();
+      renderDiagrams();
+      renderOutputs();
+    }
+
+    function renderLexicalAndPipeline() {
+      const lex = analyzeLexical(appState.informalText);
+      const activeModules = appState.modules.filter(m => m.enabled);
+      const totalTokens = activeModules.reduce((acc, m) => acc + estimateTokens(m.content), 0);
+      const audit = evaluateAudit();
+
+      // Update Pipeline Badges
+      const pDom = document.getElementById(`pipe-domain`);
+      if (pDom) pDom.textContent = lex.domain.split(` `)[0];
+      const pWords = document.getElementById(`pipe-words`);
+      if (pWords) pWords.textContent = `${lex.wordCount} palabras`;
+      const pInt = document.getElementById(`pipe-intent`);
+      if (pInt) pInt.textContent = `${lex.verbs.length} verbos · ${lex.constraints.length} reglas`;
+      const pMod = document.getElementById(`pipe-modules`);
+      if (pMod) pMod.textContent = `${activeModules.length}/${appState.modules.length} activos`;
+      const pVar = document.getElementById(`pipe-vars`);
+      if (pVar) pVar.textContent = `${appState.variables.length} variables`;
+      const pAud = document.getElementById(`pipe-audit`);
+      if (pAud) pAud.textContent = `${audit.passCount}/6 · ${totalTokens} tok`;
+      const pOut = document.getElementById(`pipe-output`);
+      if (pOut) pOut.textContent = activeModules.length > 0 ? `Compilado` : `Pendiente`;
+
+      // Update Lexical Panel
+      const wBadge = document.getElementById(`lex-word-badge`);
+      if (wBadge) wBadge.textContent = `${lex.wordCount} palabras`;
+
+      const domBox = document.getElementById(`lex-domain-box`);
+      if (domBox) {
+        domBox.innerHTML = `<span class="tag">${escapeHtml(lex.domain)}</span>` +
+          (lex.domainScore > 0 ? `<span class="tag tag-positive tag-mono">Coincidencia: ${lex.domainScore} señales</span>` : `<span class="tag tag-mono">Base de plantilla</span>`);
+      }
+
+      const verbBox = document.getElementById(`lex-verbs-box`);
+      if (verbBox) {
+        verbBox.innerHTML = lex.verbs.length
+          ? lex.verbs.map(v => `<span class="tag tag-mono">${escapeHtml(v)}</span>`).join(``)
+          : `<span class="helper-text">Sin verbos de acción explícitos detectados en el texto informal.</span>`;
+      }
+
+      const constBox = document.getElementById(`lex-constraints-box`);
+      if (constBox) {
+        const foundHtml = lex.constraints.map(c => `<span class="tag tag-positive">${escapeHtml(c)}</span>`).join(``);
+        const missHtml = lex.missing.slice(0, 3).map(m => `<span class="tag tag-warning">Falta: ${escapeHtml(m)}</span>`).join(``);
+        constBox.innerHTML = foundHtml + missHtml;
+      }
+
+      const fillBox = document.getElementById(`lex-fillers-box`);
+      if (fillBox) {
+        fillBox.innerHTML = lex.fillers.length
+          ? lex.fillers.map(f => `<span class="tag tag-error tag-mono">"${escapeHtml(f)}"</span>`).join(``)
+          : `<span class="tag tag-positive">Sin muletillas detectadas en la entrada</span>`;
+      }
+    }
+
+    function renderModules() {
+      const container = document.getElementById(`modules-container`);
+      const counter = document.getElementById(`modules-counter`);
+      if (!container) return;
+
+      const activeCount = appState.modules.filter(m => m.enabled).length;
+      if (counter) counter.textContent = `${activeCount} de ${appState.modules.length} activos`;
+
+      container.innerHTML = appState.modules.map((m, idx) => {
+        const ownerClass = m.owner === `Humano` ? `tag-human` : (m.owner === `IA` ? `tag-ai` : `tag-collab`);
+        const tok = estimateTokens(m.content);
+        const isCore = [`rol`, `objetivo`, `contexto`, `procedimiento`, `calidad`, `formato`].includes(m.key);
+        return `
+          <div class="module-card ${m.enabled ? `` : `is-disabled`}">
+            <div class="module-top">
+              <div class="module-id-group">
+                <input type="checkbox" class="module-checkbox" id="chk-${m.id}" ${m.enabled ? `checked` : ``} onchange="toggleModuleEnabled('${m.id}', this.checked)" aria-label="Activar módulo ${escapeHtml(m.title)}">
+                <span class="tag tag-mono">${escapeHtml(m.key.toUpperCase())}</span>
+                <input type="text" class="module-title-input" value="${escapeHtml(m.title)}" oninput="updateModuleTitle('${m.id}', this.value)" aria-label="Título del módulo ${escapeHtml(m.title)}">
+              </div>
+              <div class="module-controls">
+                <select class="owner-select" onchange="updateModuleOwner('${m.id}', this.value)" aria-label="Responsable de gobernanza para ${escapeHtml(m.title)}">
+                  <option value="Humano" ${m.owner === `Humano` ? `selected` : ``}>Humano</option>
+                  <option value="IA" ${m.owner === `IA` ? `selected` : ``}>IA</option>
+                  <option value="Colaborativo" ${m.owner === `Colaborativo` ? `selected` : ``}>Colaborativo</option>
+                </select>
+                <button type="button" class="btn btn-neutral btn-sm" onclick="moveModule('${m.id}', -1)" ${idx === 0 ? `disabled` : ``} title="Subir módulo" aria-label="Subir módulo">↑</button>
+                <button type="button" class="btn btn-neutral btn-sm" onclick="moveModule('${m.id}', 1)" ${idx === appState.modules.length - 1 ? `disabled` : ``} title="Bajar módulo" aria-label="Bajar módulo">↓</button>
+                ${!isCore ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteModule('${m.id}')" title="Eliminar módulo">×</button>` : ``}
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ta-${m.id}">Instrucciones del bloque ${escapeHtml(m.title)}</label>
+              <textarea id="ta-${m.id}" class="carbon-textarea" rows="3" onfocus="setFocusedModule('${m.id}')" oninput="updateModuleContent('${m.id}', this.value)">${escapeHtml(m.content)}</textarea>
+            </div>
+            <div class="module-footer">
+              <span class="tag ${ownerClass}">Gobernanza: ${escapeHtml(m.owner)}</span>
+              <span class="mono-label" id="tok-${m.id}">~${tok} tok</span>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderVariables() {
+      const container = document.getElementById(`variables-container`);
+      const counter = document.getElementById(`vars-counter`);
+      if (!container) return;
+
+      if (counter) counter.textContent = `${appState.variables.length} variables`;
+
+      if (appState.variables.length === 0) {
+        container.innerHTML = `<div class="var-card"><p class="helper-text">No hay variables parametrizadas aún. Agrega una variable arriba o usa "Transformar a Módulos" para generar etiquetas reutilizables automáticamente.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = appState.variables.map(v => {
+        const linkedModules = appState.modules.filter(m => m.enabled && m.content.includes(`{${v.name}}`));
+        const pillsHtml = v.values.map((val, idx) => {
+          const active = val === v.selectedValue;
+          return `
+            <span class="val-pill ${active ? `is-selected` : ``}">
+              <button type="button" onclick="selectVariableValue('${v.name}', ${escapeHtml(JSON.stringify(val))})" style="background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;">${escapeHtml(val)}</button>
+              <button type="button" class="val-remove" onclick="removeValueFromVariable('${v.name}', ${idx})" aria-label="Quitar valor ${escapeHtml(val)}">×</button>
+            </span>
+          `;
+        }).join(``);
+
+        return `
+          <div class="var-card">
+            <div class="var-head">
+              <div class="chip-row">
+                <span class="tag tag-var">{${escapeHtml(v.name)}}</span>
+                <span class="mono-label">${linkedModules.length} módulo(s)</span>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="insertVariableIntoActiveModule('${v.name}')">Insertar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeVariable('${v.name}')">Quitar</button>
+              </div>
+            </div>
+            <div class="chip-row">${pillsHtml}</div>
+            <div class="inline-add-row">
+              <div class="field-group" style="flex:1;">
+                <label class="field-label" for="add-val-${v.name}">Agregar valor a [${escapeHtml(v.name)}]</label>
+                <input type="text" id="add-val-${v.name}" class="carbon-input" placeholder="Nuevo valor..." style="min-height:36px;">
+              </div>
+              <button type="button" class="btn btn-neutral btn-sm" onclick="addValueToVariable('${v.name}')">+</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderAuditMatrix() {
+      const container = document.getElementById(`audit-matrix-container`);
+      const badge = document.getElementById(`audit-score-badge`);
+      if (!container) return;
+
+      const audit = evaluateAudit();
+      if (badge) {
+        badge.textContent = `${audit.passCount} / ${audit.total} aprobados (${audit.scorePct}%)`;
+        badge.className = `tag tag-mono ${audit.passCount === audit.total ? `tag-positive` : (audit.passCount >= 4 ? `tag-warning` : `tag-error`)}`;
+      }
+
+      container.innerHTML = audit.criteria.map(c => {
+        const statusClass = c.status === `pass` ? `status-pass` : (c.status === `warn` ? `status-warn` : `status-fail`);
+        const tagClass = c.status === `pass` ? `tag-positive` : (c.status === `warn` ? `tag-warning` : `tag-error`);
+        const label = c.status === `pass` ? `Cumple` : (c.status === `warn` ? `Parcial` : `Falta`);
+        return `
+          <article class="audit-card ${statusClass}">
+            <div class="audit-top">
+              <strong>${escapeHtml(c.title)}</strong>
+              <span class="tag ${tagClass}">${label}</span>
+            </div>
+            <p class="helper-text">${escapeHtml(c.detail)}</p>
+            ${c.fixable ? `<div class="chip-row"><button type="button" class="btn btn-secondary btn-sm" onclick="runAuditFix('${c.fixAction}')">${escapeHtml(c.fixLabel)}</button></div>` : ``}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    /* ============================================================
+       5 REAL-TIME DIAGNOSTIC DIAGRAMS
+    ============================================================ */
+    function updateBudgetLimit(val) {
+      appState.budgetLimit = parseInt(val, 10) || 2000;
+      renderDiagrams();
+      persistSilent();
+    }
+
+    function selectDiagramVar(varName) {
+      appState.selectedDiagramVar = varName;
+      renderDiagrams();
+    }
+
+    function renderDiagrams() {
+      renderDiagram1Sequence();
+      renderDiagram2Dependencies();
+      renderDiagram3Budget();
+      renderDiagram4Governance();
+      renderDiagram5Audit();
+    }
+
+    // 01 · SECUENCIA
+    function renderDiagram1Sequence() {
+      const box = document.getElementById(`diag1-container`);
+      const badge = document.getElementById(`diag1-badge`);
+      if (!box) return;
+
+      const mods = appState.modules;
+      const activeCount = mods.filter(m => m.enabled).length;
+      if (badge) badge.textContent = `${activeCount}/${mods.length} bloques activos`;
+
+      if (mods.length === 0) {
+        box.innerHTML = `<p class="helper-text">Agrega módulos para visualizar la secuencia operativa.</p>`;
+        return;
+      }
+
+      const nodeW = 108;
+      const gap = 22;
+      const svgW = Math.max(540, mods.length * (nodeW + gap) + 20);
+      const svgH = 150;
+
+      let nodesSvg = ``;
+      mods.forEach((m, i) => {
+        const x = 14 + i * (nodeW + gap);
+        const y = 34;
+        const ownerColor = m.owner === `Humano` ? `var(--owner-human)` : (m.owner === `IA` ? `var(--owner-ai)` : `var(--owner-collab)`);
+        const stroke = m.enabled ? ownerColor : `var(--outline)`;
+        const dash = m.enabled ? `` : `stroke-dasharray="4 3"`;
+        const opacity = m.enabled ? `1` : `0.48`;
+        const tok = estimateTokens(m.content);
+        const shortTitle = m.title.length > 13 ? m.title.slice(0, 12) + `…` : m.title;
+
+        if (i < mods.length - 1) {
+          const x1 = x + nodeW;
+          const x2 = x1 + gap - 4;
+          const midY = y + 36;
+          nodesSvg += `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--outline)" stroke-width="1.5" ${dash} />`;
+          nodesSvg += `<polygon points="${x2},${midY - 4} ${x2 + 6},${midY} ${x2},${midY + 4}" fill="var(--outline)" />`;
+        }
+
+        nodesSvg += `
+          <g opacity="${opacity}">
+            <rect x="${x}" y="${y}" width="${nodeW}" height="72" fill="var(--surface-container)" stroke="${stroke}" stroke-width="2" ${dash} />
+            <rect x="${x}" y="${y}" width="${nodeW}" height="6" fill="${stroke}" />
+            <text x="${x + 8}" y="${y + 22}" font-family="var(--font-label)" font-size="9" fill="var(--on-surface-variant)">0${i + 1} · ${escapeHtml(m.owner.toUpperCase().slice(0, 3))}</text>
+            <text x="${x + 8}" y="${y + 40}" font-family="var(--font-body)" font-size="11" font-weight="600" fill="var(--on-surface)">${escapeHtml(shortTitle)}</text>
+            <text x="${x + 8}" y="${y + 58}" font-family="var(--font-label)" font-size="9" fill="var(--primary)">${m.enabled ? `~${tok} tok` : `OMITIDO`}</text>
+          </g>
+        `;
+      });
+
+      box.innerHTML = `<svg class="diag-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Grafo de secuencia modular">${nodesSvg}</svg>`;
+    }
+
+    // 02 · DEPENDENCIAS
+    function renderDiagram2Dependencies() {
+      const box = document.getElementById(`diag2-container`);
+      const badge = document.getElementById(`diag2-badge`);
+      if (!box) return;
+
+      const vars = appState.variables;
+      const mods = appState.modules.filter(m => m.enabled);
+      let linkCount = 0;
+      const edges = [];
+
+      vars.forEach((v, vi) => {
+        mods.forEach((m, mi) => {
+          if (m.content.includes(`{${v.name}}`)) {
+            edges.push({ vi, mi, varName: v.name, modId: m.id });
+            linkCount++;
+          }
+        });
+      });
+
+      if (badge) badge.textContent = `${linkCount} enlaces activos`;
+
+      if (vars.length === 0 || mods.length === 0) {
+        box.innerHTML = `<p class="helper-text">Define variables <code>{ }</code> e insértalas en módulos activos para ver el grafo de dependencias.</p>`;
+        return;
+      }
+
+      const rows = Math.max(vars.length, mods.length);
+      const svgW = 540;
+      const svgH = Math.max(190, rows * 34 + 30);
+      const leftX = 16;
+      const leftW = 178;
+      const rightX = 356;
+      const rightW = 168;
+
+      const selectedVar = appState.selectedDiagramVar;
+      let svgParts = ``;
+
+      // Edges first
+      edges.forEach(e => {
+        const y1 = 22 + e.vi * 32 + 12;
+        const y2 = 22 + e.mi * 32 + 12;
+        const isHighlighted = !selectedVar || selectedVar === e.varName;
+        const stroke = isHighlighted ? `var(--data-2)` : `var(--outline-variant)`;
+        const sw = isHighlighted ? `2` : `1`;
+        const op = isHighlighted ? `0.95` : `0.35`;
+        const cx1 = leftX + leftW + 55;
+        const cx2 = rightX - 55;
+        svgParts += `<path d="M ${leftX + leftW} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${rightX} ${y2}" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" />`;
+      });
+
+      // Left nodes: Variables
+      vars.forEach((v, vi) => {
+        const y = 22 + vi * 32;
+        const isSel = selectedVar === v.name;
+        const fill = isSel ? `var(--var-bg)` : `var(--surface-container)`;
+        const stroke = isSel ? `var(--data-2)` : `var(--outline-variant)`;
+        const label = `{${v.name}}`;
+        const shortVal = v.selectedValue ? (v.selectedValue.length > 14 ? v.selectedValue.slice(0, 13) + `…` : v.selectedValue) : ``;
+        svgParts += `
+          <g style="cursor:pointer;" tabindex="0" role="button" aria-label="Resaltar variable ${escapeHtml(v.name)}" onclick="selectDiagramVar('${v.name}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDiagramVar('${v.name}');}">
+            <rect x="${leftX}" y="${y}" width="${leftW}" height="24" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="${leftX + 6}" y="${y + 15}" font-family="var(--font-label)" font-size="10" font-weight="600" fill="var(--on-surface)">${escapeHtml(label.slice(0, 15))}</text>
+            <text x="${leftX + leftW - 6}" y="${y + 15}" text-anchor="end" font-family="var(--font-label)" font-size="9" fill="var(--positive)">${escapeHtml(shortVal)}</text>
+          </g>
+        `;
+      });
+
+      // Right nodes: Modules
+      mods.forEach((m, mi) => {
+        const y = 22 + mi * 32;
+        const connected = edges.some(e => e.mi === mi && (!selectedVar || e.varName === selectedVar));
+        const fill = connected ? `var(--primary-container)` : `var(--surface-container)`;
+        const stroke = connected ? `var(--primary)` : `var(--outline-variant)`;
+        const shortM = m.title.length > 19 ? m.title.slice(0, 18) + `…` : m.title;
+        svgParts += `
+          <g>
+            <rect x="${rightX}" y="${y}" width="${rightW}" height="24" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+            <text x="${rightX + 8}" y="${y + 15}" font-family="var(--font-body)" font-size="10" font-weight="600" fill="var(--on-surface)">${escapeHtml(shortM)}</text>
+          </g>
+        `;
+      });
+
+      box.innerHTML = `<svg class="diag-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Red de dependencias de variables y módulos">${svgParts}</svg>`;
+    }
+
+    // 03 · PRESUPUESTO
+    function renderDiagram3Budget() {
+      const box = document.getElementById(`diag3-container`);
+      const tag = document.getElementById(`diag3-status-tag`);
+      if (!box) return;
+
+      const active = appState.modules.filter(m => m.enabled);
+      const breakdown = active.map(m => ({ title: m.title, tokens: estimateTokens(m.content) }));
+      const total = breakdown.reduce((a, b) => a + b.tokens, 0);
+      const limit = appState.budgetLimit || 2000;
+      const pct = Math.min(100, Math.round((total / limit) * 100));
+      const realPct = Math.round((total / limit) * 100);
+
+      let statusText = `Óptimo`;
+      let statusClass = `tag-positive`;
+      if (realPct >= 95) { statusText = `Saturado`; statusClass = `tag-error`; }
+      else if (realPct >= 75) { statusText = `Precaución`; statusClass = `tag-warning`; }
+
+      if (tag) {
+        tag.textContent = `${statusText} (${realPct}%)`;
+        tag.className = `tag tag-mono ${statusClass}`;
+      }
+
+      const seriesColors = [`var(--data-1)`, `var(--data-2)`, `var(--data-3)`, `var(--data-4)`, `var(--tertiary)`, `var(--secondary)`];
+      let accX = 0;
+      const barW = 300;
+      let barsSvg = `<rect x="0" y="0" width="${barW}" height="22" fill="var(--surface-container-high)" />`;
+      breakdown.forEach((b, i) => {
+        const w = Math.max(2, (b.tokens / Math.max(limit, total)) * barW);
+        const color = seriesColors[i % seriesColors.length];
+        barsSvg += `<rect x="${accX}" y="0" width="${w}" height="22" fill="${color}" />`;
+        accX += w;
+      });
+      // Budget threshold marker at 75%
+      barsSvg += `<line x1="${barW * 0.75}" y1="-3" x2="${barW * 0.75}" y2="25" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="2 2" />`;
+
+      const rowsHtml = breakdown.slice(0, 6).map((b, i) => {
+        const color = seriesColors[i % seriesColors.length];
+        return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;border-top:var(--rule);padding-top:3px;">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;display:inline-block;background:${color};"></span>${escapeHtml(b.title)}</span>
+          <span style="font-family:var(--font-label);">${b.tokens} tok</span>
+        </div>`;
+      }).join(``);
+
+      box.innerHTML = `
+        <div style="display:grid;gap:var(--space-sm);">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="key-metric">${total.toLocaleString(`es-ES`)} <span style="font-size:0.875rem;color:var(--on-surface-variant);">/ ${limit.toLocaleString(`es-ES`)} tok</span></span>
+            <span class="mono-label">${pct}% usado</span>
+          </div>
+          <svg viewBox="0 0 ${barW} 26" style="width:100%;height:26px;overflow:visible;" role="img" aria-label="Medidor de presupuesto de tokens">${barsSvg}</svg>
+          <div style="display:grid;gap:3px;">${rowsHtml || `<span class="helper-text">Sin consumo activo.</span>`}</div>
+        </div>
+      `;
+    }
+
+    // 04 · GOBERNANZA
+    function renderDiagram4Governance() {
+      const box = document.getElementById(`diag4-container`);
+      const tag = document.getElementById(`diag4-balance-tag`);
+      if (!box) return;
+
+      const active = appState.modules.filter(m => m.enabled);
+      const h = active.filter(m => m.owner === `Humano`).length;
+      const ia = active.filter(m => m.owner === `IA`).length;
+      const col = active.filter(m => m.owner === `Colaborativo`).length;
+      const total = active.length || 1;
+
+      if (tag) tag.textContent = `H:${h} · IA:${ia} · Col:${col}`;
+
+      const hPct = Math.round((h / total) * 100);
+      const iaPct = Math.round((ia / total) * 100);
+      const colPct = Math.max(0, 100 - hPct - iaPct);
+
+      // Donut SVG calculation (r = 36, circum = 2 * pi * 36 = 226.19)
+      const C = 226.19;
+      const hLen = (h / total) * C;
+      const iaLen = (ia / total) * C;
+      const colLen = (col / total) * C;
+
+      const svgDonut = active.length === 0
+        ? `<circle cx="50" cy="50" r="36" fill="none" stroke="var(--outline-variant)" stroke-width="12" />`
+        : `
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--owner-human)" stroke-width="12" stroke-dasharray="${hLen} ${C}" stroke-dashoffset="0" transform="rotate(-90 50 50)" />
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--owner-ai)" stroke-width="12" stroke-dasharray="${iaLen} ${C}" stroke-dashoffset="${-hLen}" transform="rotate(-90 50 50)" />
+          <circle cx="50" cy="50" r="36" fill="none" stroke="var(--owner-collab)" stroke-width="12" stroke-dasharray="${colLen} ${C}" stroke-dashoffset="${-(hLen + iaLen)}" transform="rotate(-90 50 50)" />
+        `;
+
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;gap:var(--space-md);flex-wrap:wrap;">
+          <svg viewBox="0 0 100 100" style="width:108px;height:108px;flex-shrink:0;" role="img" aria-label="Balance operativo Humano IA Colaborativo">
+            ${svgDonut}
+            <text x="50" y="47" text-anchor="middle" font-family="var(--font-label)" font-size="14" font-weight="600" fill="var(--on-surface)">${active.length}</text>
+            <text x="50" y="61" text-anchor="middle" font-family="var(--font-label)" font-size="8" fill="var(--on-surface-variant)">MÓDULOS</text>
+          </svg>
+          <div style="flex:1;display:grid;gap:6px;min-width:140px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.8125rem;">
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:var(--owner-human);display:inline-block;"></span>Humano (H)</span>
+              <strong style="font-family:var(--font-label);">${h} (${active.length ? hPct : 0}%)</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8125rem;">
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:var(--owner-ai);display:inline-block;"></span>IA (IA)</span>
+              <strong style="font-family:var(--font-label);">${ia} (${active.length ? iaPct : 0}%)</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8125rem;">
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;background:var(--owner-collab);display:inline-block;"></span>Colaborativo</span>
+              <strong style="font-family:var(--font-label);">${col} (${active.length ? colPct : 0}%)</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 05 · AUDITORÍA
+    function renderDiagram5Audit() {
+      const box = document.getElementById(`diag5-container`);
+      const tag = document.getElementById(`diag5-score-tag`);
+      if (!box) return;
+
+      const audit = evaluateAudit();
+      if (tag) {
+        tag.textContent = `${audit.scorePct}%`;
+        tag.className = `tag tag-mono ${audit.passCount === 6 ? `tag-positive` : (audit.passCount >= 4 ? `tag-warning` : `tag-error`)}`;
+      }
+
+      const lightsHtml = audit.criteria.map((c, idx) => {
+        const bg = c.status === `pass` ? `var(--positive)` : (c.status === `warn` ? `var(--warning)` : `var(--error)`);
+        const shortName = c.title.replace(/^\d+\.\s*/, ``);
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--surface-container);border-left:3px solid ${bg};font-size:0.78rem;">
+            <span>0${idx + 1} · ${escapeHtml(shortName)}</span>
+            <span style="width:12px;height:12px;border-radius:999px;background:${bg};flex-shrink:0;" title="${escapeHtml(c.status)}"></span>
+          </div>
+        `;
+      }).join(``);
+
+      box.innerHTML = `<div style="display:grid;gap:5px;">${lightsHtml}</div>`;
+    }
+
+    /* ============================================================
+       DUAL OUTPUTS & JSON PREVIEW
+    ============================================================ */
+    function renderOutputs() {
+      const compEl = document.getElementById(`output-compiled-view`);
+      const portEl = document.getElementById(`output-portable-view`);
+      const jsonEl = document.getElementById(`json-preview-box`);
+
+      const compiledRaw = buildCompiledText();
+      const portableRaw = buildPortableText();
+
+      if (compEl) {
+        if (!compiledRaw) {
+          compEl.innerHTML = `<span class="helper-text">Activa al menos un módulo con contenido para compilar el prompt final.</span>`;
+        } else {
+          const activeMods = appState.modules.filter(m => m.enabled && m.content.trim());
+          const includeSkill = document.getElementById(`toggle-skill-frontmatter`)?.checked;
+          const outParts = [];
+          if (includeSkill) {
+            const tplName = (TEMPLATES[appState.templateId]?.name || `prompt-modular`).toLowerCase().replace(/[^a-z0-9]+/g, `-`).replace(/^-|-$/g, ``);
+            outParts.push(escapeHtml(`---\nname: ${tplName}\ndescription: Habilidad compilada para ${(analyzeLexical(appState.informalText).domain || `operaciones`).toLowerCase()}.\n---\n`));
+          }
+          activeMods.forEach(m => {
+            const headerHtml = `<span class="hl-mod">${escapeHtml(`### ${m.title.toUpperCase()} [${m.owner}]`)}</span>`;
+            const bodyEsc = escapeHtml(m.content).replace(/\{([a-zA-Z0-9_áéíóúñ]+)\}/g, (match, vName) => {
+              const found = appState.variables.find(v => v.name === vName);
+              const val = (found && found.selectedValue) ? found.selectedValue : `[${vName}]`;
+              return `<span class="hl-val">${escapeHtml(val)}</span>`;
+            });
+            outParts.push(`${headerHtml}\n${bodyEsc}\n`);
+          });
+          compEl.innerHTML = outParts.join(`\n`).trim();
+        }
+      }
+
+      if (portEl) {
+        if (!portableRaw) {
+          portEl.innerHTML = `<span class="helper-text">La plantilla portable aparecerá aquí con sus etiquetas {variable}.</span>`;
+        } else {
+          let html = escapeHtml(portableRaw);
+          html = html.replace(/^(### .+)$/gm, `<span class="hl-mod">$1</span>`);
+          html = html.replace(/(\{[a-zA-Z0-9_áéíóúñ]+\})/g, `<span class="hl-var">$1</span>`);
+          portEl.innerHTML = html;
+        }
+      }
+
+      if (jsonEl) {
+        jsonEl.textContent = JSON.stringify(buildConstructorJsonObject(), null, 2);
+      }
+    }
+
+    function toggleJsonPreview() {
+      appState.showJsonPreview = !appState.showJsonPreview;
+      const box = document.getElementById(`json-preview-box`);
+      const btn = document.getElementById(`btn-toggle-json`);
+      if (box) box.classList.toggle(`is-hidden`, !appState.showJsonPreview);
+      if (btn) btn.textContent = appState.showJsonPreview ? `Ocultar vista previa JSON` : `Mostrar vista previa JSON`;
+    }
+
+    /* ============================================================
+       NAVIGATION, THEME & RESET
+    ============================================================ */
+    function focusPipelineStep(stepNum, targetId) {
+      document.querySelectorAll(`.pipeline-step`).forEach(btn => {
+        btn.classList.toggle(`is-active`, Number(btn.dataset.step) === stepNum);
+      });
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === `dark` ? `dark` : `light`;
+      document.documentElement.setAttribute(`data-theme`, appState.theme);
+      const lbl = document.getElementById(`theme-label`);
+      if (lbl) lbl.textContent = appState.theme === `dark` ? `Modo Claro` : `Modo Oscuro`;
+    }
+
+    function toggleTheme() {
+      applyTheme(appState.theme === `dark` ? `light` : `dark`);
+      persistSilent();
+    }
+
+    function loadSelectedTemplate(tplKey) {
+      applyTemplateData(tplKey);
+      renderAll();
+      persistSilent();
+      const tpl = TEMPLATES[tplKey] || TEMPLATES.blank;
+      setStatus(`Plantilla cargada: ${tpl.name}.`, `is-positive`);
+    }
+
+    function resetWorkspace(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `¿Confirmar reinicio?`;
+        btn.classList.add(`armed`);
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Reiniciar`;
+            btn.classList.remove(`armed`);
+          }
+        }, 4000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Reiniciar`;
+        btn.classList.remove(`armed`);
+      }
+      applyTemplateData(`blank`);
+      renderAll();
+      persistSilent();
+      setStatus(`Lienzo reiniciado en blanco. Puedes escribir un prompt coloquial o elegir otra plantilla.`, ``);
+    }
+
+    function setStatus(msg, toneClass) {
+      const strip = document.getElementById(`status-strip`);
+      const msgEl = document.getElementById(`status-message`);
+      const timeEl = document.getElementById(`status-timestamp`);
+      if (msgEl) msgEl.textContent = msg;
+      if (strip) {
+        strip.classList.remove(`is-positive`, `is-warning`, `is-error`);
+        if (toneClass) strip.classList.add(toneClass);
+      }
+      if (timeEl) {
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString(`es-ES`, { hour: `2-digit`, minute: `2-digit`, second: `2-digit` });
+      }
+    }
+
+    /* ============================================================
+       CLIPBOARD, DOWNLOAD & JSON EXPORT / IMPORT
+    ============================================================ */
+    async function copyOutput(kind) {
+      let text = ``;
+      let label = ``;
+      if (kind === `compiled`) {
+        text = buildCompiledText();
+        label = `Prompt compilado`;
+      } else if (kind === `portable`) {
+        text = buildPortableText();
+        label = `Plantilla portable`;
+      } else {
+        text = JSON.stringify(buildConstructorJsonObject(), null, 2);
+        label = `JSON Constructor Modular`;
+      }
+      if (!text) {
+        setStatus(`No hay contenido activo para copiar.`, `is-warning`);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus(`${label} copiado al portapapeles.`, `is-positive`);
+      } catch (e) {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand(`copy`);
+        document.body.removeChild(ta);
+        setStatus(`${label} copiado al portapapeles.`, `is-positive`);
+      }
+    }
+
+    function triggerDownloadFile(content, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function downloadOutput(ext) {
+      const slug = (appState.templateId || `prompt_modular`).replace(/[^a-z0-9_-]/gi, `_`);
+      const content = ext === `md` ? buildPortableText() : buildCompiledText();
+      if (!content) {
+        setStatus(`Activa al menos un módulo antes de descargar.`, `is-warning`);
+        return;
+      }
+      const filename = `${slug}_estructurado.${ext}`;
+      triggerDownloadFile(content, filename);
+      setStatus(`Archivo ${filename} generado para descarga.`, `is-positive`);
+    }
+
+    function exportConstructorJson() {
+      const payload = buildConstructorJsonObject();
+      const jsonText = JSON.stringify(payload, null, 2);
+      const slug = (appState.templateId || `prompt_modular`).replace(/[^a-z0-9_-]/gi, `_`);
+      const filename = `${slug}_constructor_modular.json`;
+      triggerDownloadFile(jsonText, filename);
+      setStatus(`JSON exportado (${payload.modules.length} módulos) compatible con el Constructor Modular.`, `is-positive`);
+    }
+
+    function triggerImportJson() {
+      const inp = document.getElementById(`json-file-input`);
+      if (inp) inp.click();
+    }
+
+    function handleImportJsonFile(ev) {
+      const file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(String(e.target.result || `{}`));
+          if (!Array.isArray(parsed.modules)) {
+            setStatus(`El archivo JSON no contiene el arreglo requerido "modules": [...].`, `is-error`);
+            return;
+          }
+          appState.templateId = parsed.templateId || `blank`;
+          appState.informalText = parsed.informalOrigin || ``;
+          appState.budgetLimit = Number(parsed.budgetLimitTokens) || 2000;
+          appState.modules = parsed.modules.map((m, idx) => ({
+            id: m.id || `mod_imp_${idx}`,
+            key: m.key || `mod_${idx}`,
+            title: m.title || `Módulo ${idx + 1}`,
+            enabled: m.enabled !== false,
+            owner: [`Humano`, `IA`, `Colaborativo`].includes(m.owner) ? m.owner : `Colaborativo`,
+            content: String(m.content || ``)
+          }));
+          if (Array.isArray(parsed.variables)) {
+            appState.variables = parsed.variables.map(v => ({
+              name: sanitizeVarName(v.name || `var`),
+              values: Array.isArray(v.values) && v.values.length ? v.values : [String(v.selectedValue || `Valor`)],
+              selectedValue: String(v.selectedValue || (v.values && v.values[0]) || `Valor`)
+            }));
+          }
+          const sel = document.getElementById(`template-select`);
+          if (sel) sel.value = TEMPLATES[appState.templateId] ? appState.templateId : `blank`;
+          const inp = document.getElementById(`informal-input`);
+          if (inp) inp.value = appState.informalText;
+          const bSel = document.getElementById(`budget-limit-select`);
+          if (bSel) bSel.value = String(appState.budgetLimit);
+          renderAll();
+          persistSilent();
+          setStatus(`JSON importado correctamente (${appState.modules.length} módulos).`, `is-positive`);
+        } catch (err) {
+          setStatus(`No se pudo leer el JSON: formato inválido.`, `is-error`);
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = ``;
+    }
+
+    /* ============================================================
+       STATE PERSISTENCE (notebookAppApi)
+    ============================================================ */
+    async function persistSilent() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            savedAt: new Date().toISOString(),
+            workspace: appState
+          });
+        } catch (e) {
+          // Safe silent fallback
+        }
+      }
+    }
+
+    async function saveWorkspaceState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        await window.notebookAppApi.setAppState({
+          savedAt: new Date().toISOString(),
+          workspace: appState
+        });
+        setStatus(`Estado guardado localmente en la sesión de trabajo (${appState.modules.length} módulos).`, `is-positive`);
+      } else {
+        setStatus(`Guardado en memoria de sesión actual (modo independiente).`, `is-positive`);
+      }
+    }
+
+    async function loadWorkspaceState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved && saved.workspace && Array.isArray(saved.workspace.modules)) {
+          restoreStateObject(saved.workspace);
+          setStatus(`Estado guardado recuperado correctamente.`, `is-positive`);
+        } else {
+          setStatus(`No existe ningún estado guardado previamente todavía.`, `is-warning`);
+        }
+      } else {
+        setStatus(`No se detectó almacenamiento persistente externo; continúa editando en esta sesión.`, `is-warning`);
+      }
+    }
+
+    function restoreStateObject(ws) {
+      appState = {
+        theme: ws.theme || `light`,
+        templateId: ws.templateId || `auditor`,
+        informalText: ws.informalText || ``,
+        modules: Array.isArray(ws.modules) ? ws.modules : deepClone(TEMPLATES.auditor.modules),
+        variables: Array.isArray(ws.variables) ? ws.variables : [],
+        budgetLimit: Number(ws.budgetLimit) || 2000,
+        lastFocusedModuleId: ws.lastFocusedModuleId || null,
+        selectedDiagramVar: ws.selectedDiagramVar || null,
+        showJsonPreview: Boolean(ws.showJsonPreview)
+      };
+      applyTheme(appState.theme);
+      const sel = document.getElementById(`template-select`);
+      if (sel) sel.value = TEMPLATES[appState.templateId] ? appState.templateId : `blank`;
+      const inp = document.getElementById(`informal-input`);
+      if (inp) inp.value = appState.informalText;
+      const bSel = document.getElementById(`budget-limit-select`);
+      if (bSel) bSel.value = String(appState.budgetLimit);
+      const jsonBox = document.getElementById(`json-preview-box`);
+      const jsonBtn = document.getElementById(`btn-toggle-json`);
+      if (jsonBox) jsonBox.classList.toggle(`is-hidden`, !appState.showJsonPreview);
+      if (jsonBtn) jsonBtn.textContent = appState.showJsonPreview ? `Ocultar vista previa JSON` : `Mostrar vista previa JSON`;
+      renderAll();
+    }
+
+    /* ============================================================
+       INITIALIZATION
+    ============================================================ */
+    async function initApp() {
+      applyTemplateData(`auditor`);
+      applyTheme(`light`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.workspace && Array.isArray(saved.workspace.modules)) {
+            restoreStateObject(saved.workspace);
+            setStatus(`Sesión anterior restaurada automáticamente.`, `is-positive`);
+          } else {
+            renderAll();
+          }
+        } catch (e) {
+          renderAll();
+        }
+      } else {
+        renderAll();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
